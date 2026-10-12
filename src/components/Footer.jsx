@@ -54,10 +54,10 @@ export default function Footer() {
             <div>
               <h3>Our Address</h3>
               {/* Placeholder text copied from Figma. Replace with the real address (see doc, F8). */}
-              <address>
-                Old Westbury 256, New York
+                 <address>
+                Sitio Gardunio, Brgy. Binday,
                 <br />
-                11201, United States
+                San Fabian, Pangasinan, Philippines
               </address>
             </div>
           </div>
