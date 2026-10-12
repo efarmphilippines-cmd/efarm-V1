@@ -47,6 +47,7 @@ export default function AccountMenu() {
 
       {open && (
         <div className="account-menu__dropdown" role="menu">
+          {/* Farmer or Consumer is chosen inside the Login / Register page */}
           <Link to="/login" role="menuitem" onClick={() => setOpen(false)}>Login</Link>
           <Link to="/register" role="menuitem" onClick={() => setOpen(false)}>Register</Link>
         </div>

@@ -14,6 +14,7 @@ import NotFound from './pages/NotFound'
 
 // The list of pages and their web addresses.
 // Every page inside <Layout> gets the Header and Footer automatically.
+// Login and Register are outside it, because their Figma screens have no header or footer.
 // <CartProvider> lets every page use the same shopping cart.
 export default function App() {
   return (
@@ -28,10 +29,11 @@ export default function App() {
             <Route path="/contact" element={<Contact />} />
             <Route path="/cart" element={<Cart />} />
             <Route path="/harvest" element={<Harvest />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
             <Route path="*" element={<NotFound />} />
           </Route>
+          {/* Login and Register are full-screen in Figma, so they sit outside <Layout> (no header or footer) */}
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
         </Routes>
       </BrowserRouter>
     </CartProvider>
