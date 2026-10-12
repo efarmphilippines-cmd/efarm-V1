@@ -1,0 +1,51 @@
+.check {
+  margin: 50px auto 80px;
+  max-width: 900px;
+}
+
+.check h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 32px;
+  margin: 0 0 6px;
+}
+
+.check__intro {
+  margin: 0 0 24px;
+  color: #555;
+  font-size: 14px;
+}
+
+.check__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.check__table th,
+.check__table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 14px 16px;
+  border: 1px solid #ccc;
+}
+
+.check__table th {
+  width: 34%;
+  background: var(--cream);
+  font-weight: 600;
+}
+
+.check__result--ok {
+  background: #e7f4e1;
+  color: var(--green-dark);
+}
+
+.check__result--fail {
+  background: #fbe9e9;
+  color: var(--red-alert);
+}
+
+.check__result--waiting {
+  color: #555;
+}

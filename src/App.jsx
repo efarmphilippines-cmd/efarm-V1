@@ -11,6 +11,7 @@ import Harvest from './pages/Harvest'
 import Login from './pages/Login'
 import Register from './pages/Register'
 import NotFound from './pages/NotFound'
+import ConnectionCheck from './pages/ConnectionCheck'
 
 // The list of pages and their web addresses.
 // Every page inside <Layout> gets the Header and Footer automatically.
@@ -29,6 +30,8 @@ export default function App() {
             <Route path="/contact" element={<Contact />} />
             <Route path="/cart" element={<Cart />} />
             <Route path="/harvest" element={<Harvest />} />
+            {/* Developer-only Supabase check: exists during `npm run dev`, not on the live website */}
+            {import.meta.env.DEV && <Route path="/check" element={<ConnectionCheck />} />}
             <Route path="*" element={<NotFound />} />
           </Route>
           {/* Login and Register are full-screen in Figma, so they sit outside <Layout> (no header or footer) */}
