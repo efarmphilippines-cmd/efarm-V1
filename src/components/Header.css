@@ -1,33 +1,17 @@
 /* Header: Figma values x 0.72 (see index.css) */
-.site-header {
-  background: var(--white);
-  padding: 14px 14px 0; /* Figma 20 */
-}
 
+/* ---------- Shared ---------- */
 .site-header__bar {
-  max-width: calc(var(--page-width) - 28px);
-  margin-inline: auto;
-  min-height: 72px; /* Figma 100 */
-  background: var(--green);
-  border-radius: var(--radius-bar);
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 12px 24px;
-  padding: 4px 40px 4px 14px;
-}
-
-.site-header__logo img {
-  width: 65px; /* Figma 90 */
-  height: 65px;
-  object-fit: contain;
 }
 
 .site-header__nav {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  margin-left: clamp(8px, 8vw, 150px);
 }
 
 .site-header__nav-item {
@@ -54,6 +38,31 @@
   width: 13px; /* Figma 18 x 12 */
   height: 9px;
   margin: 0 18px;
+}
+
+/* ---------- Green version (Products, Farmers, About, Contact) ---------- */
+.site-header--green {
+  background: var(--white);
+  padding: 14px 14px 0; /* Figma 20 */
+}
+
+.site-header--green .site-header__bar {
+  max-width: calc(var(--page-width) - 28px);
+  margin-inline: auto;
+  min-height: 72px; /* Figma 100 */
+  background: var(--green);
+  border-radius: var(--radius-bar);
+  padding: 4px 32px 4px 14px;
+}
+
+.site-header--green .site-header__logo img {
+  width: 65px; /* Figma 90 */
+  height: 65px;
+  object-fit: contain;
+}
+
+.site-header--green .site-header__nav {
+  margin-left: clamp(8px, 8vw, 150px);
 }
 
 .site-header__search {
@@ -98,7 +107,7 @@
 }
 
 .site-header__cart {
-  margin-left: clamp(12px, 4vw, 76px);
+  margin-left: clamp(8px, 3vw, 56px);
 }
 
 .site-header__cart img {
@@ -107,20 +116,66 @@
   object-fit: contain;
 }
 
-/* Tablet: menu moves to its own row under the logo */
+/* ---------- Overlay version (Home, over the hero photo) ---------- */
+.site-header--overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  padding: 14px 30px 0;
+}
+
+.site-header--overlay .site-header__bar {
+  max-width: var(--page-width);
+  margin-inline: auto;
+  align-items: flex-start;
+}
+
+.site-header--overlay .site-header__logo img {
+  width: 104px; /* Figma 204 incl. empty space around the logo */
+  height: 104px;
+  object-fit: contain;
+}
+
+.site-header--overlay .site-header__nav {
+  margin: 14px auto 0;
+}
+
+.site-header__tools {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 8px;
+}
+
+.site-header__icon-link img {
+  object-fit: contain;
+}
+
+/* ---------- Tablet: menu moves to its own row ---------- */
 @media (max-width: 1100px) {
-  .site-header__bar {
+  .site-header--green .site-header__bar {
     padding: 8px 20px 12px 14px;
   }
-  .site-header__nav {
+  .site-header__nav,
+  .site-header--green .site-header__nav,
+  .site-header--overlay .site-header__nav {
     order: 3;
     width: 100%;
-    margin-left: 0;
+    margin: 0;
     justify-content: center;
+  }
+  .site-header--overlay .site-header__tools {
+    margin-left: auto;
+  }
+  .site-header--overlay .site-header__logo img {
+    width: 72px;
+    height: 72px;
   }
 }
 
-/* Phone: search gets a full row */
+/* ---------- Phone: search gets a full row ---------- */
 @media (max-width: 600px) {
   .site-header__search {
     order: 4;
@@ -132,5 +187,8 @@
   }
   .site-header__dot {
     margin: 0 8px;
+  }
+  .site-header--overlay {
+    padding: 10px 12px 0;
   }
 }

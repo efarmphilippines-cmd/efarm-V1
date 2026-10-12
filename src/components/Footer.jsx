@@ -53,8 +53,7 @@ export default function Footer() {
             </div>
             <div>
               <h3>Our Address</h3>
-              {/* Placeholder text copied from Figma. Replace with the real address (see doc, F8). */}
-                 <address>
+              <address>
                 Sitio Gardunio, Brgy. Binday,
                 <br />
                 San Fabian, Pangasinan, Philippines
