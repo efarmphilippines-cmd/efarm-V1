@@ -401,3 +401,13 @@
     gap: 24px;
   }
 }
+
+.auth-notice--error {
+  border-color: var(--red-alert);
+  color: var(--red-alert);
+}
+
+.auth-btn:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}

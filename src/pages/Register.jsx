@@ -1,7 +1,9 @@
 import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
 import AuthScreen, { AuthField, RoleSwitch, TractorIcon } from '../components/AuthScreen'
 import { checkName, checkEmail, checkPhone, checkShopName, checkNewPassword, checkConfirm } from '../lib/validate'
+import { supabase } from '../lib/supabase'
+import { useAuth, homeFor, friendlyAuthError } from '../context/AuthContext'
 
 // Register page. Figma: Registration Page (Consumer) 81:156 and Registration Page (Farmer) 86:412.
 // /register?role=farmer shows the farmer version (with Shop Name).
@@ -14,9 +16,18 @@ export default function Register() {
   const role = searchParams.get('role') === 'farmer' ? 'farmer' : 'consumer'
   const isFarmer = role === 'farmer'
 
+  const { session, profile, loading } = useAuth()
+  const navigate = useNavigate()
+
   const [form, setForm] = useState(EMPTY)
   const [errors, setErrors] = useState({})
-  const [notice, setNotice] = useState('')
+  const [notice, setNotice] = useState(null)
+  const [busy, setBusy] = useState(false)
+
+  // Already logged in? No need to register again.
+  if (!busy && !loading && session && profile) {
+    return <Navigate to={homeFor(profile)} replace />
+  }
 
   function update(field) {
     return (event) => setForm({ ...form, [field]: event.target.value })
@@ -25,10 +36,10 @@ export default function Register() {
   function changeRole(next) {
     setSearchParams(new URLSearchParams({ role: next }))
     setErrors({})
-    setNotice('')
+    setNotice(null)
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
     const found = {
       name: checkName(form.name),
@@ -39,17 +50,56 @@ export default function Register() {
       confirm: checkConfirm(form.password, form.confirm),
     }
     setErrors(found)
-    if (Object.values(found).some(Boolean)) {
-      setNotice('')
+    setNotice(null)
+    if (Object.values(found).some(Boolean)) return
+    if (!supabase) {
+      setNotice({ type: 'error', text: 'The website is not connected to the database (.env.local is missing).' })
       return
     }
-    // Phase 5 replaces this with a real Supabase sign-up. Supabase Auth keeps the password
-    // safely hashed; our own tables never store it.
-    setNotice(
-      isFarmer
-        ? 'Your details look complete. After accounts are connected in the next phase, farmer accounts will wait for admin approval before you can sell.'
-        : 'Your details look complete. Creating accounts will work once they are connected to the database in the next phase.',
-    )
+
+    setBusy(true)
+    // Supabase Auth stores the password safely (hashed). Our own tables never store it.
+    // The role sent here is only a REQUEST: the database turns anything other than
+    // "buyer" or "farmer" into "buyer", and farmers always start as "pending".
+    const { data, error } = await supabase.auth.signUp({
+      email: form.email.trim(),
+      password: form.password,
+      options: {
+        emailRedirectTo: `${window.location.origin}/login?role=${role}`,
+        data: {
+          full_name: form.name.trim(),
+          role: isFarmer ? 'farmer' : 'buyer',
+          contact_number: form.phone.replace(/[\s-]/g, ''),
+          farm_name: isFarmer ? form.shop.trim() : null,
+        },
+      },
+    })
+    setBusy(false)
+
+    if (error) {
+      setNotice({ type: 'error', text: friendlyAuthError(error) })
+      return
+    }
+    // Supabase hides whether an email is already used; an empty identities list means it is.
+    if (data.user && data.user.identities && data.user.identities.length === 0) {
+      setNotice({ type: 'error', text: 'An account with this email already exists. Please log in instead.' })
+      return
+    }
+
+    // Email confirmation OFF: Supabase logs the new user in straight away
+    if (data.session) {
+      navigate(isFarmer ? '/farmer' : '/products', { replace: true })
+      return
+    }
+
+    // Email confirmation ON (Supabase default): they must click the link in their email first
+    setForm(EMPTY)
+    setNotice({
+      type: 'ok',
+      text: isFarmer
+        ? `Almost done! We sent a confirmation link to ${form.email.trim()}. After you confirm, an eFarm admin will review your farmer account before you can sell.`
+        : `Almost done! We sent a confirmation link to ${form.email.trim()}. Open it to activate your account, then log in. (Check Spam too.)`,
+    })
   }
 
   return (
@@ -93,15 +143,21 @@ export default function Register() {
         <div className="auth-form__buttons">
           {isFarmer ? (
             <>
-              <button type="submit" className="auth-btn">Create</button>
+              <button type="submit" className="auth-btn" disabled={busy}>{busy ? 'Creating…' : 'Create'}</button>
               <Link to="/" className="auth-btn">Back to Home</Link>
             </>
           ) : (
-            <button type="submit" className="auth-btn auth-btn--wide">Create Consumer Account</button>
+            <button type="submit" className="auth-btn auth-btn--wide" disabled={busy}>
+              {busy ? 'Creating account…' : 'Create Consumer Account'}
+            </button>
           )}
         </div>
 
-        {notice && <p className="auth-notice" role="status">{notice}</p>}
+        {notice && (
+          <p className={notice.type === 'error' ? 'auth-notice auth-notice--error' : 'auth-notice'} role="alert">
+            {notice.text}
+          </p>
+        )}
 
         {/* Figma: "Already have a account?" */}
         <p className="auth-switch">

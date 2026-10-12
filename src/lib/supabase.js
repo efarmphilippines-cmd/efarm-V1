@@ -36,7 +36,52 @@ if (!isSupabaseConfigured) {
   console.error('Supabase is not set up: .env.local is missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY.')
 }
 
-export const supabase = isSupabaseConfigured ? createClient(url, key) : null
+// "Remember me": when ticked, the login is kept in localStorage (stays after closing the browser).
+// When not ticked, it is kept in sessionStorage (forgotten when the browser is closed).
+const REMEMBER_KEY = 'efarm-remember'
+
+export function setRememberMe(remember) {
+  try {
+    localStorage.setItem(REMEMBER_KEY, remember ? '1' : '0')
+  } catch {
+    // storage blocked (private mode): Supabase still works for this visit
+  }
+}
+
+const sessionStore = {
+  getItem(name) {
+    try {
+      return localStorage.getItem(name) ?? sessionStorage.getItem(name)
+    } catch {
+      return null
+    }
+  },
+  setItem(name, value) {
+    try {
+      const remember = localStorage.getItem(REMEMBER_KEY) !== '0'
+      const keep = remember ? localStorage : sessionStorage
+      const drop = remember ? sessionStorage : localStorage
+      keep.setItem(name, value)
+      drop.removeItem(name)
+    } catch {
+      // ignore
+    }
+  },
+  removeItem(name) {
+    try {
+      localStorage.removeItem(name)
+      sessionStorage.removeItem(name)
+    } catch {
+      // ignore
+    }
+  },
+}
+
+export const supabase = isSupabaseConfigured
+  ? createClient(url, key, {
+      auth: { storage: sessionStore, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+    })
+  : null
 
 // Which kind of key is in use (shown on the connection check page; never the key itself)
 export function keyKind() {
