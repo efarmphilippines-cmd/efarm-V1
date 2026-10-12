@@ -1,0 +1,20 @@
+.placeholder {
+  margin-top: 48px;
+  padding: 48px;
+  border: 2px dashed var(--green);
+  border-radius: var(--radius-card);
+  background: var(--cream);
+  text-align: center;
+}
+
+.placeholder h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 40px;
+  margin: 0 0 12px;
+}
+
+.placeholder p {
+  margin: 0;
+  font-size: 16px;
+}

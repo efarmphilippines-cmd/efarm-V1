@@ -1,29 +1,28 @@
 import { BrowserRouter, Routes, Route } from 'react-router'
+import Layout from './components/Layout'
+import Home from './pages/Home'
+import Products from './pages/Products'
+import Farmers from './pages/Farmers'
+import About from './pages/About'
+import Contact from './pages/Contact'
+import Cart from './pages/Cart'
+import NotFound from './pages/NotFound'
 
-// Temporary page that checks fonts and colors loaded.
-// It will be replaced by the real Home page in Phase 3.
-function SetupCheck() {
-  const colors = ['--green', '--green-bright', '--yellow-button', '--yellow-card', '--cream', '--red-alert']
-  return (
-    <main style={{ padding: 40 }}>
-      <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 54 }}>
-        Fresh Products, <span style={{ color: 'var(--green-bright)' }}>Farmers</span>
-      </h1>
-      <p>Poppins body text. If this looks rounded and modern, the fonts loaded.</p>
-      <div style={{ display: 'flex', gap: 12 }}>
-        {colors.map((c) => (
-          <div key={c} style={{ width: 80, height: 80, borderRadius: 16, background: `var(${c})`, border: '1px solid #000' }} />
-        ))}
-      </div>
-    </main>
-  )
-}
-
+// The list of pages and their web addresses.
+// Every page inside <Layout> gets the Header and Footer automatically.
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<SetupCheck />} />
+        <Route element={<Layout />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/products" element={<Products />} />
+          <Route path="/farmers" element={<Farmers />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/cart" element={<Cart />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
       </Routes>
     </BrowserRouter>
   )

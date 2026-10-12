@@ -1,5 +1,7 @@
 /* eFarm design tokens: values measured from the CAPSTONE Figma file.
-   Change a color here and it changes on every page. */
+   Figma pages are drawn 2664 px wide. We build for a 1920 px desktop,
+   so Figma sizes are multiplied by 0.72 (never below 14 px for text).
+   Change a value here and it changes on every page. */
 :root {
   --green: #5b8c51;
   --green-bright: #2ac00b;
@@ -10,6 +12,8 @@
   --cream: #f4f0cd;
   --red-alert: #8b0000;
   --stone: #343330;
+  --ink: #404a3d; /* footer headings and text */
+  --muted: #666666; /* footer links */
   --black: #000000;
   --white: #ffffff;
 
@@ -17,19 +21,26 @@
   --font-display: 'Signika', 'Poppins', sans-serif;
   --font-nav: 'Roboto', system-ui, sans-serif;
 
-  /* Figma radii x 0.54 */
-  --radius-pill: 22px;
-  --radius-card: 16px;
-  --radius-bar: 16px;
+  /* Figma radii x 0.72 */
+  --radius-pill: 29px; /* Figma 40 */
+  --radius-card: 22px; /* Figma 30 */
+  --radius-bar: 22px; /* Figma 30 */
 
-  --shadow-card: 0 2px 2px rgba(0, 0, 0, 0.25);
-  --page-width: 1440px;
+  --shadow-card: 0 3px 3px rgba(0, 0, 0, 0.25);
+  --page-width: 1920px;
+  --content-width: 1608px; /* Figma 2234 x 0.72 */
 }
 
 *,
 *::before,
 *::after {
   box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
 }
 
 body {
@@ -53,4 +64,22 @@ a {
 button {
   font: inherit;
   cursor: pointer;
+}
+
+/* Centers page content at the Figma content width */
+.container {
+  width: min(100% - 48px, var(--content-width));
+  margin-inline: auto;
+}
+
+/* Hidden visually but still read by screen readers */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
 }
