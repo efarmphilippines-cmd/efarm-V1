@@ -5,8 +5,8 @@ import {
   SAMPLE_ALERTS,
   FEATURES,
   SAMPLE_FARMERS,
-  WHY_CHOOSE,
 } from '../data/demoHome'
+import WhyChoose from '../components/WhyChoose'
 import './Home.css'
 
 // Home page. Figma frame: Home (node 161:1669).
@@ -187,23 +187,7 @@ export default function Home() {
       </div>
 
       {/* 6. Why choose eFarm? */}
-      <section className="home-why container">
-        <h2 className="section-title section-title--small">
-          <img src="/images/home/icon-leaf.png" alt="" width="40" height="40" />
-          Why choose eFarm?
-        </h2>
-        <ul className="why-cards">
-          {WHY_CHOOSE.map((item) => (
-            <li key={item.title} className="why-card">
-              <span className="oval">
-                <img src={item.icon} alt="" />
-              </span>
-              <h3>{item.title}</h3>
-              <p>{item.text}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <WhyChoose title="Why choose eFarm?" />
 
       {/* 7. Ready to shop (newsletter form replaced by a button, decision F4) */}
       <section className="home-cta container">

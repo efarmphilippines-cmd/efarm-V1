@@ -1,0 +1,470 @@
+/* Products page. Figma values x 0.72 (see index.css). */
+
+/* ---------- 1. Hero ---------- */
+.products-hero {
+  margin-top: 40px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+  min-height: 546px; /* Figma 758 */
+}
+
+.products-hero__text {
+  background: url('/images/products/hero-bg.jpg') center / cover no-repeat;
+  padding: 80px 40px 60px clamp(24px, 7vw, 104px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.products-hero__text h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(36px, 3.6vw, 64px); /* Figma 100 */
+  line-height: 1;
+  margin: 0;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #8a8a8a;
+  max-width: 760px;
+}
+
+.products-hero__text h1 span {
+  color: var(--green-bright);
+}
+
+.products-hero__text p {
+  font-size: 15px;
+  letter-spacing: 0.5px;
+  margin: 16px 0 22px;
+}
+
+.products-hero__cta {
+  align-self: flex-start;
+  background: var(--yellow-button);
+  height: 36px;
+}
+
+.products-hero__photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---------- 2. Category buttons ---------- */
+.category-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px 40px;
+  padding: 26px 0;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 26px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--white);
+  box-shadow: 0 3px 4px rgba(0, 0, 0, 0.25);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--black);
+}
+
+.pill img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.pill:hover {
+  background: var(--cream);
+}
+
+.pill.is-active {
+  background: var(--green);
+  color: var(--white);
+  min-width: 180px;
+  justify-content: center;
+}
+
+/* ---------- 3. Our Products ---------- */
+.our-products {
+  background: var(--cream);
+  padding: 30px 0 46px;
+}
+
+.our-products__title {
+  color: var(--green);
+  font-size: 40px;
+  margin-left: 30px;
+}
+
+.product-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 26px;
+}
+
+.search-status {
+  margin: -16px 0 20px;
+  font-size: 15px;
+}
+
+.search-status button,
+.empty-state button {
+  border: none;
+  background: none;
+  color: var(--green-dark);
+  text-decoration: underline;
+  padding: 0;
+}
+
+.empty-state {
+  padding: 40px;
+  text-align: center;
+  background: var(--white);
+  border-radius: var(--radius-card);
+}
+
+.empty-state--light {
+  background: rgba(255, 255, 255, 0.9);
+}
+
+/* ---------- 4. Predictive Pricing Advisor ---------- */
+.pricing {
+  margin-top: 40px;
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
+  gap: 14px;
+  scroll-margin-top: 20px;
+}
+
+.pricing__intro {
+  position: relative;
+  border: 1px solid #555;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  min-height: 420px;
+}
+
+.pricing__intro > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pricing__intro-text {
+  position: relative;
+  padding: 130px 30px 30px 56px;
+  color: var(--white);
+  max-width: 420px;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.pricing__intro-text h2 {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 30px;
+  margin: 0 0 10px;
+}
+
+.pricing__intro-text p {
+  font-size: 14px;
+  margin: 0 0 20px;
+}
+
+.pricing__intro-text .btn {
+  height: 34px;
+  text-shadow: none;
+}
+
+.pricing__panel {
+  background: var(--cream);
+  border: 1px solid #999;
+  border-radius: var(--radius-card);
+  padding: 22px 26px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px;
+  gap: 20px;
+  scroll-margin-top: 20px;
+}
+
+.pricing__chart h3 {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 19px;
+  margin: 0 0 8px;
+}
+
+.price-chart {
+  margin: 0;
+}
+
+.price-chart svg {
+  width: 100%;
+  height: auto;
+  font-family: var(--font-body);
+}
+
+.pricing__side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pricing__select {
+  height: 36px;
+  border: none;
+  border-radius: 8px;
+  background: var(--green);
+  color: var(--black);
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 14px;
+  padding: 0 12px;
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+}
+
+.pricing__card {
+  background: var(--white);
+  border-radius: 10px;
+  box-shadow: var(--shadow-card);
+  padding: 12px;
+  text-align: center;
+}
+
+.pricing__card-label {
+  margin: 0;
+  font-size: 13px;
+}
+
+.pricing__card-value {
+  margin: 4px 0 0;
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--green-dark);
+}
+
+.pricing__card-value--small {
+  font-size: 14px;
+}
+
+.pricing__card--tip {
+  background: #c9d5c4;
+  font-size: 12px;
+}
+
+.pricing__card--tip > img {
+  margin: 0 auto 4px;
+}
+
+.pricing__card--tip p {
+  margin: 0;
+}
+
+.pricing__card--tip details {
+  margin-top: 8px;
+  text-align: left;
+}
+
+.pricing__card--tip summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.pricing__card--tip details p {
+  margin-top: 6px;
+  line-height: 1.5;
+}
+
+.pricing__note {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-top: 0;
+}
+
+/* ---------- 5. Ugly Produce banner ---------- */
+.ugly-banner {
+  position: relative;
+  margin-top: 46px;
+  min-height: 400px;
+  aspect-ratio: 2576 / 857;
+  background: url('/images/products/ugly-banner.jpg') center / cover no-repeat;
+  display: flex;
+  align-items: center;
+}
+
+.ugly-banner__text {
+  max-width: 420px;
+  margin-left: clamp(24px, 11vw, 214px);
+  color: var(--white);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+.ugly-banner__text h2 {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 36px;
+  margin: 0 0 14px;
+}
+
+.ugly-banner__text p {
+  font-size: 17px;
+  line-height: 1.45;
+  margin: 0 0 22px;
+}
+
+.ugly-banner__text .btn {
+  height: 32px;
+  text-shadow: none;
+}
+
+.ugly-banner__badge {
+  position: absolute;
+  left: 73%;
+  top: 48%;
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  background: #cfe3bd;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 0 14px;
+}
+
+.ugly-banner__badge img {
+  width: 48px;
+  height: 48px;
+  margin-top: -40px;
+}
+
+/* ---------- 6. Ugly Produce products + benefits ---------- */
+.ugly-products {
+  margin-top: 40px;
+  scroll-margin-top: 20px;
+}
+
+.ugly-products__panel {
+  background: var(--green);
+  padding: 34px 34px 110px;
+}
+
+.benefits {
+  list-style: none;
+  margin: -70px auto 0;
+  width: 88%;
+  position: relative;
+  background: var(--cream);
+  border-radius: var(--radius-card);
+  padding: 22px 30px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.benefits li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.benefits__icon {
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 1px solid #333;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.benefits__icon img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.benefits h3 {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 14px;
+  margin: 0 0 2px;
+}
+
+.benefits p {
+  margin: 0;
+  font-size: 12px;
+  color: #444;
+}
+
+/* ---------- Tablet ---------- */
+@media (max-width: 1100px) {
+  .products-hero,
+  .pricing {
+    grid-template-columns: 1fr;
+  }
+  .products-hero__photo {
+    max-height: 360px;
+  }
+  .product-grid,
+  .benefits {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ugly-banner__badge {
+    display: none;
+  }
+}
+
+/* ---------- Phone ---------- */
+@media (max-width: 640px) {
+  .category-pills {
+    gap: 10px;
+  }
+  .pill {
+    padding: 0 16px;
+    font-size: 14px;
+  }
+  .our-products__title {
+    margin-left: 0;
+    font-size: 30px;
+  }
+  .product-grid,
+  .benefits {
+    grid-template-columns: 1fr;
+  }
+  .pricing__panel {
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
+  .pricing__intro-text {
+    padding: 60px 20px 24px;
+  }
+  .ugly-banner {
+    aspect-ratio: auto;
+  }
+  .ugly-banner__text {
+    margin: 0 20px;
+  }
+  .ugly-products__panel {
+    padding: 20px 16px 100px;
+  }
+  .benefits {
+    width: 94%;
+  }
+}

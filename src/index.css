@@ -83,3 +83,110 @@ button {
   clip: rect(0, 0, 0, 0);
   border: 0;
 }
+
+/* ---------- Shared pieces used on several pages ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 22px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--black);
+  border: 1px solid transparent;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+.btn--yellow {
+  background: var(--yellow-card);
+  box-shadow: var(--shadow-card);
+}
+
+.btn--yellow:hover,
+.btn--yellow:focus-visible {
+  background: var(--yellow-button);
+}
+
+.btn--white {
+  background: var(--white);
+  border-color: var(--black);
+}
+
+.btn--white:hover,
+.btn--white:focus-visible {
+  background: var(--cream);
+}
+
+/* White oval behind photos and icons (Figma ellipses 130 x 90) */
+.oval {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--white);
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.oval img {
+  width: 78%;
+  height: 78%;
+  object-fit: contain;
+}
+
+.oval--ring {
+  border: 3px solid var(--yellow-card);
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 36px;
+  margin: 0 0 32px;
+}
+
+.section-title--small {
+  font-size: 29px;
+  gap: 14px;
+}
+
+/* Marks demo content so nobody mistakes it for live data */
+.sample-note {
+  display: inline-block;
+  margin: 12px 0 0;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px dashed var(--green);
+  color: #3f4a37;
+  font-size: 12px;
+  font-style: italic;
+}
+
+.sample-note--center {
+  display: block;
+  width: fit-content;
+  margin: 20px auto 0;
+}
+
+
+.btn--green {
+  background: var(--green);
+  color: var(--white);
+  box-shadow: var(--shadow-card);
+}
+
+.btn--green:hover,
+.btn--green:focus-visible {
+  background: #4a7741;
+}

@@ -1,0 +1,118 @@
+/* Product card: Figma card ~569 x 520, x 0.72 */
+.product-card {
+  background: #fafafa;
+  border: 1px solid #b8b8b8;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.product-card__image {
+  position: relative;
+  border-bottom: 2px solid #1e1e1e;
+}
+
+.product-card__image img {
+  width: 100%;
+  aspect-ratio: 569 / 335;
+  object-fit: cover;
+}
+
+.product-card__tag {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: var(--red-alert);
+  color: var(--white);
+  font-weight: 600;
+  font-size: 14px;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+}
+
+.product-card__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 16px 20px 20px;
+}
+
+.product-card__body h3 {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 17px;
+  margin: 0 0 6px;
+}
+
+.product-card__price {
+  margin: 0;
+  font-size: 15px;
+}
+
+.product-card__price s {
+  color: #777;
+  margin-right: 6px;
+}
+
+.product-card__price strong {
+  color: var(--green-dark);
+  font-weight: 600;
+}
+
+.product-card__stock {
+  margin: 2px 0 16px;
+  font-size: 13px;
+  color: #555;
+}
+
+.product-card__stock.is-out {
+  color: var(--red-alert);
+  font-weight: 500;
+}
+
+.product-card__button {
+  margin-top: auto;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 154px; /* Figma 425 x 52 incl. shadow */
+  height: 32px;
+  padding: 0 18px;
+  border: 1px solid #2f2f2f;
+  border-radius: var(--radius-pill);
+  box-shadow: 0 3px 0 #2f2f2f;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--black);
+}
+
+.product-card__button--green {
+  background: #a4b56b;
+}
+
+.product-card__button--yellow {
+  background: var(--yellow-card);
+}
+
+.product-card__button:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.product-card__button:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #2f2f2f;
+}
+
+.product-card__button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.product-card__incart {
+  margin: 8px 0 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--green-dark);
+}

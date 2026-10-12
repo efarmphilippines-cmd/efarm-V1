@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router'
 import AccountMenu from './AccountMenu'
+import { useCart } from '../context/CartContext'
 import './Header.css'
 
 // Site header, two versions from Figma:
@@ -17,6 +18,9 @@ const NAV_ITEMS = [
 export default function Header({ variant = 'green' }) {
   const [query, setQuery] = useState('')
   const navigate = useNavigate()
+  const { count } = useCart()
+  const cartLabel = count > 0 ? `Shopping cart, ${count} items` : 'Shopping cart'
+  const badge = count > 0 && <span className="cart-badge" aria-hidden="true">{count}</span>
 
   function handleSearch(event) {
     event.preventDefault() // stop the browser from reloading the page
@@ -61,15 +65,17 @@ export default function Header({ variant = 'green' }) {
                 <img src="/images/icon-search.png" alt="" width="16" height="22" />
               </button>
             </form>
-            <Link to="/cart" className="site-header__cart" aria-label="Shopping cart">
+            <Link to="/cart" className="site-header__cart" aria-label={cartLabel}>
               <img src="/images/icon-cart.png" alt="" />
+              {badge}
             </Link>
             <AccountMenu />
           </>
         ) : (
           <div className="site-header__tools">
-            <Link to="/cart" className="site-header__icon-link" aria-label="Shopping cart">
+            <Link to="/cart" className="site-header__icon-link site-header__cart-link" aria-label={cartLabel}>
               <img src="/images/icon-cart.png" alt="" width="34" height="44" />
+              {badge}
             </Link>
             <Link to="/products" className="site-header__icon-link" aria-label="Search products">
               <img src="/images/icon-search.png" alt="" width="22" height="31" />
