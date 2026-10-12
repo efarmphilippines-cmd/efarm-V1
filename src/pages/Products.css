@@ -297,8 +297,8 @@
 .ugly-banner {
   position: relative;
   margin-top: 46px;
-  min-height: 400px;
-  aspect-ratio: 2576 / 857;
+  width: 100%; /* never wider than the page */
+  height: clamp(360px, 33vw, 640px); /* Figma 2576 x 857, scales with the screen */
   background: url('/images/products/ugly-banner.jpg') center / cover no-repeat;
   display: flex;
   align-items: center;
@@ -456,7 +456,8 @@
     padding: 60px 20px 24px;
   }
   .ugly-banner {
-    aspect-ratio: auto;
+    height: auto;
+    min-height: 400px;
   }
   .ugly-banner__text {
     margin: 0 20px;

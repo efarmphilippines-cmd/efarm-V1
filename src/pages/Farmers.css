@@ -10,8 +10,8 @@
 }
 
 .farmers-hero__photo {
-  min-height: 540px; /* Figma 2502 x 833 */
-  aspect-ratio: 2502 / 833;
+  width: 100%; /* never wider than the page */
+  height: clamp(380px, 33vw, 600px); /* Figma 2502 x 833, scales with the screen */
   background: url('/images/farmers/hero.jpg') center / cover no-repeat;
   display: flex;
   align-items: center;
@@ -239,7 +239,9 @@
 
 /* ---------- 4. Our Impact ---------- */
 .farmers-impact {
+  margin-top: 32px; /* white gap between Why Buy and Our Impact, as in Figma */
   background: var(--cream);
+  border-top: 1px solid #999;
   border-bottom: 1px solid #999;
   padding: 40px 0 48px;
 }
@@ -361,7 +363,7 @@
 /* ---------- Phone ---------- */
 @media (max-width: 640px) {
   .farmers-hero__photo {
-    aspect-ratio: auto;
+    height: auto;
     min-height: 460px;
     background-position: 70% center;
   }
