@@ -138,3 +138,16 @@
     grid-template-columns: 1fr;
   }
 }
+
+.advisor-hint {
+  background: #eef6ea;
+  border: 1px solid #b9d6ad;
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin: 0 0 14px;
+  font-size: 14px;
+}
+
+.advisor-hint p {
+  margin: 0 0 8px;
+}

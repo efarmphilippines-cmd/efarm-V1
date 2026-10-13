@@ -4,6 +4,8 @@ import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { checkProductForm } from '../lib/validate'
 import { discountedPrice, peso } from '../lib/pricing'
+import { fetchMarketPrices, suggestionFrom } from '../lib/marketPrices'
+import { formatDate } from '../lib/orders'
 import {
   UNITS,
   fetchCategories,
@@ -37,6 +39,7 @@ export default function FarmerProducts() {
   const approved = profile.account_status === 'active'
 
   const [categories, setCategories] = useState([])
+  const [marketRows, setMarketRows] = useState([])
   const [products, setProducts] = useState([])
   const [loaded, setLoaded] = useState(false)
   const [loadError, setLoadError] = useState('')
@@ -51,8 +54,13 @@ export default function FarmerProducts() {
 
   const load = useCallback(async () => {
     try {
-      const [cats, mine] = await Promise.all([fetchCategories(), fetchMyProducts(profile.user_id)])
+      const [cats, mine, prices] = await Promise.all([
+        fetchCategories(),
+        fetchMyProducts(profile.user_id),
+        fetchMarketPrices().catch(() => []), // the form still works without market prices
+      ])
       setCategories(cats)
+      setMarketRows(prices)
       setProducts(mine)
       setLoadError('')
     } catch (error) {
@@ -145,6 +153,7 @@ export default function FarmerProducts() {
         expected_harvest_end: form.expected_harvest_end || null,
         is_active: form.is_active,
         image_url: imageUrl,
+        suggested_price: suggestion ? suggestion.suggested : null, // what the Pricing Advisor suggested when saved
       }
 
       const { error } =
@@ -207,6 +216,10 @@ export default function FarmerProducts() {
       </section>
     )
   }
+
+  // Pricing Advisor for the chosen crop and unit (latest admin-recorded market price)
+  const sameCrop = marketRows.filter((r) => String(r.category_id) === String(form.category_id) && r.unit === form.unit)
+  const suggestion = suggestionFrom(sameCrop[sameCrop.length - 1] ?? null)
 
   const isUgly = form.produce_condition === 'Ugly'
   const previewPrice = isUgly && Number(form.price) > 0 && Number(form.discount_percentage) > 0
@@ -277,6 +290,24 @@ export default function FarmerProducts() {
                   <input id="p-stock" inputMode="numeric" value={form.stock} onChange={update('stock')} placeholder="100" />
                 </Field>
               </div>
+              {form.category_id && (
+                <div className="advisor-hint" role="status">
+                  {suggestion ? (
+                    <>
+                      <p>
+                        <strong>Pricing Advisor:</strong> suggested {peso(suggestion.suggested)} per {form.unit}
+                        <span className="dash-help"> (market average {peso(suggestion.record.market_average_price)} on {formatDate(suggestion.record.date_recorded)}, demand {suggestion.record.demand_level}, supply {suggestion.record.supply_level}{suggestion.record.is_demo ? ', demo data' : ''})</span>
+                      </p>
+                      <button type="button" className="btn btn--white btn--small"
+                        onClick={() => setForm((current) => ({ ...current, price: suggestion.suggested.toFixed(2) }))}>
+                        Use {peso(suggestion.suggested)}
+                      </button>
+                    </>
+                  ) : (
+                    <p className="dash-help">No market price recorded yet for this crop per {form.unit}, so there is no suggested price. You can still set your own price.</p>
+                  )}
+                </div>
+              )}
               {isUgly && (
                 <Field id="p-discount" label="Discount (%)" error={errors.discount_percentage}>
                   <input id="p-discount" inputMode="numeric" value={form.discount_percentage} onChange={update('discount_percentage')} placeholder="20" />

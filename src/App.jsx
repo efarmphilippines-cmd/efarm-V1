@@ -23,6 +23,7 @@ import Checkout from './pages/Checkout'
 import OrderConfirmation from './pages/OrderConfirmation'
 import MyOrders from './pages/MyOrders'
 import FarmerOrders from './pages/FarmerOrders'
+import AdminMarketPrices from './pages/AdminMarketPrices'
 import { ForgotPassword, ResetPassword } from './pages/PasswordReset'
 
 // The list of pages and their web addresses.
@@ -52,6 +53,7 @@ export default function App() {
               <Route path="/farmer" element={<RequireRole roles={['farmer']}><FarmerDashboard /></RequireRole>} />
               <Route path="/farmer/orders" element={<RequireRole roles={['farmer']}><FarmerOrders /></RequireRole>} />
               <Route path="/farmer/products" element={<RequireRole roles={['farmer']}><FarmerProducts /></RequireRole>} />
+              <Route path="/admin/prices" element={<RequireRole roles={['admin']}><AdminMarketPrices /></RequireRole>} />
               <Route path="/admin" element={<RequireRole roles={['admin']}><AdminDashboard /></RequireRole>} />
               {/* Developer-only Supabase check: exists during `npm run dev`, not on the live website */}
               {import.meta.env.DEV && <Route path="/check" element={<ConnectionCheck />} />}

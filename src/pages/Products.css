@@ -469,3 +469,16 @@
     width: 94%;
   }
 }
+
+.pricing__hint {
+  margin: -6px 0 10px;
+  font-size: 14px;
+  color: #555;
+}
+
+.pricing__source {
+  grid-column: 1 / -1;
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: #444;
+}

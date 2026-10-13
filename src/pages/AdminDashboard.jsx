@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { ROLE_LABEL, STATUS_LABEL } from './Account'
@@ -71,6 +72,10 @@ export default function AdminDashboard() {
         <li><span>{loaded ? pending.length : '…'}</span>Waiting for approval</li>
         <li><span>{loaded ? count('admin') : '…'}</span>Admins</li>
       </ul>
+
+      <div className="dash-links">
+        <Link to="/admin/prices" className="btn btn--green">Market prices</Link>
+      </div>
 
       {notice && <p className={`dash-notice dash-notice--${notice.type}`} role="status">{notice.text}</p>}
 

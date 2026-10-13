@@ -3,10 +3,12 @@ import { Link, useSearchParams } from 'react-router'
 import ProductCard from '../components/ProductCard'
 import PriceChart from '../components/PriceChart'
 import WhyChoose from '../components/WhyChoose'
-import { CROPS, SAMPLE_MARKET_PRICES, BENEFITS } from '../data/products'
+import { CROPS, BENEFITS } from '../data/products'
 import { fetchMarketplaceProducts } from '../lib/products'
+import { fetchMarketPrices, latestFor, suggestionFrom, chartPoints } from '../lib/marketPrices'
+import { formatDate } from '../lib/orders'
 import { isSupabaseConfigured } from '../lib/supabase'
-import { suggestPrice, peso } from '../lib/pricing'
+import { peso } from '../lib/pricing'
 import './Products.css'
 
 // Products page. Figma frame: Products (node 128:277).
@@ -15,12 +17,31 @@ export default function Products() {
   const [searchParams, setSearchParams] = useSearchParams()
   const category = searchParams.get('category') || 'all'
   const query = (searchParams.get('q') || '').trim().toLowerCase()
-  const [period, setPeriod] = useState('monthly')
+  const [period, setPeriod] = useState('weekly')
 
   // Real products from the database (active products of approved farmers)
   const [products, setProducts] = useState([])
   const [status, setStatus] = useState(isSupabaseConfigured ? 'loading' : 'error')
   const [loadError, setLoadError] = useState(isSupabaseConfigured ? '' : 'The website is not connected to the database.')
+
+  // Market prices entered by the Admin (with source) for the Pricing Advisor
+  const [marketRows, setMarketRows] = useState([])
+  const [marketState, setMarketState] = useState(isSupabaseConfigured ? 'loading' : 'error')
+
+  useEffect(() => {
+    if (!isSupabaseConfigured) return
+    let cancelled = false
+    fetchMarketPrices()
+      .then((rows) => {
+        if (cancelled) return
+        setMarketRows(rows)
+        setMarketState('ready')
+      })
+      .catch(() => !cancelled && setMarketState('error'))
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   useEffect(() => {
     if (!isSupabaseConfigured) return
@@ -65,11 +86,10 @@ export default function Products() {
 
   // Pricing Advisor uses the chosen crop (Rice when "All Products" is selected)
   const chartCrop = category === 'all' ? 'palay' : category
-  const market = SAMPLE_MARKET_PRICES[chartCrop]
-  const points = market[period]
-  const latest = points[points.length - 1]
-  const advice = suggestPrice(latest.price, market.demand, market.supply)
-  const cropName = CROPS.find((c) => c.slug === chartCrop).name
+  const cropName = CROPS.find((c) => c.slug === chartCrop)?.name ?? chartCrop
+  const latest = latestFor(marketRows, { slug: chartCrop })
+  const advice = suggestionFrom(latest)
+  const points = chartPoints(marketRows, chartCrop, period)
 
   return (
     <div className="products-page">
@@ -155,7 +175,14 @@ export default function Products() {
         <div className="pricing__panel" id="price-chart">
           <div className="pricing__chart">
             <h3>Price Prediction Results: {cropName}</h3>
-            <PriceChart points={points} />
+            {category === 'all' && <p className="pricing__hint">Choose a crop above to see its prices.</p>}
+            {marketState === 'loading' && <p className="empty-state">Loading market prices…</p>}
+            {marketState === 'error' && <p className="empty-state">Market prices could not be loaded right now.</p>}
+            {marketState === 'ready' && (points.length > 0 ? (
+              <PriceChart points={points} period={period} unit={latest.unit} />
+            ) : (
+              <p className="empty-state">No market prices have been recorded for {cropName} yet. The eFarm admin adds them together with their source.</p>
+            ))}
           </div>
           <aside className="pricing__side">
             <label className="sr-only" htmlFor="period">Time period</label>
@@ -166,24 +193,31 @@ export default function Products() {
             {/* Replaces Figma "Model Accuracy 92%" (decision F1: no AI, no made-up accuracy) */}
             <div className="pricing__card">
               <p className="pricing__card-label">Suggested Price</p>
-              <p className="pricing__card-value">{peso(advice.suggested)}/kg</p>
+              <p className="pricing__card-value">{advice ? `${peso(advice.suggested)}/${latest.unit}` : '—'}</p>
             </div>
             <div className="pricing__card">
               <p className="pricing__card-label">Last Updated</p>
-              <p className="pricing__card-value pricing__card-value--small">{latest.date}</p>
+              <p className="pricing__card-value pricing__card-value--small">{latest ? formatDate(latest.date_recorded) : 'No data yet'}</p>
             </div>
             <div className="pricing__card pricing__card--tip">
               <img src="/images/products/icon-bulb.png" alt="" width="26" height="26" />
-              <p>Prices are estimated based on season, market trends and demand.</p>
-              <details>
-                <summary>How is this calculated?</summary>
-                <p>
-                  {peso(latest.price)} latest average × {advice.demandFactor} (demand: {market.demand}) × {advice.supplyFactor} (supply: {market.supply}) = <strong>{peso(advice.suggested)}</strong>
-                </p>
-              </details>
+              <p>A guide, not a guarantee: the latest recorded market average, adjusted for demand and supply.</p>
+              {advice && (
+                <details>
+                  <summary>How is this calculated?</summary>
+                  <p>
+                    {peso(latest.market_average_price)} latest average × {advice.demandFactor} (demand: {latest.demand_level}) × {advice.supplyFactor} (supply: {latest.supply_level}) = <strong>{peso(advice.suggested)}</strong>
+                  </p>
+                </details>
+              )}
             </div>
           </aside>
-          <p className="sample-note pricing__note">Sample market data. The Admin will enter real prices with their source in Phase 8.</p>
+          {latest && (
+            <p className={latest.is_demo ? 'sample-note pricing__note' : 'pricing__source'}>
+              {latest.is_demo ? 'Demo market data for practice. ' : ''}
+              Source: {latest.source} · {latest.location} · recorded {formatDate(latest.date_recorded)}
+            </p>
+          )}
         </div>
       </section>
 
