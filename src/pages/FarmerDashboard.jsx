@@ -52,7 +52,11 @@ export default function FarmerDashboard() {
         <div className="dash-card">
           <h2>Orders</h2>
           <p>Confirm orders, record payments and mark them completed.</p>
-          <p className="dash-soon">Available in the next update (Phase 7).</p>
+          {status === 'active' ? (
+            <Link to="/farmer/orders" className="btn btn--green">View orders</Link>
+          ) : (
+            <p className="dash-soon">Available after your account is approved.</p>
+          )}
         </div>
         <div className="dash-card">
           <h2>My Details</h2>

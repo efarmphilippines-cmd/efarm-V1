@@ -64,7 +64,13 @@ export default function AccountMenu() {
                 <Link to="/admin" role="menuitem" onClick={() => setOpen(false)}>Admin Dashboard</Link>
               )}
               {profile.user_role === 'farmer' && (
-                <Link to={homeFor(profile)} role="menuitem" onClick={() => setOpen(false)}>Farmer Dashboard</Link>
+                <>
+                  <Link to={homeFor(profile)} role="menuitem" onClick={() => setOpen(false)}>Farmer Dashboard</Link>
+                  <Link to="/farmer/orders" role="menuitem" onClick={() => setOpen(false)}>Orders</Link>
+                </>
+              )}
+              {profile.user_role === 'buyer' && (
+                <Link to="/orders" role="menuitem" onClick={() => setOpen(false)}>My Orders</Link>
               )}
               <Link to="/account" role="menuitem" onClick={() => setOpen(false)}>My Account</Link>
               <button type="button" role="menuitem" onClick={handleLogout}>Log out</button>

@@ -21,6 +21,8 @@ import FarmerProducts from './pages/FarmerProducts'
 import ProductDetail from './pages/ProductDetail'
 import Checkout from './pages/Checkout'
 import OrderConfirmation from './pages/OrderConfirmation'
+import MyOrders from './pages/MyOrders'
+import FarmerOrders from './pages/FarmerOrders'
 import { ForgotPassword, ResetPassword } from './pages/PasswordReset'
 
 // The list of pages and their web addresses.
@@ -42,11 +44,13 @@ export default function App() {
               <Route path="/cart" element={<Cart />} />
               <Route path="/product" element={<ProductDetail />} />
               <Route path="/checkout" element={<RequireRole roles={['buyer']}><Checkout /></RequireRole>} />
+              <Route path="/orders" element={<RequireRole roles={['buyer']}><MyOrders /></RequireRole>} />
               <Route path="/orders/confirmation" element={<RequireRole roles={['buyer']}><OrderConfirmation /></RequireRole>} />
               <Route path="/harvest" element={<Harvest />} />
               {/* Logged-in pages: RequireRole sends visitors to Login and blocks the wrong role */}
               <Route path="/account" element={<RequireRole><Account /></RequireRole>} />
               <Route path="/farmer" element={<RequireRole roles={['farmer']}><FarmerDashboard /></RequireRole>} />
+              <Route path="/farmer/orders" element={<RequireRole roles={['farmer']}><FarmerOrders /></RequireRole>} />
               <Route path="/farmer/products" element={<RequireRole roles={['farmer']}><FarmerProducts /></RequireRole>} />
               <Route path="/admin" element={<RequireRole roles={['admin']}><AdminDashboard /></RequireRole>} />
               {/* Developer-only Supabase check: exists during `npm run dev`, not on the live website */}

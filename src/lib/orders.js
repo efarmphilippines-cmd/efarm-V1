@@ -57,3 +57,30 @@ export function formatDate(value) {
   if (!value) return ''
   return new Date(`${value}T00:00:00`).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' })
 }
+
+// The logged-in user's orders: as buyer (role 'buyer') or as the farm that received them (role 'farmer')
+export async function fetchMyOrders(role, userId) {
+  const column = role === 'farmer' ? 'farmer_id' : 'buyer_id'
+  const { data, error } = await supabase
+    .from('orders')
+    .select(ORDER_COLUMNS)
+    .eq(column, userId)
+    .order('order_date', { ascending: false })
+  if (error) throw error
+  return data
+}
+
+// Moves an order to a new status. The database decides who may make which move:
+// farmer: Pending -> Confirmed -> Completed, or cancel; buyer: cancel while Pending.
+export async function updateOrderStatus(orderId, status) {
+  const { error } = await supabase.rpc('update_order_status', { p_order_id: orderId, p_status: status })
+  if (error) throw error
+}
+
+// Farmer (or admin) records that the cash / GCash payment was received
+export async function setPaymentStatus(orderId, status) {
+  const { error } = await supabase.rpc('set_payment_status', { p_order_id: orderId, p_status: status })
+  if (error) throw error
+}
+
+export const ORDER_FILTERS = ['All', 'Pending', 'Confirmed', 'Completed', 'Cancelled']

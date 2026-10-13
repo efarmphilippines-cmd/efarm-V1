@@ -296,3 +296,49 @@
     position: static;
   }
 }
+
+/* Order lists (My Orders, farmer Orders) */
+.order-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 18px;
+}
+
+.order-tab {
+  border: 1px solid #bbb;
+  background: var(--white);
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 14px;
+}
+
+.order-tab.is-on {
+  background: var(--green);
+  border-color: var(--green);
+  color: var(--white);
+}
+
+.order-tab:focus-visible {
+  outline: 3px solid var(--yellow-button);
+}
+
+.order-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.buyer-box {
+  background: var(--cream);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin: 0 0 10px;
+  font-size: 15px;
+}
+
+.buyer-box p {
+  margin: 2px 0;
+}

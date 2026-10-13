@@ -67,7 +67,8 @@ export default function OrderConfirmation() {
       ))}
 
       <p>
-        <Link to="/products" className="btn btn--yellow">Continue Shopping</Link>
+        <Link to="/products" className="btn btn--yellow">Continue Shopping</Link>{' '}
+        <Link to="/orders" className="btn btn--white">View My Orders</Link>
       </p>
     </section>
   )
