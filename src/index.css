@@ -190,3 +190,16 @@ button {
 .btn--green:focus-visible {
   background: #4a7741;
 }
+
+/* Initials shown when a farmer has no profile photo yet */
+.avatar-initials {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--green);
+  color: var(--white);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 44px;
+  letter-spacing: 1px;
+}

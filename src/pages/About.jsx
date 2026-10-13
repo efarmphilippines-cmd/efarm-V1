@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { HERO_POINTS, PROMISES, MISSION_VISION_VALUES, ABOUT_IMPACT, JOURNEY } from '../data/about'
+import { useFarmers } from '../lib/useFarmers'
 import './About.css'
 
 // A journey photo that shows a soft placeholder box if the picture file is missing
@@ -17,6 +18,12 @@ function JourneyPhoto({ src, alt }) {
 
 // About Us page. Figma frame: About us (node 178:639).
 export default function About() {
+  // "Partner Farmers" is counted from approved farmer accounts in the database
+  const { state, farmers } = useFarmers()
+  const impact = ABOUT_IMPACT.map((item) =>
+    item.label === 'Partner Farmers' ? { ...item, value: state === 'ready' ? String(farmers.length) : '…' } : item,
+  )
+
   return (
     <div className="about-page">
       {/* 1. Hero (Frame 1000011712, image 56) */}
@@ -92,7 +99,7 @@ export default function About() {
           Together with our farmers and customers, we are building a stronger and more sustainable food system.
         </p>
         <ul className="about-impact__box">
-          {ABOUT_IMPACT.map((item) => (
+          {impact.map((item) => (
             <li key={item.label}>
               <span className="about-oval about-oval--big"><img src={item.icon} alt="" /></span>
               <p className="about-impact__value">{item.value}</p>
@@ -100,7 +107,6 @@ export default function About() {
             </li>
           ))}
         </ul>
-        <p className="sample-note sample-note--center">The farmer count is sample data. It will be counted from approved farmer accounts in Phase 7.</p>
       </section>
 
       {/* 4. Farm-to-Table Journey (Section 228:724) */}

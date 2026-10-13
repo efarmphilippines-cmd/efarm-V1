@@ -1,9 +1,8 @@
 import { Link } from 'react-router'
-import {
-  CATEGORIES,
-  FEATURES,
-  SAMPLE_FARMERS,
-} from '../data/demoHome'
+import { CATEGORIES, FEATURES } from '../data/demoHome'
+import FarmerAvatar from '../components/FarmerAvatar'
+import { useFarmers } from '../lib/useFarmers'
+import { farmerBadges } from '../lib/profiles'
 import WhyChoose from '../components/WhyChoose'
 import { useWeather, useHarvest, CurrentWeather, AdvisoryList, WeatherCredit } from '../components/WeatherWidgets'
 import './Home.css'
@@ -15,6 +14,7 @@ export default function Home() {
   const weather = useWeather()
   const harvest = useHarvest()
   const upcoming = harvest.items.slice(0, 3)
+  const { state: farmersState, farmers } = useFarmers()
 
   return (
     <div className="home">
@@ -151,31 +151,39 @@ export default function Home() {
           <img src="/images/home/icon-leaf.png" alt="" width="58" height="58" />
           Meet Our Trusted Farmers
         </h2>
-        <ul className="farmer-cards">
-          {SAMPLE_FARMERS.map((farmer) => (
-            <li key={farmer.name} className="farmer-card">
-              <h3>{farmer.name}</h3>
-              <img src={farmer.photo} alt={`Photo of ${farmer.name}`} className="farmer-card__photo" />
-              <ul className="farmer-card__badges">
-                {farmer.badges.map((badge) => (
-                  <li key={badge} className={badge === 'Verified' ? 'badge badge--verified' : 'badge'}>
-                    {badge === 'Verified' && <span aria-hidden="true">✔ </span>}
-                    {badge}
-                  </li>
-                ))}
-              </ul>
-              <p className="farmer-card__bio">{farmer.bio}</p>
-              <Link to="/farmers" className="farmer-card__link">
-                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-                  <circle cx="8" cy="5" r="3.2" />
-                  <path d="M2 15c.6-3.4 3-5 6-5s5.4 1.6 6 5z" />
-                </svg>
-                View Profile
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <p className="sample-note sample-note--center">Sample farmer profiles. Real profiles load from the database in Phase 7.</p>
+        {farmersState === 'loading' && <p className="weather-status">Loading farmers…</p>}
+        {farmersState === 'error' && <p className="weather-status">Farmer profiles could not be loaded right now.</p>}
+        {farmersState === 'ready' && farmers.length === 0 && (
+          <p className="weather-status">Our partner farmers will appear here once their accounts are approved.</p>
+        )}
+        {farmers.length > 0 && (
+          <ul className="farmer-cards">
+            {farmers.slice(0, 3).map((farmer) => (
+              <li key={farmer.user_id} className="farmer-card">
+                <h3>{farmer.full_name}</h3>
+                <FarmerAvatar farmer={farmer} className="farmer-card__photo" />
+                <ul className="farmer-card__badges">
+                  {farmerBadges(farmer).map((badge) => (
+                    <li key={badge} className={badge === 'Verified' ? 'badge badge--verified' : 'badge'}>
+                      {badge === 'Verified' && <span aria-hidden="true">✔ </span>}
+                      {badge}
+                    </li>
+                  ))}
+                </ul>
+                <p className="farmer-card__bio">
+                  {farmer.bio || [farmer.farm_name, farmer.farm_location].filter(Boolean).join(' · ') || 'Local farmer from San Fabian.'}
+                </p>
+                <Link to="/farmers" className="farmer-card__link">
+                  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                    <circle cx="8" cy="5" r="3.2" />
+                    <path d="M2 15c.6-3.4 3-5 6-5s5.4 1.6 6 5z" />
+                  </svg>
+                  View Profile
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       {/* 5. Photo banner */}

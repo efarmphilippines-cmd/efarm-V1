@@ -332,3 +332,17 @@
   gap: 12px;
   margin: 0 0 24px;
 }
+
+.account-photo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.account-photo__img {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: cover;
+  font-size: 32px;
+}

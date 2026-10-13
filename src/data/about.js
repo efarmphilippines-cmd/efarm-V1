@@ -33,8 +33,7 @@ export const MISSION_VISION_VALUES = [
   },
 ]
 
-// "5" partner farmers matches the sample farmer profiles; it will be counted
-// from approved farmer accounts in the database in Phase 7.
+// The "Partner Farmers" value is replaced on the page by the real count of approved farmers.
 export const ABOUT_IMPACT = [
   { value: '5', label: 'Partner Farmers', icon: '/images/about/icon-crowd.png' },
   { value: '4', label: 'Crop Categories', icon: '/images/about/icon-veg-box.png' },

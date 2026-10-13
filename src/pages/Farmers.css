@@ -380,3 +380,16 @@
     grid-template-columns: 1fr;
   }
 }
+
+.featured-card__ring .avatar-initials {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.featured-card__bio {
+  font-size: 14px;
+  font-weight: 300;
+  margin: 6px 0;
+  max-width: 320px;
+}

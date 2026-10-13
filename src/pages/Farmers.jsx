@@ -1,15 +1,25 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { FEATURED_FARMERS, WHY_FARMERS, IMPACT, PRACTICES } from '../data/farmers'
+import { WHY_FARMERS, IMPACT, PRACTICES } from '../data/farmers'
+import FarmerAvatar from '../components/FarmerAvatar'
+import { useFarmers } from '../lib/useFarmers'
 import './Farmers.css'
 
 // Farmers page (farm-to-table transparency). Figma frame: Farmer (node 174:444).
 export default function Farmers() {
   const [group, setGroup] = useState(0)
-  const farmers = FEATURED_FARMERS[group]
+  const { state, farmers: allFarmers } = useFarmers()
+
+  // Show approved farmers 3 at a time; the round arrow shows the next 3
+  const groups = []
+  for (let i = 0; i < allFarmers.length; i += 3) groups.push(allFarmers.slice(i, i + 3))
+  const farmers = groups[group % Math.max(groups.length, 1)] ?? []
+  const impact = IMPACT.map((item) =>
+    item.label === 'Partner Farmers' ? { ...item, value: state === 'ready' ? String(allFarmers.length) : '…' } : item,
+  )
 
   function showNextGroup() {
-    setGroup((group + 1) % FEATURED_FARMERS.length)
+    setGroup((group + 1) % Math.max(groups.length, 1))
   }
 
   return (
@@ -45,22 +55,32 @@ export default function Farmers() {
             <img src="/images/home/icon-leaf.png" alt="" width="58" height="58" />
             Featured Farmers
           </h2>
-          <button type="button" className="featured__next" onClick={showNextGroup} aria-label="Show more farmers">
-            <img src="/images/farmers/icon-arrow-next.png" alt="" width="34" height="34" />
-          </button>
+          {groups.length > 1 && (
+            <button type="button" className="featured__next" onClick={showNextGroup} aria-label="Show more farmers">
+              <img src="/images/farmers/icon-arrow-next.png" alt="" width="34" height="34" />
+            </button>
+          )}
         </div>
+        {state === 'loading' && <p className="featured__page">Loading farmers…</p>}
+        {state === 'error' && <p className="featured__page">Farmer profiles could not be loaded right now.</p>}
+        {state === 'ready' && allFarmers.length === 0 && (
+          <p className="featured__page">Our partner farmers will appear here once their accounts are approved.</p>
+        )}
         <ul className="featured__cards" aria-live="polite">
           {farmers.map((farmer) => (
-            <li key={farmer.name} className="featured-card">
-              <h3>{farmer.name}</h3>
+            <li key={farmer.user_id} className="featured-card">
+              <h3>{farmer.full_name}</h3>
               <span className="featured-card__ring">
-                <img src={farmer.photo} alt={`Photo of ${farmer.name}`} />
+                <FarmerAvatar farmer={farmer} />
               </span>
-              <p className="featured-card__role">Local Farmer</p>
-              <p className="featured-card__line">
-                <img src="/images/farmers/icon-farmer-years.png" alt="" width="18" height="18" />
-                {farmer.years} Years of Farming
-              </p>
+              <p className="featured-card__role">{farmer.farm_name ? `Local Farmer · ${farmer.farm_name}` : 'Local Farmer'}</p>
+              {farmer.years_farming != null && (
+                <p className="featured-card__line">
+                  <img src="/images/farmers/icon-farmer-years.png" alt="" width="18" height="18" />
+                  {farmer.years_farming} {farmer.years_farming === 1 ? 'Year' : 'Years'} of Farming
+                </p>
+              )}
+              {farmer.bio && <p className="featured-card__bio">{farmer.bio}</p>}
               {/* Figma says "Contact via Facebook"; changed per decision F6 (no Facebook data) */}
               <Link to="/contact" className="featured-card__line featured-card__contact">
                 <img src="/images/farmers/icon-contact.png" alt="" width="16" height="16" />
@@ -69,8 +89,7 @@ export default function Farmers() {
             </li>
           ))}
         </ul>
-        <p className="featured__page">Group {group + 1} of {FEATURED_FARMERS.length}</p>
-        <p className="sample-note sample-note--center">Sample farmer profiles. Approved farmers load from the database in Phase 7.</p>
+        {groups.length > 1 && <p className="featured__page">Group {(group % groups.length) + 1} of {groups.length}</p>}
       </section>
 
       {/* 3. Why Buy from Our Farmers? */}
@@ -110,7 +129,7 @@ export default function Farmers() {
             <p>Together, we’re growing a stronger farming community.</p>
           </div>
           <ul className="farmers-impact__cards">
-            {IMPACT.map((item) => (
+            {impact.map((item) => (
               <li key={item.label}>
                 <span className="farmers-impact__icon"><img src={item.icon} alt="" /></span>
                 <p className="farmers-impact__value">{item.value}</p>

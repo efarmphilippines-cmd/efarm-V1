@@ -1,19 +1,5 @@
-// SAMPLE FARMER PROFILES for the Farmers page, copied from the Figma design.
-// In Phase 7 these come from the Supabase "profiles" table (farm_name, farm_location, bio),
-// showing only farmers whose account the Admin has approved.
-
-// The Figma design shows them in two groups; the round arrow switches between groups.
-export const FEATURED_FARMERS = [
-  [
-    { name: 'Henry Mercado', years: 40, photo: '/images/farmers/henry-mercado.jpg' },
-    { name: 'Rodel Fabia', years: 25, photo: '/images/farmers/rodel-fabia.jpg' },
-    { name: 'Boslo Lagman', years: 30, photo: '/images/farmers/boslo-lagman.jpg' },
-  ],
-  [
-    { name: 'Ramil Fabia', years: 30, photo: '/images/farmers/ramil-fabia.jpg' },
-    { name: 'Jessie Juguilion', years: 25, photo: '/images/farmers/jessie-juguilion.jpg' },
-  ],
-]
+// Text for the Farmers page. The farmer cards and the "Partner Farmers" number come from
+// the database (approved farmers only); see src/lib/useFarmers.js.
 
 export const WHY_FARMERS = [
   { title: 'Farm Fresh Products', text: 'Handpicked and harvested with care.', icon: '/images/farmers/why-leaf.png' },

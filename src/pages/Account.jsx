@@ -1,8 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { checkAvatar, uploadAvatar, removeAvatar } from '../lib/profiles'
+import FarmerAvatar from '../components/FarmerAvatar'
 import { useAuth } from '../context/AuthContext'
 import { checkName, checkPhone } from '../lib/validate'
 import './Dashboard.css'
+import './FarmerProducts.css'
 
 // My Account (every logged-in user). Users can edit their own details.
 // Role, approval status and email are shown but can NOT be changed here;
@@ -20,7 +23,17 @@ export default function Account() {
     farm_name: profile.farm_name ?? '',
     farm_location: profile.farm_location ?? '',
     bio: profile.bio ?? '',
+    years_farming: profile.years_farming != null ? String(profile.years_farming) : '',
   })
+  const [photoFile, setPhotoFile] = useState(null)
+  const [photoPreview, setPhotoPreview] = useState('')
+
+  useEffect(() => {
+    if (!photoFile) return
+    const url = URL.createObjectURL(photoFile)
+    setPhotoPreview(url)
+    return () => URL.revokeObjectURL(url)
+  }, [photoFile])
   const [errors, setErrors] = useState({})
   const [notice, setNotice] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -33,9 +46,13 @@ export default function Account() {
     event.preventDefault()
     const phone = form.contact_number.replace(/[\s-]/g, '')
     const found = { full_name: checkName(form.full_name), contact_number: phone ? checkPhone(phone) : '' }
+    if (isFarmer && form.years_farming !== '' && !(/^\d+$/.test(form.years_farming) && Number(form.years_farming) <= 80)) {
+      found.years_farming = 'Enter a whole number from 0 to 80.'
+    }
+    if (photoFile) found.photo = checkAvatar(photoFile)
     setErrors(found)
     setNotice(null)
-    if (found.full_name || found.contact_number) return
+    if (Object.values(found).some(Boolean)) return
 
     const changes = {
       full_name: form.full_name.trim(),
@@ -46,15 +63,26 @@ export default function Account() {
       changes.farm_name = form.farm_name.trim() || null
       changes.farm_location = form.farm_location.trim() || null
       changes.bio = form.bio.trim() || null
+      changes.years_farming = form.years_farming === '' ? null : Number(form.years_farming)
     }
 
     setBusy(true)
-    const { error } = await supabase.from('profiles').update(changes).eq('user_id', profile.user_id)
-    setBusy(false)
-    if (error) {
+    try {
+      // New photo: upload first, save the address, then remove the old photo
+      if (photoFile) changes.avatar_url = await uploadAvatar(profile.user_id, photoFile)
+      const { error } = await supabase.from('profiles').update(changes).eq('user_id', profile.user_id)
+      if (error) {
+        if (changes.avatar_url) await removeAvatar(changes.avatar_url)
+        throw error
+      }
+      if (changes.avatar_url && profile.avatar_url) await removeAvatar(profile.avatar_url)
+    } catch (error) {
+      setBusy(false)
       setNotice({ type: 'error', text: `Could not save: ${error.message}` })
       return
     }
+    setBusy(false)
+    setPhotoFile(null)
     await refreshProfile()
     setNotice({ type: 'ok', text: 'Your details were saved.' })
   }
@@ -78,6 +106,24 @@ export default function Account() {
           placeholder="Sitio, Barangay, Town" autoComplete="street-address" />
         {isFarmer && (
           <>
+            <div className="dash-field">
+              <span className="product-form__label">Profile photo (shown on the Home and Farmers pages)</span>
+              <div className="account-photo">
+                {photoPreview ? (
+                  <img src={photoPreview} alt="New profile photo preview" className="account-photo__img" />
+                ) : (
+                  <FarmerAvatar farmer={profile} className="account-photo__img" />
+                )}
+                <label className="btn btn--white btn--small product-form__file">
+                  {profile.avatar_url || photoPreview ? 'Change photo' : 'Add photo'}
+                  <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setPhotoFile(e.target.files[0] || null)} />
+                </label>
+              </div>
+              <p className="dash-help">A clear photo of your face, JPG/PNG/WEBP, up to 2 MB.</p>
+              {errors.photo && <p className="dash-field__error">{errors.photo}</p>}
+            </div>
+            <Field id="acc-years" label="Years of farming" value={form.years_farming} onChange={update('years_farming')}
+              error={errors.years_farming} inputMode="numeric" placeholder="e.g. 25" />
             <Field id="acc-farm" label="Shop or farm name" value={form.farm_name} onChange={update('farm_name')} />
             <Field id="acc-location" label="Farm location" value={form.farm_location} onChange={update('farm_location')} placeholder="Sitio Gardunio, Brgy. Binday" />
             <div className="dash-field">

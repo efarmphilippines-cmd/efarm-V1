@@ -13,7 +13,7 @@ select 'Crop categories',
 from public.categories
 
 union all
-select 'Order and security functions',
+select 'Order and security functio02_02ns',
        case when count(*) = 8 then 'OK (8 found)' else 'PROBLEM: expected 8, found ' || count(*) end
 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
 where n.nspname = 'public'
