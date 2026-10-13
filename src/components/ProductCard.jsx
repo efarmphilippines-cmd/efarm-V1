@@ -1,9 +1,10 @@
+import { Link } from 'react-router'
 import { useCart } from '../context/CartContext'
 import { discountedPrice, peso } from '../lib/pricing'
 import './ProductCard.css'
 
 // One product tile. Figma: Products > "Check Our Products" cards (image + name + Add to Cart).
-// Added on purpose (required by the documents): price per unit, stock, and the Ugly Produce discount.
+// Added on purpose (required by the documents): price per unit, stock, farm name and the Ugly Produce discount.
 export default function ProductCard({ product, buttonStyle = 'green' }) {
   const { items, addItem } = useCart()
   const inCart = items.find((item) => item.id === product.id)?.quantity || 0
@@ -14,12 +15,17 @@ export default function ProductCard({ product, buttonStyle = 'green' }) {
 
   return (
     <article className="product-card">
-      <div className="product-card__image">
-        <img src={product.image} alt={product.name} />
+      <Link to={`/product?id=${product.id}`} className="product-card__image" aria-label={`View ${product.name}`}>
+        {product.image ? (
+          <img src={product.image} alt={product.name} />
+        ) : (
+          <span className="product-card__nophoto">No photo yet</span>
+        )}
         {isUgly && <span className="product-card__tag">-{product.discount}%</span>}
-      </div>
+      </Link>
       <div className="product-card__body">
-        <h3>{product.name}</h3>
+        <h3><Link to={`/product?id=${product.id}`}>{product.name}</Link></h3>
+        {product.farmName && <p className="product-card__farm">from {product.farmName}</p>}
         <p className="product-card__price">
           {isUgly && <s>{peso(product.price)}</s>}
           <strong>{peso(finalPrice)}</strong> / {product.unit}

@@ -4,7 +4,7 @@ import { discountedPrice, peso } from '../lib/pricing'
 import './Cart.css'
 
 // Cart page. There is no Cart frame in Figma (decision D9: designed in the same style).
-// Checkout and saving orders to the database are built in Phase 7.
+// "Proceed to Checkout" opens /checkout, which re-checks prices and stock in the database.
 export default function Cart() {
   const { items, setQuantity, removeItem } = useCart()
 
@@ -32,10 +32,10 @@ export default function Cart() {
       <ul className="cart__list">
         {lines.map((line) => (
           <li key={line.id} className="cart__item">
-            <img src={line.image} alt="" />
+            {line.image ? <img src={line.image} alt="" /> : <span className="cart__noimg" />}
             <div className="cart__info">
-              <h2>{line.name}{line.condition === 'Ugly' && <span className="cart__ugly">Ugly Produce -{line.discount}%</span>}</h2>
-              <p>{peso(line.unitPrice)} / {line.unit}</p>
+              <h2><Link to={`/product?id=${line.id}`}>{line.name}</Link>{line.condition === 'Ugly' && <span className="cart__ugly">Ugly Produce -{line.discount}%</span>}</h2>
+              <p>{peso(line.unitPrice)} / {line.unit}{line.farmName ? ` · ${line.farmName}` : ''}</p>
             </div>
             <div className="cart__qty">
               <button type="button" aria-label={`Remove one ${line.name}`} onClick={() => setQuantity(line.id, line.quantity - 1)}>−</button>
@@ -56,10 +56,8 @@ export default function Cart() {
       </ul>
       <div className="cart__summary">
         <p>Total: <strong>{peso(total)}</strong></p>
-        <button type="button" className="btn btn--green" disabled title="Checkout is built in Phase 7">
-          Proceed to Checkout
-        </button>
-        <p className="sample-note">Checkout (Cash on Delivery or GCash) is added in Phase 7.</p>
+        <Link to="/checkout" className="btn btn--green">Proceed to Checkout</Link>
+        <p className="dash-help">You will log in (or create a buyer account) before placing the order. Prices and stock are checked again at checkout.</p>
       </div>
     </section>
   )

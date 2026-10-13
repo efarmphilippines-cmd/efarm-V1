@@ -86,6 +86,8 @@ export function homeFor(profile) {
 // Turns Supabase error messages into plain words for the user
 export function friendlyAuthError(error) {
   const text = (error?.message || '').toLowerCase()
+  if (error?.status === 504 || error?.status === 500 || text.includes('sending confirmation') || text.includes('smtp'))
+    return 'We could not send the email right now. Please wait a minute and try again. If it keeps happening, contact eFarm.'
   if (error?.status === 429 || text.includes('rate limit') || text.includes('too many'))
     return 'Too many attempts. Please wait a few minutes, then try again.'
   if (text.includes('invalid login credentials')) return 'Wrong email or password.'

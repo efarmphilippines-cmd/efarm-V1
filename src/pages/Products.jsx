@@ -1,9 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import ProductCard from '../components/ProductCard'
 import PriceChart from '../components/PriceChart'
 import WhyChoose from '../components/WhyChoose'
-import { CROPS, SAMPLE_PRODUCTS, SAMPLE_MARKET_PRICES, BENEFITS } from '../data/products'
+import { CROPS, SAMPLE_MARKET_PRICES, BENEFITS } from '../data/products'
+import { fetchMarketplaceProducts } from '../lib/products'
+import { isSupabaseConfigured } from '../lib/supabase'
 import { suggestPrice, peso } from '../lib/pricing'
 import './Products.css'
 
@@ -14,6 +16,30 @@ export default function Products() {
   const category = searchParams.get('category') || 'all'
   const query = (searchParams.get('q') || '').trim().toLowerCase()
   const [period, setPeriod] = useState('monthly')
+
+  // Real products from the database (active products of approved farmers)
+  const [products, setProducts] = useState([])
+  const [status, setStatus] = useState(isSupabaseConfigured ? 'loading' : 'error')
+  const [loadError, setLoadError] = useState(isSupabaseConfigured ? '' : 'The website is not connected to the database.')
+
+  useEffect(() => {
+    if (!isSupabaseConfigured) return
+    let cancelled = false
+    fetchMarketplaceProducts()
+      .then((rows) => {
+        if (cancelled) return
+        setProducts(rows)
+        setStatus('ready')
+      })
+      .catch((error) => {
+        if (cancelled) return
+        setLoadError(error.message)
+        setStatus('error')
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   function chooseCategory(slug) {
     const next = new URLSearchParams(searchParams)
@@ -29,8 +55,10 @@ export default function Products() {
   }
 
   // Keep only the products that match the chosen crop and the search word
-  const visible = SAMPLE_PRODUCTS.filter(
-    (p) => (category === 'all' || p.crop === category) && (!query || p.name.toLowerCase().includes(query)),
+  const visible = products.filter(
+    (p) =>
+      (category === 'all' || p.crop === category) &&
+      (!query || `${p.name} ${p.cropName} ${p.farmName}`.toLowerCase().includes(query)),
   )
   const normal = visible.filter((p) => p.condition === 'Normal')
   const ugly = visible.filter((p) => p.condition === 'Ugly')
@@ -93,16 +121,21 @@ export default function Products() {
               <button type="button" onClick={clearSearch}>Clear search</button>
             </p>
           )}
-          {normal.length > 0 ? (
+          {status === 'loading' && <p className="empty-state">Loading products…</p>}
+          {status === 'error' && <p className="empty-state">Products could not be loaded right now. Please refresh the page. ({loadError})</p>}
+          {status === 'ready' && (normal.length > 0 ? (
             <ul className="product-grid">
               {normal.map((product) => (
                 <li key={product.id}><ProductCard product={product} buttonStyle="green" /></li>
               ))}
             </ul>
           ) : (
-            <p className="empty-state">No products match your filter. Try “All Products”.</p>
-          )}
-          <p className="sample-note">Sample listings and prices. Real farmer listings load from the database in Phase 7.</p>
+            <p className="empty-state">
+              {products.length === 0
+                ? 'No products are listed yet. Approved farmers will add their harvest here soon.'
+                : 'No products match your filter. Try “All Products”.'}
+            </p>
+          ))}
         </div>
       </section>
 
@@ -173,7 +206,7 @@ export default function Products() {
       <section className="ugly-products container" id="ugly-products">
         <div className="ugly-products__panel">
           <h2 className="sr-only">Ugly produce products</h2>
-          {ugly.length > 0 ? (
+          {status !== 'ready' ? null : ugly.length > 0 ? (
             <ul className="product-grid">
               {ugly.map((product) => (
                 <li key={product.id}><ProductCard product={product} buttonStyle="yellow" /></li>

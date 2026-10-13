@@ -3,8 +3,7 @@ import { useAuth } from '../context/AuthContext'
 import { STATUS_LABEL } from './Account'
 import './Dashboard.css'
 
-// Farmer Dashboard (farmers only). Phase 6 shows the approval status.
-// Product listing and order management are added in Phase 7.
+// Farmer Dashboard (farmers only): approval status and links to the farmer tools.
 export default function FarmerDashboard() {
   const { profile } = useAuth()
   const status = profile.account_status
@@ -43,8 +42,12 @@ export default function FarmerDashboard() {
       <div className="dash-grid">
         <div className="dash-card">
           <h2>My Products</h2>
-          <p>Add products, set prices and stock, and see the suggested price.</p>
-          <p className="dash-soon">Available in the next update (Phase 7).</p>
+          <p>Add your palay, monggo, mani and mais with prices, stock and photos.</p>
+          {status === 'active' ? (
+            <Link to="/farmer/products" className="btn btn--green">Manage my products</Link>
+          ) : (
+            <p className="dash-soon">Available after your account is approved.</p>
+          )}
         </div>
         <div className="dash-card">
           <h2>Orders</h2>

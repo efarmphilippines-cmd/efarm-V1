@@ -118,3 +118,15 @@
     align-items: stretch;
   }
 }
+
+.cart__noimg {
+  display: block;
+  width: 90px;
+  height: 66px;
+  border-radius: 10px;
+  background: #f0f0e6;
+}
+
+.cart__info h2 a:hover {
+  text-decoration: underline;
+}

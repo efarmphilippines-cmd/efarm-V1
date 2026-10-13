@@ -1,14 +1,16 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 
 // Shopping cart shared by every page.
-// For now the cart is saved in this browser only (localStorage).
-// In Phase 7 placing an order will save it to the database.
+// The cart is saved in this browser only (localStorage) until the buyer checks out.
+// Checkout saves the order in the database, which re-checks prices and stock.
 const CartContext = createContext(null)
 const STORAGE_KEY = 'efarm-cart'
 
 function loadCart() {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []
+    // Keep only real database products (old sample items had ids like "sample-1")
+    return saved.filter((item) => Number.isInteger(item.id))
   } catch {
     return []
   }
@@ -26,16 +28,25 @@ export function CartProvider({ children }) {
     }
   }, [items])
 
-  // Adds one more of a product, never more than what is in stock
-  function addItem(product) {
+  // Adds some of a product (1 by default), never more than what is in stock
+  function addItem(product, amount = 1) {
     setItems((current) => {
       const existing = current.find((item) => item.id === product.id)
       if (existing) {
-        if (existing.quantity >= product.stock) return current
-        return current.map((item) => (item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item))
+        const quantity = Math.min(existing.quantity + amount, product.stock)
+        return current.map((item) => (item.id === product.id ? { ...item, ...product, quantity } : item))
       }
-      return [...current, { ...product, quantity: 1 }]
+      return [...current, { ...product, quantity: Math.min(amount, product.stock) }]
     })
+  }
+
+  // Replaces the cart contents with fresh data (used by Checkout after re-checking the database)
+  function replaceItems(next) {
+    setItems(next)
+  }
+
+  function clearCart() {
+    setItems([])
   }
 
   function setQuantity(id, quantity) {
@@ -53,7 +64,7 @@ export function CartProvider({ children }) {
   const count = items.reduce((sum, item) => sum + item.quantity, 0)
 
   return (
-    <CartContext.Provider value={{ items, count, addItem, setQuantity, removeItem }}>
+    <CartContext.Provider value={{ items, count, addItem, setQuantity, removeItem, replaceItems, clearCart }}>
       {children}
     </CartContext.Provider>
   )

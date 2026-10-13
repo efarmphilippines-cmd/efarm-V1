@@ -46,3 +46,37 @@ export function checkLoginPassword(value) {
   if (!value) return 'Please enter your password.'
   return ''
 }
+
+// ---------- Product form (farmer) ----------
+// Returns an object of error messages; an empty object means everything is OK.
+export function checkProductForm(form, imageFile) {
+  const errors = {}
+  const name = form.product_name.trim()
+  if (name.length < 2) errors.product_name = 'Please enter the product name.'
+  else if (name.length > 120) errors.product_name = 'Keep the name under 120 characters.'
+
+  if (!form.category_id) errors.category_id = 'Choose the crop.'
+
+  const price = Number(form.price)
+  if (form.price === '' || !Number.isFinite(price) || price <= 0) errors.price = 'Enter a price greater than 0.'
+  else if (!/^\d+(\.\d{1,2})?$/.test(String(form.price).trim())) errors.price = 'Use up to 2 decimal places, like 52.50.'
+  else if (price > 1000000) errors.price = 'That price looks too high. Please check it.'
+
+  if (form.stock === '' || !/^\d+$/.test(String(form.stock).trim())) errors.stock = 'Enter a whole number (0 or more).'
+  else if (Number(form.stock) > 1000000) errors.stock = 'That stock looks too high. Please check it.'
+
+  if (form.produce_condition === 'Ugly') {
+    const discount = Number(form.discount_percentage)
+    if (form.discount_percentage === '' || !Number.isFinite(discount) || discount < 1 || discount > 90)
+      errors.discount_percentage = 'Ugly Produce needs a discount from 1 to 90%.'
+  }
+
+  if (form.expected_harvest_start && form.expected_harvest_end && form.expected_harvest_end < form.expected_harvest_start)
+    errors.expected_harvest_end = 'The end date must be on or after the start date.'
+
+  if (imageFile) {
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(imageFile.type)) errors.image = 'Use a JPG, PNG or WEBP photo.'
+    else if (imageFile.size > 5 * 1024 * 1024) errors.image = 'The photo must be 5 MB or smaller.'
+  }
+  return errors
+}
