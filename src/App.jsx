@@ -24,6 +24,15 @@ import OrderConfirmation from './pages/OrderConfirmation'
 import MyOrders from './pages/MyOrders'
 import FarmerOrders from './pages/FarmerOrders'
 import AdminMarketPrices from './pages/AdminMarketPrices'
+import AdminOrders from './pages/AdminOrders'
+import AdminReports from './pages/AdminReports'
+import AdminProducts from './pages/AdminProducts'
+import AdminFarmers from './pages/AdminFarmers'
+import AdminUsers from './pages/AdminUsers'
+import AdminInventory from './pages/AdminInventory'
+import AdminAdmins from './pages/AdminAdmins'
+import AdminSearch from './pages/AdminSearch'
+import AdminLayout from './components/admin/AdminLayout'
 import { ForgotPassword, ResetPassword } from './pages/PasswordReset'
 
 // The list of pages and their web addresses.
@@ -53,11 +62,22 @@ export default function App() {
               <Route path="/farmer" element={<RequireRole roles={['farmer']}><FarmerDashboard /></RequireRole>} />
               <Route path="/farmer/orders" element={<RequireRole roles={['farmer']}><FarmerOrders /></RequireRole>} />
               <Route path="/farmer/products" element={<RequireRole roles={['farmer']}><FarmerProducts /></RequireRole>} />
-              <Route path="/admin/prices" element={<RequireRole roles={['admin']}><AdminMarketPrices /></RequireRole>} />
-              <Route path="/admin" element={<RequireRole roles={['admin']}><AdminDashboard /></RequireRole>} />
               {/* Developer-only Supabase check: exists during `npm run dev`, not on the live website */}
               {import.meta.env.DEV && <Route path="/check" element={<ConnectionCheck />} />}
               <Route path="*" element={<NotFound />} />
+            </Route>
+            {/* Admin panel: its own top bar and left menu (Figma admin frames), admins only */}
+            <Route element={<RequireRole roles={['admin']}><AdminLayout /></RequireRole>}>
+              <Route path="/admin" element={<AdminDashboard />} />
+              <Route path="/admin/orders" element={<AdminOrders />} />
+              <Route path="/admin/products" element={<AdminProducts />} />
+              <Route path="/admin/farmers" element={<AdminFarmers />} />
+              <Route path="/admin/users" element={<AdminUsers />} />
+              <Route path="/admin/inventory" element={<AdminInventory />} />
+              <Route path="/admin/prices" element={<AdminMarketPrices />} />
+              <Route path="/admin/reports" element={<AdminReports />} />
+              <Route path="/admin/admins" element={<AdminAdmins />} />
+              <Route path="/admin/search" element={<AdminSearch />} />
             </Route>
             {/* Login and Register are full-screen in Figma, so they sit outside <Layout> (no header or footer) */}
             <Route path="/login" element={<Login />} />

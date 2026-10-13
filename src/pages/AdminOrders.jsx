@@ -1,0 +1,232 @@
+import { Fragment, useState } from 'react'
+import { useSearchParams } from 'react-router'
+import { useAdminData } from '../components/admin/AdminLayout'
+import { PageHead, Panel, Pill, Pager, usePages, MoreMenu } from '../components/admin/AdminUi'
+import { CartIcon, DownloadIcon, PrintIcon, SearchIcon } from '../components/admin/AdminIcons'
+import { updateOrderStatus, setPaymentStatus, orderNumber, formatDateTime, ORDER_FILTERS } from '../lib/orders'
+import { inRange, farmLabel, toCsv, downloadText, todayManila, shortDate } from '../lib/adminReports'
+import { peso } from '../lib/pricing'
+import { itemsText } from './AdminDashboard'
+
+// Orders (admins only; Figma: efarm_orders_dashboard_new 1): records management for every order.
+// Filters, details, CSV export and printing. Admins can also step in on an order
+// (for example, a farmer who cannot log in); the database checks every change.
+export default function AdminOrders() {
+  const { data, reload } = useAdminData()
+  const [params] = useSearchParams()
+  const [status, setStatus] = useState(ORDER_FILTERS.includes(params.get('status')) ? params.get('status') : 'All')
+  const [payment, setPayment] = useState('all')
+  const [farm, setFarm] = useState('all')
+  const [from, setFrom] = useState('')
+  const [to, setTo] = useState('')
+  const [search, setSearch] = useState(params.get('q') ?? '')
+  const [openId, setOpenId] = useState(Number(params.get('open')) || null)
+  const [busyId, setBusyId] = useState(null)
+  const [notice, setNotice] = useState(null)
+
+  const { orders, people } = data
+  const farms = [...new Set(orders.map((o) => o.farmer_id))]
+    .map((id) => ({ id, name: farmLabel(people[id]) }))
+    .sort((a, b) => a.name.localeCompare(b.name))
+
+  const words = search.trim().toLowerCase()
+  const datesWrong = Boolean(from && to && from > to)
+  const matching = orders.filter((o) =>
+    (farm === 'all' || o.farmer_id === farm) &&
+    (payment === 'all' || o.payment_status === payment) &&
+    (datesWrong || inRange(o.order_date, from, to)) &&
+    (!words ||
+      orderNumber(o.order_id).toLowerCase().includes(words) ||
+      (people[o.buyer_id]?.full_name ?? '').toLowerCase().includes(words) ||
+      farmLabel(people[o.farmer_id]).toLowerCase().includes(words) ||
+      (o.gcash_reference ?? '').toLowerCase().includes(words) ||
+      o.order_items.some((i) => (i.products?.product_name ?? '').toLowerCase().includes(words))),
+  )
+  const filtered = status === 'All' ? matching : matching.filter((o) => o.order_status === status)
+  const pager = usePages(filtered, 10, [status, payment, farm, from, to, search].join('|'))
+  const filteredTotal = filtered.reduce((s, o) => s + Number(o.total_amount), 0)
+
+  async function run(order, action, question) {
+    if (!window.confirm(question)) return
+    setBusyId(order.order_id)
+    setNotice(null)
+    try {
+      await action()
+      await reload()
+      setNotice({ type: 'ok', text: `Order ${orderNumber(order.order_id)} was updated.` })
+    } catch (error) {
+      setNotice({ type: 'error', text: error.message })
+    }
+    setBusyId(null)
+  }
+
+  function clearFilters() {
+    setStatus('All')
+    setPayment('all')
+    setFarm('all')
+    setFrom('')
+    setTo('')
+    setSearch('')
+  }
+
+  function exportCsv() {
+    const header = ['Order no.', 'Date placed', 'Buyer', 'Buyer contact', 'Farm', 'Items', 'Total (PHP)', 'Payment method', 'Payment status', 'GCash reference', 'Delivery', 'Order status']
+    const rows = filtered.map((o) => [
+      orderNumber(o.order_id),
+      formatDateTime(o.order_date),
+      people[o.buyer_id]?.full_name ?? '',
+      people[o.buyer_id]?.contact_number ?? '',
+      farmLabel(people[o.farmer_id]),
+      o.order_items.map((i) => `${i.products?.product_name ?? 'Product'} x ${i.quantity} ${i.products?.unit ?? ''}`.trim()).join('; '),
+      Number(o.total_amount).toFixed(2),
+      o.payment_method === 'COD' ? 'Cash' : 'GCash',
+      o.payment_status,
+      o.gcash_reference ?? '',
+      o.delivery_option,
+      o.order_status,
+    ])
+    downloadText(`efarm-orders-${todayManila()}.csv`, toCsv(header, rows))
+  }
+
+  function actionsFor(o) {
+    const n = orderNumber(o.order_id)
+    const open = o.order_status === 'Pending' || o.order_status === 'Confirmed'
+    const busy = busyId === o.order_id
+    return [
+      { label: openId === o.order_id ? 'Hide details' : 'View details', onClick: () => setOpenId(openId === o.order_id ? null : o.order_id) },
+      o.order_status === 'Pending' && { label: 'Confirm order', disabled: busy, onClick: () => run(o, () => updateOrderStatus(o.order_id, 'Confirmed'), `Confirm ${n} for the farmer?`) },
+      o.order_status === 'Confirmed' && { label: 'Mark completed', disabled: busy, onClick: () => run(o, () => updateOrderStatus(o.order_id, 'Completed'), `Mark ${n} as completed?`) },
+      o.order_status !== 'Cancelled' && o.payment_status === 'Unpaid' && { label: 'Mark as paid', disabled: busy, onClick: () => run(o, () => setPaymentStatus(o.order_id, 'Paid'), `Did the farmer confirm receiving ${peso(o.total_amount)} for ${n}?`) },
+      o.order_status !== 'Cancelled' && o.payment_status === 'Paid' && { label: 'Undo paid', disabled: busy, onClick: () => run(o, () => setPaymentStatus(o.order_id, 'Unpaid'), `Change ${n} back to Unpaid?`) },
+      open && { label: 'Cancel order', disabled: busy, onClick: () => run(o, () => updateOrderStatus(o.order_id, 'Cancelled'), `Cancel ${n}? The stock will be put back.${o.payment_status === 'Paid' ? ' This order is marked Paid, so the farmer must return the money to the buyer.' : ''}`) },
+    ]
+  }
+
+  return (
+    <div className="admin-page">
+      <PageHead title="Orders" subtitle="Manage and track all customer orders.">
+        <button type="button" className="admin-btn admin-btn--outline no-print" onClick={() => window.print()}><PrintIcon size={16} /> Print</button>
+      </PageHead>
+
+      <Panel title="All Orders" icon={CartIcon} subtitle="View, filter and manage customer orders. eFarm only records payments; money goes directly from buyer to farmer.">
+        <div className="admin-tabs no-print" role="tablist" aria-label="Filter orders by status">
+          {ORDER_FILTERS.map((name) => {
+            const count = name === 'All' ? matching.length : matching.filter((o) => o.order_status === name).length
+            return (
+              <button key={name} type="button" role="tab" aria-selected={status === name}
+                className={status === name ? 'admin-tab is-on' : 'admin-tab'} onClick={() => setStatus(name)}>
+                {name === 'All' ? 'All Orders' : name} ({count.toLocaleString('en-PH')})
+              </button>
+            )
+          })}
+        </div>
+
+        <div className="admin-filters no-print">
+          <label className="admin-input admin-input--grow">
+            <SearchIcon size={16} />
+            <span className="sr-only">Search orders</span>
+            <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search order ID, customer name, product..." />
+          </label>
+          <label className="admin-input">
+            <span className="sr-only">Payment</span>
+            <select value={payment} onChange={(e) => setPayment(e.target.value)}>
+              <option value="all">All payments</option>
+              <option value="Paid">Paid</option>
+              <option value="Unpaid">Unpaid</option>
+            </select>
+          </label>
+          <label className="admin-input">
+            <span className="sr-only">Farm</span>
+            <select value={farm} onChange={(e) => setFarm(e.target.value)}>
+              <option value="all">All farms</option>
+              {farms.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
+            </select>
+          </label>
+          <label className="admin-input admin-input--date">
+            <span>From</span>
+            <input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} />
+          </label>
+          <label className="admin-input admin-input--date">
+            <span>To</span>
+            <input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} />
+          </label>
+          <button type="button" className="admin-link" onClick={clearFilters}>Reset</button>
+          <button type="button" className="admin-btn admin-btn--outline" onClick={exportCsv} disabled={filtered.length === 0}>
+            Export <DownloadIcon size={16} />
+          </button>
+        </div>
+        {datesWrong && <p className="admin-notice admin-notice--error">The “From” date is after the “To” date, so the dates are ignored.</p>}
+        {notice && <p className={`admin-notice admin-notice--${notice.type}`} role="status">{notice.text}</p>}
+
+        <p className="admin-summary">
+          {filtered.length.toLocaleString('en-PH')} {filtered.length === 1 ? 'order' : 'orders'} · Total {peso(filteredTotal)}
+          <span className="print-only"> · Printed {formatDateTime(new Date())}</span>
+        </p>
+
+        {filtered.length === 0 ? (
+          <p className="admin-empty">{orders.length === 0 ? 'No orders have been placed yet.' : 'No orders match these filters.'}</p>
+        ) : (
+          <div className="admin-table-wrap">
+            <table className="admin-table admin-orders-table">
+              <thead>
+                <tr><th>#</th><th>Order ID</th><th>Customer</th><th>Farm</th><th>Items</th><th>Total Amount</th><th>Payment</th><th>Status</th><th>Date</th><th className="no-print">Actions</th></tr>
+              </thead>
+              <tbody>
+                {pager.shown.map((o, i) => {
+                  const buyer = people[o.buyer_id]
+                  return (
+                    <Fragment key={o.order_id}>
+                      <tr>
+                        <td>{pager.start + i + 1}</td>
+                        <td><strong>{orderNumber(o.order_id)}</strong></td>
+                        <td>{buyer?.full_name ?? 'Buyer'}</td>
+                        <td>{farmLabel(people[o.farmer_id])}</td>
+                        <td>{itemsText(o)}</td>
+                        <td>{peso(o.total_amount)}</td>
+                        <td>{o.payment_method === 'COD' ? 'Cash' : 'GCash'} <Pill value={o.payment_status} /></td>
+                        <td><Pill value={o.order_status} /></td>
+                        <td>{shortDate(o.order_date)}</td>
+                        <td className="no-print"><MoreMenu label={`Actions for ${orderNumber(o.order_id)}`} items={actionsFor(o)} /></td>
+                      </tr>
+                      {openId === o.order_id && (
+                        <tr className="admin-detail-row">
+                          <td colSpan={10}>
+                            <div className="admin-detail">
+                              <div>
+                                <h3>Items</h3>
+                                <ul>
+                                  {o.order_items.map((item) => (
+                                    <li key={item.order_item_id}>
+                                      {item.products?.product_name ?? 'Product'} × {item.quantity} {item.products?.unit ?? ''} at {peso(item.unit_price)} = <strong>{peso(item.subtotal)}</strong>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                              <div>
+                                <h3>Details</h3>
+                                <p>Placed: {formatDateTime(o.order_date)}</p>
+                                <p>Buyer: {buyer?.full_name ?? '—'}{buyer?.contact_number ? ` · ${buyer.contact_number}` : ''}</p>
+                                <p>Farmer contact: {people[o.farmer_id]?.contact_number || '—'}</p>
+                                <p>{o.delivery_option === 'Pickup' ? 'Buyer picks up' : `Farmer delivers to: ${buyer?.address || 'no address on file'}`}</p>
+                                {o.payment_method === 'GCash' && <p>GCash reference: {o.gcash_reference || 'not entered yet'}</p>}
+                                {o.notes && <p>Note: “{o.notes}”</p>}
+                              </div>
+                            </div>
+                            {(o.order_status === 'Pending' || o.order_status === 'Confirmed') && (
+                              <p className="admin-note">Use the ••• actions only to help when the farmer cannot update the order. Please talk to the farmer first.</p>
+                            )}
+                          </td>
+                        </tr>
+                      )}
+                    </Fragment>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <Pager pager={pager} noun="orders" />
+      </Panel>
+    </div>
+  )
+}

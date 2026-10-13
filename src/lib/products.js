@@ -53,11 +53,15 @@ export async function fetchProductsByIds(ids) {
   return result.data.filter((row) => row.is_active && farmers[row.user_id]).map((row) => toCardProduct(row, farmers[row.user_id]))
 }
 
+// Farmer and admin screens also read created_by (who posted it: the farmer, or an admin who helped).
+// Needs supabase/06_admin_assisted_products.sql.
+export const MANAGE_COLUMNS = PRODUCT_COLUMNS + ', created_by'
+
 // All of the logged-in farmer's own products (including hidden ones)
 export async function fetchMyProducts(userId) {
   const { data, error } = await supabase
     .from('products')
-    .select(PRODUCT_COLUMNS)
+    .select(MANAGE_COLUMNS)
     .eq('user_id', userId)
     .order('created_at', { ascending: false })
   if (error) throw error
@@ -110,4 +114,12 @@ export async function removeProductImage(publicUrl) {
   if (!publicUrl || !publicUrl.includes(marker)) return
   const path = decodeURIComponent(publicUrl.split(marker)[1])
   await supabase.storage.from(IMAGE_BUCKET).remove([path])
+}
+
+// One product with every field, for the admin's edit form (admins may read any product)
+export async function fetchProductForEdit(productId) {
+  const { data, error } = await supabase.from('products').select(MANAGE_COLUMNS).eq('product_id', productId).maybeSingle()
+  if (error) throw error
+  if (!data) throw new Error('This product no longer exists.')
+  return data
 }

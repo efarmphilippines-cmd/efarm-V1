@@ -151,3 +151,14 @@
 .advisor-hint p {
   margin: 0 0 8px;
 }
+
+/* "Posted for you by eFarm staff" (an admin added this product for the farmer) */
+.tag-helped {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 10px;
+  background: #e3eefb;
+  color: #1d4f86;
+  font-size: 12px;
+}

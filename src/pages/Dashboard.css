@@ -206,6 +206,7 @@
 /* Tables */
 .dash-table-wrap {
   overflow-x: auto;
+  position: relative; /* keeps hidden screen-reader labels inside the scroll box */
 }
 
 .dash-table {

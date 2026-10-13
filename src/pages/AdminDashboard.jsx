@@ -1,169 +1,175 @@
-import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router'
-import { supabase } from '../lib/supabase'
-import { useAuth } from '../context/AuthContext'
-import { ROLE_LABEL, STATUS_LABEL } from './Account'
-import './Dashboard.css'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { useAdminData } from '../components/admin/AdminLayout'
+import { PageHead, Panel, Pill, Initials, RangePicker, MoreMenu, Trend, StatCard, LineChart, Donut, pct } from '../components/admin/AdminUi'
+import { CartIcon, PesoIcon, TractorIcon, BoxIcon, ChartIcon, ClockIcon, LeafIcon, UserIcon } from '../components/admin/AdminIcons'
+import FarmerAvatar from '../components/FarmerAvatar'
+import { inRange, rangeDates, rangeLabel, change, salesSeries, shortDate, CATEGORY_IMAGES, CATEGORY_LABELS } from '../lib/adminReports'
+import { orderNumber } from '../lib/orders'
+import { peso } from '../lib/pricing'
 
-// Admin Dashboard (admins only). Phase 6: farmer approvals and user accounts.
-// Every number and row comes from the database. The database itself checks that
-// only an admin can change roles or status, even if someone edits this page.
-const FILTERS = [
-  { value: 'all', label: 'All users' },
-  { value: 'buyer', label: 'Buyers' },
-  { value: 'farmer', label: 'Farmers' },
-  { value: 'admin', label: 'Admins' },
-]
+// Admin Dashboard (Figma: efarm-dashboard 1). Every number is counted from the database.
+// Sales = Completed orders only. "vs previous period" compares with the same number of days just before.
+export const STATUS_COLOURS = { Completed: '#4a9a3f', Confirmed: '#f2c94c', Pending: '#f2994a', Cancelled: '#d64545' }
 
 export default function AdminDashboard() {
-  const { profile: me } = useAuth()
-  const [users, setUsers] = useState([])
-  const [loadError, setLoadError] = useState('')
-  const [loaded, setLoaded] = useState(false)
-  const [filter, setFilter] = useState('all')
-  const [busyId, setBusyId] = useState(null)
-  const [notice, setNotice] = useState(null)
+  const { data } = useAdminData()
+  const navigate = useNavigate()
+  const [range, setRange] = useState('7days')
+  const dates = rangeDates(range)
+  const { orders, products, categories, profiles, people } = data
 
-  const load = useCallback(async () => {
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('user_id, full_name, email, user_role, account_status, contact_number, farm_name, farm_location, created_at')
-      .order('created_at', { ascending: false })
-    if (error) setLoadError(error.message)
-    else {
-      setUsers(data)
-      setLoadError('')
-    }
-    setLoaded(true)
-  }, [])
+  const now = orders.filter((o) => inRange(o.order_date, dates.from, dates.to))
+  const before = orders.filter((o) => inRange(o.order_date, dates.prevFrom, dates.prevTo))
+  const sales = (list) => list.filter((o) => o.order_status === 'Completed').reduce((s, o) => s + Number(o.total_amount), 0)
+  const farmers = profiles.filter((p) => p.user_role === 'farmer' && p.account_status === 'active')
+  const newFarmers = farmers.filter((p) => inRange(p.created_at, dates.from, dates.to)).length
+  const activeProducts = products.filter((p) => p.is_active)
+  const newProducts = activeProducts.filter((p) => p.created_at && inRange(p.created_at, dates.from, dates.to)).length
 
-  useEffect(() => {
-    load()
-  }, [load])
+  const statuses = ['Completed', 'Confirmed', 'Pending', 'Cancelled'].map((status) => ({
+    label: status, value: now.filter((o) => o.order_status === status).length, colour: STATUS_COLOURS[status],
+  }))
 
-  async function setStatus(user, status, question) {
-    if (question && !window.confirm(question)) return
-    setBusyId(user.user_id)
-    setNotice(null)
-    const { error } = await supabase.from('profiles').update({ account_status: status }).eq('user_id', user.user_id)
-    setBusyId(null)
-    if (error) {
-      setNotice({ type: 'error', text: `Could not update ${user.full_name}: ${error.message}` })
-      return
-    }
-    setNotice({ type: 'ok', text: `${user.full_name} is now ${STATUS_LABEL[status].toLowerCase()}.` })
-    load()
-  }
+  // Top selling crops: completed orders in the period, by crop category
+  const productById = Object.fromEntries(products.map((p) => [p.product_id, p]))
+  const completedNow = now.filter((o) => o.order_status === 'Completed')
+  const totalSales = sales(now)
+  const top = categories.map((c) => {
+    const withCrop = completedNow.filter((o) => o.order_items.some((i) => productById[i.product_id]?.category_id === c.category_id))
+    const amount = completedNow.reduce((s, o) => s + o.order_items
+      .filter((i) => productById[i.product_id]?.category_id === c.category_id)
+      .reduce((t, i) => t + Number(i.subtotal), 0), 0)
+    return { ...c, orders: withCrop.length, amount, share: pct(amount, totalSales) }
+  }).sort((a, b) => b.amount - a.amount || b.orders - a.orders)
 
-  const pending = users.filter((u) => u.user_role === 'farmer' && u.account_status === 'pending')
-  const shown = filter === 'all' ? users : users.filter((u) => u.user_role === filter)
-  const count = (role) => users.filter((u) => u.user_role === role).length
+  const recent = orders.slice(0, 6)
+  const newUsers = profiles.filter((p) => p.user_role === 'buyer').slice(0, 4)
+  const recentFarmers = farmers.slice(0, 4)
 
   return (
-    <section className="dash container">
-      <h1 className="dash__title">Admin Dashboard</h1>
-      <p className="dash__hello">Hello, {me.full_name}. All numbers below come live from the database.</p>
+    <div className="admin-page">
+      <PageHead title="Dashboard" subtitle="Welcome back! Here’s what’s happening with eFarm today.">
+        <RangePicker value={range} onChange={setRange} label={rangeLabel(dates)} />
+      </PageHead>
 
-      {loadError && <p className="dash-notice dash-notice--error">Could not load users: {loadError}</p>}
-
-      <ul className="dash-stats">
-        <li><span>{loaded ? count('buyer') : '…'}</span>Buyers</li>
-        <li><span>{loaded ? count('farmer') : '…'}</span>Farmers</li>
-        <li><span>{loaded ? pending.length : '…'}</span>Waiting for approval</li>
-        <li><span>{loaded ? count('admin') : '…'}</span>Admins</li>
-      </ul>
-
-      <div className="dash-links">
-        <Link to="/admin/prices" className="btn btn--green">Market prices</Link>
+      <div className="admin-stats">
+        <StatCard tone="green" icon={CartIcon} label="Total Orders" value={now.length.toLocaleString('en-PH')}>
+          <Trend value={change(now.length, before.length)} />
+        </StatCard>
+        <StatCard tone="yellow" icon={PesoIcon} label="Total Sales" value={peso(totalSales)}>
+          <Trend value={change(totalSales, sales(before))} />
+        </StatCard>
+        <StatCard tone="mint" icon={TractorIcon} label="Registered Farmers" value={farmers.length.toLocaleString('en-PH')}>
+          <p className="admin-trend admin-trend--up"><strong>+{newFarmers}</strong> new in this period</p>
+        </StatCard>
+        <StatCard tone="peach" icon={BoxIcon} label="Active Products" value={activeProducts.length.toLocaleString('en-PH')}>
+          <p className="admin-trend admin-trend--up"><strong>+{newProducts}</strong> listed in this period</p>
+        </StatCard>
       </div>
 
-      {notice && <p className={`dash-notice dash-notice--${notice.type}`} role="status">{notice.text}</p>}
+      <div className="admin-grid admin-grid--wide-left">
+        <Panel title="Sales Overview" icon={ChartIcon} subtitle="Completed orders, by order date"
+          action={<span className="admin-chip">{rangeLabel(dates)}</span>}>
+          <LineChart points={salesSeries(orders, dates.from, dates.to)} title="Sales overview" />
+        </Panel>
 
-      <div className="dash-card">
-        <h2>Farmer applications</h2>
-        {loaded && pending.length === 0 ? (
-          <p className="dash-empty">No farmer is waiting for approval.</p>
-        ) : (
-          <div className="dash-table-wrap">
-            <table className="dash-table">
-              <thead>
-                <tr><th>Name</th><th>Shop / farm</th><th>Email</th><th>Contact</th><th>Registered</th><th>Action</th></tr>
-              </thead>
-              <tbody>
-                {pending.map((u) => (
-                  <tr key={u.user_id}>
-                    <td>{u.full_name}</td>
-                    <td>{u.farm_name || '—'}</td>
-                    <td>{u.email}</td>
-                    <td>{u.contact_number || '—'}</td>
-                    <td>{formatDate(u.created_at)}</td>
-                    <td className="dash-actions">
-                      <button type="button" className="btn btn--green btn--small" disabled={busyId === u.user_id}
-                        onClick={() => setStatus(u, 'active')}>Approve</button>
-                      <button type="button" className="btn btn--white btn--small" disabled={busyId === u.user_id}
-                        onClick={() => setStatus(u, 'rejected', `Reject ${u.full_name}'s farmer application?`)}>Reject</button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        <Panel title="Orders Status" icon={CartIcon}>
+          <div className="admin-status">
+            <Donut parts={statuses} centre={now.length.toLocaleString('en-PH')} caption="Total Orders" />
+            <ul className="admin-legend">
+              {statuses.map((s) => (
+                <li key={s.label}>
+                  <span className="admin-legend__dot" style={{ background: s.colour }} />
+                  <span className="admin-legend__name">{s.label}</span>
+                  <strong>{s.value}</strong>
+                  <span className="admin-legend__pct">{pct(s.value, now.length)}%</span>
+                </li>
+              ))}
+            </ul>
           </div>
-        )}
+        </Panel>
       </div>
 
-      <div className="dash-card">
-        <div className="dash-card__head">
-          <h2>User accounts</h2>
-          <label className="dash-filter">
-            Show
-            <select value={filter} onChange={(e) => setFilter(e.target.value)}>
-              {FILTERS.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)}
-            </select>
-          </label>
-        </div>
-        {loaded && shown.length === 0 ? (
-          <p className="dash-empty">No accounts to show.</p>
-        ) : (
-          <div className="dash-table-wrap">
-            <table className="dash-table">
-              <thead>
-                <tr><th>Name</th><th>Email</th><th>Type</th><th>Status</th><th>Action</th></tr>
-              </thead>
-              <tbody>
-                {shown.map((u) => (
-                  <tr key={u.user_id}>
-                    <td>{u.full_name}{u.user_id === me.user_id ? ' (you)' : ''}</td>
-                    <td>{u.email}</td>
-                    <td>{ROLE_LABEL[u.user_role]}</td>
-                    <td><span className={`status status--${u.account_status}`}>{STATUS_LABEL[u.account_status]}</span></td>
-                    <td className="dash-actions">
-                      {u.user_role === 'admin' ? (
-                        <span className="dash-muted">—</span>
-                      ) : u.account_status === 'active' ? (
-                        <button type="button" className="btn btn--white btn--small" disabled={busyId === u.user_id}
-                          onClick={() => setStatus(u, 'suspended', `Suspend ${u.full_name}? They will not be able to log in.`)}>Suspend</button>
-                      ) : u.account_status === 'pending' ? (
-                        <span className="dash-muted">See applications</span>
-                      ) : (
-                        <button type="button" className="btn btn--green btn--small" disabled={busyId === u.user_id}
-                          onClick={() => setStatus(u, 'active')}>Reactivate</button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-        <p className="dash-help">
-          To make someone an admin (for example, Authorized Personnel), ask your group to run the admin SQL in Supabase.
-          Admin accounts are never created from the Register page.
-        </p>
+      <div className="admin-grid admin-grid--wide-left">
+        <Panel title="Recent Orders" icon={ClockIcon} action={<Link to="/admin/orders" className="admin-btn admin-btn--outline">View All Orders</Link>}>
+          {recent.length === 0 ? <p className="admin-empty">No orders yet.</p> : (
+            <div className="admin-table-wrap">
+              <table className="admin-table admin-table--compact">
+                <thead><tr><th>#</th><th>Order ID</th><th>Users</th><th>Items</th><th>Total Amount</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+                <tbody>
+                  {recent.map((o, i) => (
+                    <tr key={o.order_id}>
+                      <td>{i + 1}</td>
+                      <td>{orderNumber(o.order_id)}</td>
+                      <td>{people[o.buyer_id]?.full_name ?? 'Buyer'}</td>
+                      <td>{itemsText(o)}</td>
+                      <td>{peso(o.total_amount)}</td>
+                      <td><Pill value={o.order_status} /></td>
+                      <td>{shortDate(o.order_date)}</td>
+                      <td>
+                        <MoreMenu label={`Actions for ${orderNumber(o.order_id)}`} items={[
+                          { label: 'View order', onClick: () => navigate(`/admin/orders?open=${o.order_id}`) },
+                        ]} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Panel>
+
+        <Panel title="Top Selling Products" icon={LeafIcon} action={<Link to="/admin/reports?tab=products" className="admin-btn admin-btn--outline">View All →</Link>}>
+          <ol className="admin-top-list">
+            {top.map((c, i) => (
+              <li key={c.category_id}>
+                <span className="admin-top-list__rank">{i + 1}</span>
+                <img src={CATEGORY_IMAGES[c.slug] ?? '/images/home/cat-rice.png'} alt="" />
+                <div className="admin-top-list__body">
+                  <p><strong>{CATEGORY_LABELS[c.slug] ?? c.category_name}</strong></p>
+                  <p className="admin-muted">{c.orders} completed {c.orders === 1 ? 'order' : 'orders'}</p>
+                  <span className="admin-bar"><span style={{ width: `${c.share}%` }} /></span>
+                </div>
+                <span className="admin-top-list__pct">{c.share}%</span>
+              </li>
+            ))}
+          </ol>
+          <p className="admin-note">Share of sales from completed orders in this period.</p>
+        </Panel>
       </div>
-    </section>
+
+      <div className="admin-grid admin-grid--half">
+        <Panel title="New Users" icon={UserIcon} action={<Link to="/admin/users" className="admin-btn admin-btn--outline">View All →</Link>}>
+          {newUsers.length === 0 ? <p className="admin-empty">No buyers have registered yet.</p> : (
+            <ul className="admin-people">
+              {newUsers.map((u) => (
+                <li key={u.user_id}>
+                  <Initials name={u.full_name} />
+                  <div><strong>{u.full_name}</strong><span>Joined {shortDate(u.created_at)}</span></div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+        <Panel title="Recent Farmers" icon={TractorIcon} action={<Link to="/admin/farmers" className="admin-btn admin-btn--outline">View All →</Link>}>
+          {recentFarmers.length === 0 ? <p className="admin-empty">No approved farmers yet.</p> : (
+            <ul className="admin-people">
+              {recentFarmers.map((f) => (
+                <li key={f.user_id}>
+                  <FarmerAvatar farmer={f} className="admin-avatar" />
+                  <div><strong>{f.full_name}</strong><span>{f.farm_location || f.farm_name || 'Farmer'}</span></div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+      </div>
+    </div>
   )
 }
 
-function formatDate(value) {
-  return new Date(value).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' })
+export function itemsText(order) {
+  const n = order.order_items.length
+  return `${n} ${n === 1 ? 'item' : 'items'}`
 }

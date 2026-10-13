@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router'
+import { PageHead } from '../components/admin/AdminUi'
 import { supabase } from '../lib/supabase'
 import { fetchCategories, UNITS } from '../lib/products'
 import { fetchMarketPrices, LEVELS, todayISO, suggestionFrom } from '../lib/marketPrices'
@@ -146,14 +146,8 @@ export default function AdminMarketPrices() {
     : null
 
   return (
-    <section className="dash container">
-      <div className="dash-card__head">
-        <div>
-          <h1 className="dash__title">Market Prices</h1>
-          <p className="dash__hello">These prices feed the Predictive Pricing Advisor. Always write where each price came from.</p>
-        </div>
-        <Link to="/admin" className="btn btn--white btn--small">← Admin Dashboard</Link>
-      </div>
+    <section className="admin-page dash">
+      <PageHead title="Market Prices" subtitle="These prices feed the Predictive Pricing Advisor. Always write where each price came from." />
 
       {notice && <p className={`dash-notice dash-notice--${notice.type}`} role="status">{notice.text}</p>}
 

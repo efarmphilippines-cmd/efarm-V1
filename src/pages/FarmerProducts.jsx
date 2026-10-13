@@ -2,37 +2,16 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
-import { checkProductForm } from '../lib/validate'
 import { discountedPrice, peso } from '../lib/pricing'
-import { fetchMarketPrices, suggestionFrom } from '../lib/marketPrices'
-import { formatDate } from '../lib/orders'
-import {
-  UNITS,
-  fetchCategories,
-  fetchMyProducts,
-  uploadProductImage,
-  removeProductImage,
-} from '../lib/products'
+import { fetchMarketPrices } from '../lib/marketPrices'
+import { fetchCategories, fetchMyProducts, removeProductImage } from '../lib/products'
+import ProductForm from '../components/ProductForm'
 import './Dashboard.css'
 import './FarmerProducts.css'
 
 // My Products (farmers only): add, edit, hide and delete your own products.
 // The database (RLS) also checks that only APPROVED farmers can add or change products,
-// and only their own.
-const EMPTY = {
-  product_name: '',
-  category_id: '',
-  description: '',
-  price: '',
-  unit: 'kg',
-  stock: '',
-  produce_condition: 'Normal',
-  discount_percentage: '',
-  harvest_season: '',
-  expected_harvest_start: '',
-  expected_harvest_end: '',
-  is_active: true,
-}
+// and only their own. The form itself is in components/ProductForm.jsx.
 
 export default function FarmerProducts() {
   const { profile } = useAuth()
@@ -46,11 +25,6 @@ export default function FarmerProducts() {
   const [notice, setNotice] = useState(null)
 
   const [editing, setEditing] = useState(null) // null = form closed, 'new' or a product row
-  const [form, setForm] = useState(EMPTY)
-  const [imageFile, setImageFile] = useState(null)
-  const [preview, setPreview] = useState('')
-  const [errors, setErrors] = useState({})
-  const [busy, setBusy] = useState(false)
 
   const load = useCallback(async () => {
     try {
@@ -73,106 +47,15 @@ export default function FarmerProducts() {
     load()
   }, [load])
 
-  // Show a preview of the chosen photo
-  useEffect(() => {
-    if (!imageFile) return
-    const url = URL.createObjectURL(imageFile)
-    setPreview(url)
-    return () => URL.revokeObjectURL(url)
-  }, [imageFile])
-
-  function openNew() {
-    setEditing('new')
-    setForm(EMPTY)
-    setImageFile(null)
-    setPreview('')
-    setErrors({})
-    setNotice(null)
-  }
-
-  function openEdit(row) {
+  function openForm(row) {
     setEditing(row)
-    setForm({
-      product_name: row.product_name,
-      category_id: String(row.category_id),
-      description: row.description ?? '',
-      price: String(row.price),
-      unit: row.unit,
-      stock: String(row.stock),
-      produce_condition: row.produce_condition,
-      discount_percentage: row.produce_condition === 'Ugly' ? String(Number(row.discount_percentage)) : '',
-      harvest_season: row.harvest_season ?? '',
-      expected_harvest_start: row.expected_harvest_start ?? '',
-      expected_harvest_end: row.expected_harvest_end ?? '',
-      is_active: row.is_active,
-    })
-    setImageFile(null)
-    setPreview(row.image_url || '')
-    setErrors({})
     setNotice(null)
   }
 
-  function closeForm() {
+  function saved(message) {
     setEditing(null)
-    setImageFile(null)
-    setPreview('')
-  }
-
-  function update(field) {
-    return (event) => {
-      const value = event.target.type === 'checkbox' ? event.target.checked : event.target.value
-      setForm((current) => ({ ...current, [field]: value }))
-    }
-  }
-
-  async function handleSave(event) {
-    event.preventDefault()
-    const found = checkProductForm(form, imageFile)
-    setErrors(found)
-    if (Object.keys(found).length > 0) return
-
-    setBusy(true)
-    setNotice(null)
-    try {
-      const oldImage = editing === 'new' ? null : editing.image_url
-      // Upload the new photo first; the old one is removed only after the product is saved
-      const imageUrl = imageFile ? await uploadProductImage(profile.user_id, imageFile) : oldImage
-
-      const isUgly = form.produce_condition === 'Ugly'
-      const row = {
-        product_name: form.product_name.trim(),
-        category_id: Number(form.category_id),
-        description: form.description.trim() || null,
-        price: Number(form.price),
-        unit: form.unit,
-        stock: Number(form.stock),
-        produce_condition: form.produce_condition,
-        discount_percentage: isUgly ? Number(form.discount_percentage) : 0,
-        harvest_season: form.harvest_season.trim() || null,
-        expected_harvest_start: form.expected_harvest_start || null,
-        expected_harvest_end: form.expected_harvest_end || null,
-        is_active: form.is_active,
-        image_url: imageUrl,
-        suggested_price: suggestion ? suggestion.suggested : null, // what the Pricing Advisor suggested when saved
-      }
-
-      const { error } =
-        editing === 'new'
-          ? await supabase.from('products').insert({ ...row, user_id: profile.user_id })
-          : await supabase.from('products').update(row).eq('product_id', editing.product_id)
-      if (error) {
-        if (imageFile) await removeProductImage(imageUrl) // do not leave an unused photo behind
-        throw error
-      }
-      if (imageFile && oldImage) await removeProductImage(oldImage)
-
-      setNotice({ type: 'ok', text: editing === 'new' ? `${row.product_name} was added.` : `${row.product_name} was updated.` })
-      closeForm()
-      load()
-    } catch (error) {
-      setNotice({ type: 'error', text: `Could not save: ${error.message}` })
-    }
-    setBusy(false)
+    setNotice({ type: 'ok', text: message })
+    load()
   }
 
   async function toggleActive(row) {
@@ -217,15 +100,6 @@ export default function FarmerProducts() {
     )
   }
 
-  // Pricing Advisor for the chosen crop and unit (latest admin-recorded market price)
-  const sameCrop = marketRows.filter((r) => String(r.category_id) === String(form.category_id) && r.unit === form.unit)
-  const suggestion = suggestionFrom(sameCrop[sameCrop.length - 1] ?? null)
-
-  const isUgly = form.produce_condition === 'Ugly'
-  const previewPrice = isUgly && Number(form.price) > 0 && Number(form.discount_percentage) > 0
-    ? discountedPrice(Number(form.price), Number(form.discount_percentage))
-    : null
-
   return (
     <section className="dash container">
       <div className="dash-card__head">
@@ -234,7 +108,7 @@ export default function FarmerProducts() {
           <p className="dash__hello">Only active products are shown to buyers.</p>
         </div>
         {editing === null && (
-          <button type="button" className="btn btn--green" onClick={openNew}>+ Add product</button>
+          <button type="button" className="btn btn--green" onClick={() => openForm('new')}>+ Add product</button>
         )}
       </div>
 
@@ -242,112 +116,8 @@ export default function FarmerProducts() {
       {loadError && <p className="dash-notice dash-notice--error">Could not load your products: {loadError}</p>}
 
       {editing !== null && (
-        <form className="dash-card product-form" onSubmit={handleSave} noValidate>
-          <h2>{editing === 'new' ? 'Add a product' : `Edit ${editing.product_name}`}</h2>
-
-          <div className="product-form__grid">
-            <div className="product-form__photo">
-              <span className="product-form__label">Photo</span>
-              <div className="product-form__preview">
-                {preview ? <img src={preview} alt="Product preview" /> : <span>No photo yet</span>}
-              </div>
-              <label className="btn btn--white btn--small product-form__file">
-                {preview ? 'Change photo' : 'Choose photo'}
-                <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setImageFile(e.target.files[0] || null)} />
-              </label>
-              <p className="dash-help">JPG, PNG or WEBP, up to 5 MB. Use a real photo of your own produce.</p>
-              {errors.image && <p className="dash-field__error">{errors.image}</p>}
-            </div>
-
-            <div>
-              <Field id="p-name" label="Product name" error={errors.product_name}>
-                <input id="p-name" value={form.product_name} onChange={update('product_name')} placeholder="e.g. Dinorado Rice" maxLength={120} />
-              </Field>
-              <div className="product-form__row">
-                <Field id="p-crop" label="Crop" error={errors.category_id}>
-                  <select id="p-crop" value={form.category_id} onChange={update('category_id')}>
-                    <option value="">Choose…</option>
-                    {categories.map((c) => <option key={c.category_id} value={c.category_id}>{c.category_name}</option>)}
-                  </select>
-                </Field>
-                <Field id="p-condition" label="Condition">
-                  <select id="p-condition" value={form.produce_condition} onChange={update('produce_condition')}>
-                    <option value="Normal">Normal</option>
-                    <option value="Ugly">Ugly Produce (discounted)</option>
-                  </select>
-                </Field>
-              </div>
-              <div className="product-form__row">
-                <Field id="p-price" label="Price (₱)" error={errors.price}>
-                  <input id="p-price" inputMode="decimal" value={form.price} onChange={update('price')} placeholder="52.00" />
-                </Field>
-                <Field id="p-unit" label="Per">
-                  <select id="p-unit" value={form.unit} onChange={update('unit')}>
-                    {UNITS.map((u) => <option key={u} value={u}>{u}</option>)}
-                  </select>
-                </Field>
-                <Field id="p-stock" label={`Stock (${form.unit})`} error={errors.stock}>
-                  <input id="p-stock" inputMode="numeric" value={form.stock} onChange={update('stock')} placeholder="100" />
-                </Field>
-              </div>
-              {form.category_id && (
-                <div className="advisor-hint" role="status">
-                  {suggestion ? (
-                    <>
-                      <p>
-                        <strong>Pricing Advisor:</strong> suggested {peso(suggestion.suggested)} per {form.unit}
-                        <span className="dash-help"> (market average {peso(suggestion.record.market_average_price)} on {formatDate(suggestion.record.date_recorded)}, demand {suggestion.record.demand_level}, supply {suggestion.record.supply_level}{suggestion.record.is_demo ? ', demo data' : ''})</span>
-                      </p>
-                      <button type="button" className="btn btn--white btn--small"
-                        onClick={() => setForm((current) => ({ ...current, price: suggestion.suggested.toFixed(2) }))}>
-                        Use {peso(suggestion.suggested)}
-                      </button>
-                    </>
-                  ) : (
-                    <p className="dash-help">No market price recorded yet for this crop per {form.unit}, so there is no suggested price. You can still set your own price.</p>
-                  )}
-                </div>
-              )}
-              {isUgly && (
-                <Field id="p-discount" label="Discount (%)" error={errors.discount_percentage}>
-                  <input id="p-discount" inputMode="numeric" value={form.discount_percentage} onChange={update('discount_percentage')} placeholder="20" />
-                  {previewPrice !== null && (
-                    <p className="dash-help">Buyers will pay {peso(previewPrice)} per {form.unit}.</p>
-                  )}
-                </Field>
-              )}
-              <Field id="p-desc" label="Description (optional)">
-                <textarea id="p-desc" rows="3" value={form.description} onChange={update('description')} maxLength={600}
-                  placeholder="Variety, how it was grown, best use…" />
-              </Field>
-            </div>
-          </div>
-
-          <fieldset className="product-form__harvest">
-            <legend>Harvest information (for the Harvest Season Tracker)</legend>
-            <div className="product-form__row">
-              <Field id="p-season" label="Harvest season">
-                <input id="p-season" value={form.harvest_season} onChange={update('harvest_season')} placeholder="e.g. Wet season (Oct–Nov)" />
-              </Field>
-              <Field id="p-start" label="Expected harvest start">
-                <input id="p-start" type="date" value={form.expected_harvest_start} onChange={update('expected_harvest_start')} />
-              </Field>
-              <Field id="p-end" label="Expected harvest end" error={errors.expected_harvest_end}>
-                <input id="p-end" type="date" value={form.expected_harvest_end} onChange={update('expected_harvest_end')} />
-              </Field>
-            </div>
-          </fieldset>
-
-          <label className="product-form__active">
-            <input type="checkbox" checked={form.is_active} onChange={update('is_active')} />
-            Show this product to buyers
-          </label>
-
-          <div className="dash-form__actions">
-            <button type="submit" className="btn btn--green" disabled={busy}>{busy ? 'Saving…' : 'Save product'}</button>
-            <button type="button" className="btn btn--white" onClick={closeForm} disabled={busy}>Cancel</button>
-          </div>
-        </form>
+        <ProductForm key={editing === 'new' ? 'new' : editing.product_id} editing={editing} ownerId={profile.user_id}
+          categories={categories} marketRows={marketRows} onSaved={saved} onCancel={() => setEditing(null)} />
       )}
 
       <div className="dash-card">
@@ -370,7 +140,10 @@ export default function FarmerProducts() {
                       <td>
                         {row.image_url ? <img src={row.image_url} alt="" className="product-thumb" /> : <span className="product-thumb product-thumb--empty">No photo</span>}
                       </td>
-                      <td>{row.product_name}{ugly && <span className="tag-ugly">Ugly −{Number(row.discount_percentage)}%</span>}</td>
+                      <td>
+                        {row.product_name}{ugly && <span className="tag-ugly">Ugly −{Number(row.discount_percentage)}%</span>}
+                        {row.created_by && row.created_by !== row.user_id && <span className="tag-helped">Posted for you by eFarm staff</span>}
+                      </td>
                       <td>{row.categories?.category_name}</td>
                       <td>
                         {ugly ? <><s>{peso(row.price)}</s> {peso(discountedPrice(Number(row.price), Number(row.discount_percentage)))}</> : peso(row.price)} / {row.unit}
@@ -378,7 +151,7 @@ export default function FarmerProducts() {
                       <td className={row.stock === 0 ? 'stock-out' : ''}>{row.stock === 0 ? 'Sold out' : `${row.stock} ${row.unit}`}</td>
                       <td><span className={`status status--${row.is_active ? 'active' : 'pending'}`}>{row.is_active ? 'Shown' : 'Hidden'}</span></td>
                       <td className="dash-actions">
-                        <button type="button" className="btn btn--green btn--small" onClick={() => openEdit(row)}>Edit</button>
+                        <button type="button" className="btn btn--green btn--small" onClick={() => openForm(row)}>Edit</button>
                         <button type="button" className="btn btn--white btn--small" onClick={() => toggleActive(row)}>{row.is_active ? 'Hide' : 'Show'}</button>
                         <button type="button" className="btn btn--white btn--small" onClick={() => handleDelete(row)}>Delete</button>
                       </td>
@@ -394,12 +167,3 @@ export default function FarmerProducts() {
   )
 }
 
-function Field({ id, label, error, children }) {
-  return (
-    <div className="dash-field">
-      <label htmlFor={id}>{label}</label>
-      {children}
-      {error && <p className="dash-field__error">{error}</p>}
-    </div>
-  )
-}
