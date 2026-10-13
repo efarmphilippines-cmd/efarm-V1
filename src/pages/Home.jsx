@@ -1,18 +1,21 @@
 import { Link } from 'react-router'
 import {
   CATEGORIES,
-  HARVEST_TIMELINE,
-  SAMPLE_ALERTS,
   FEATURES,
   SAMPLE_FARMERS,
 } from '../data/demoHome'
 import WhyChoose from '../components/WhyChoose'
+import { useWeather, useHarvest, CurrentWeather, AdvisoryList, WeatherCredit } from '../components/WeatherWidgets'
 import './Home.css'
 
 // Home page. Figma frame: Home (node 161:1669).
 // Sections top to bottom match the Figma frame.
 // Removed on purpose (decisions F3, F4): customer testimonials, star ratings, newsletter form.
 export default function Home() {
+  const weather = useWeather()
+  const harvest = useHarvest()
+  const upcoming = harvest.items.slice(0, 3)
+
   return (
     <div className="home">
       {/* 1. Hero + Shop by Categories */}
@@ -77,21 +80,23 @@ export default function Home() {
 
               <div className="timeline">
                 <h3>Upcoming Events (Timeline)</h3>
-                {/* Live weather is connected in Phase 8. We never show made-up readings. */}
-                <div className="timeline__weather">
-                  <img src="/images/home/icon-weather.png" alt="" width="72" height="72" />
-                  <span className="timeline__temp">--°C</span>
-                  <span className="timeline__condition">Live weather coming soon</span>
-                </div>
-                <ol className="timeline__list">
-                  {HARVEST_TIMELINE.map((event) => (
-                    <li key={event.stage} className={event.highlight ? 'is-highlight' : ''}>
-                      <span className="timeline__stage">{event.stage}</span>
-                      <span className="timeline__dates">{event.dates}</span>
-                    </li>
-                  ))}
-                </ol>
-                <p className="sample-note">Sample schedule</p>
+                {/* Live weather from Open-Meteo (never made-up readings) */}
+                <CurrentWeather weather={weather} compact />
+                {harvest.state === 'ready' && upcoming.length === 0 && (
+                  <p className="weather-status">No harvest dates listed yet. Farmers add them to their products.</p>
+                )}
+                {harvest.state === 'error' && <p className="weather-status">Harvest dates could not be loaded.</p>}
+                {upcoming.length > 0 && (
+                  <ol className="timeline__list">
+                    {upcoming.map((item) => (
+                      <li key={item.id} className={item.status.key === 'now' ? 'is-highlight' : ''}>
+                        <span className="timeline__stage">{item.name} · {item.farmName}</span>
+                        <span className="timeline__dates">{item.status.label}</span>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+                <WeatherCredit />
               </div>
             </div>
           </article>
@@ -106,18 +111,10 @@ export default function Home() {
 
             <div className="tracker-card__body">
               <h3>High Priority Alerts (List)</h3>
-              <ul className="alerts">
-                {SAMPLE_ALERTS.map((alert) => (
-                  <li key={alert.level} className={`alert alert--${alert.level}`}>
-                    <img src={alert.icon} alt="" className="alert__icon" />
-                    <div>
-                      <p className="alert__title">{alert.title}</p>
-                      <p className="alert__message">{alert.message}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-              <p className="sample-note">Sample alerts. Live advisories connect in Phase 8.</p>
+              <AdvisoryList weather={weather} />
+              <p className="weather-credit">
+                Rule-based guide from the live forecast, not an official PAGASA warning. <Link to="/harvest">How it works</Link>
+              </p>
             </div>
           </article>
         </div>

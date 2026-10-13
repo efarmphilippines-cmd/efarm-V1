@@ -1,0 +1,130 @@
+/* Full Harvest Season Tracker page */
+.harvest {
+  margin: 36px auto 70px;
+}
+
+.harvest__title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(30px, 2.4vw, 40px);
+  color: var(--green-dark);
+  margin: 0 0 4px;
+}
+
+.harvest__lead {
+  margin: 0 0 22px;
+}
+
+.harvest__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.harvest__sub {
+  font-size: 15px;
+  margin: 14px 0 4px;
+}
+
+.harvest__rules {
+  margin-top: 14px;
+  font-size: 14px;
+}
+
+.harvest__rules summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.harvest__rules ul {
+  padding-left: 20px;
+}
+
+.harvest__list {
+  margin-top: 36px;
+}
+
+.harvest-items {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.harvest-item {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  border: 1px solid #ddd;
+  border-left: 6px solid #bbb;
+  border-radius: 12px;
+  padding: 14px 18px;
+  background: var(--white);
+}
+
+.harvest-item--now {
+  border-left-color: var(--green-bright);
+}
+
+.harvest-item--soon {
+  border-left-color: var(--yellow-button);
+}
+
+.harvest-item__info p {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: #444;
+}
+
+.harvest-item__name {
+  font-weight: 600;
+  font-size: 17px;
+}
+
+.harvest-item__name:hover {
+  text-decoration: underline;
+}
+
+.harvest-item__dates {
+  font-weight: 500;
+}
+
+.harvest-item__stock {
+  margin: 0;
+  font-size: 14px;
+  color: var(--green-dark);
+  font-weight: 600;
+}
+
+.harvest-badge {
+  display: inline-block;
+  text-align: center;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  background: #eee;
+}
+
+.harvest-badge--now {
+  background: #e3f6dc;
+  color: var(--green-dark);
+}
+
+.harvest-badge--soon {
+  background: #fdf3c4;
+  color: #7a5b00;
+}
+
+@media (max-width: 900px) {
+  .harvest__grid {
+    grid-template-columns: 1fr;
+  }
+  .harvest-item {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}

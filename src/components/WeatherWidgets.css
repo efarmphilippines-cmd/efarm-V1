@@ -1,0 +1,99 @@
+/* Live weather, forecast and advisory pieces (Home and Harvest Tracker) */
+.weather-status {
+  font-size: 15px;
+  color: #555;
+  margin: 8px 0;
+}
+
+.weather-now {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 6px 0 12px;
+}
+
+.weather-now__icon {
+  font-size: 54px;
+  line-height: 1;
+}
+
+.weather-now__temp {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 700;
+}
+
+.weather-now__temp span {
+  font-size: 17px;
+  font-weight: 500;
+  margin-left: 6px;
+}
+
+.weather-now__meta {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: #444;
+}
+
+.weather-now--compact .weather-now__icon {
+  font-size: 44px;
+}
+
+.weather-now--compact .weather-now__temp {
+  font-size: 28px;
+}
+
+.weather-credit {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: #555;
+}
+
+.weather-credit a {
+  text-decoration: underline;
+}
+
+.forecast {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  text-align: center;
+}
+
+.forecast li {
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 10px;
+  padding: 8px 4px;
+}
+
+.forecast p {
+  margin: 0;
+}
+
+.forecast__day {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.forecast__icon {
+  font-size: 22px;
+  margin: 4px 0;
+}
+
+.forecast__temp {
+  font-size: 13px;
+}
+
+.forecast__rain {
+  font-size: 11px;
+  color: #355a9c;
+}
+
+@media (max-width: 640px) {
+  .forecast {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
