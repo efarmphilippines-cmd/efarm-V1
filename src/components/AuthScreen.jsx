@@ -71,22 +71,41 @@ export function AuthField({ id, label, icon, error, type, ...inputProps }) {
   )
 }
 
-// Live password checklist: each rule turns green with a check as soon as it is met.
-// Shown under the password box on Register and Reset Password. "Passwords match" appears
-// once something is typed in the confirm box.
+// Live password checklist (Register and Reset Password).
+// Hidden until the person starts typing a password. A bar shows how many rules are met
+// (Weak / Medium / Strong) and each rule turns from a grey X to a green check.
+// "Passwords match" is added once something is typed in the confirm box.
+const STRENGTH = [
+  { label: 'Weak', tone: 'weak' },
+  { label: 'Weak', tone: 'weak' },
+  { label: 'Medium', tone: 'medium' },
+  { label: 'Strong', tone: 'strong' },
+]
+
 export function PasswordChecklist({ id, password, confirm }) {
-  const items = PASSWORD_RULES.map((rule) => ({ key: rule.id, label: rule.label, met: rule.test(password) }))
-  if (confirm) items.push({ key: 'match', label: 'Passwords match', met: password === confirm })
+  if (!password) return null
+  const rules = PASSWORD_RULES.map((rule) => ({ key: rule.id, label: rule.label, met: rule.test(password) }))
+  const metCount = rules.filter((r) => r.met).length
+  const strength = STRENGTH[metCount]
+  const items = confirm ? [...rules, { key: 'match', label: 'Passwords match', met: password === confirm }] : rules
   return (
-    <ul className="password-checklist" id={id} aria-label="Password requirements">
-      {items.map((item) => (
-        <li key={item.key} className={item.met ? 'is-met' : ''}>
-          <span className="password-checklist__mark" aria-hidden="true">{item.met ? '✓' : '○'}</span>
-          {item.label}
-          <span className="sr-only">{item.met ? ' (done)' : ' (not yet)'}</span>
-        </li>
-      ))}
-    </ul>
+    <div className={`password-checklist password-checklist--${strength.tone}`} id={id}>
+      <div className="password-checklist__bar" aria-hidden="true">
+        <span style={{ width: `${Math.max(metCount, 1) / PASSWORD_RULES.length * 100}%` }} />
+      </div>
+      <p className="password-checklist__title" aria-live="polite">
+        {strength.label} password.{metCount < PASSWORD_RULES.length ? ' Must contain:' : ''}
+      </p>
+      <ul aria-label="Password requirements">
+        {items.map((item) => (
+          <li key={item.key} className={item.met ? 'is-met' : ''}>
+            <span className="password-checklist__mark" aria-hidden="true">{item.met ? '✓' : '✕'}</span>
+            {item.label}
+            <span className="sr-only">{item.met ? ' (done)' : ' (not yet)'}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 

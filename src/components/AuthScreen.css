@@ -443,43 +443,66 @@
   display: none;
 }
 
-/* Live password checklist (Register and Reset Password) */
+/* Live password checklist (Register and Reset Password), shown once typing starts */
 .password-checklist {
-  list-style: none;
   margin: -4px 0 12px;
-  padding: 8px 12px;
+  padding: 10px 12px 8px;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.9);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
+  background: rgba(255, 255, 255, 0.92);
   font-size: 13px;
   color: #555;
+}
+
+.password-checklist__bar {
+  height: 5px;
+  border-radius: 3px;
+  background: #e2e2e2;
+  overflow: hidden;
+}
+
+.password-checklist__bar span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.2s, background-color 0.2s;
+}
+
+.password-checklist--weak .password-checklist__bar span { background: #d64545; }
+.password-checklist--medium .password-checklist__bar span { background: #f0a030; }
+.password-checklist--strong .password-checklist__bar span { background: #2e8b3a; }
+
+.password-checklist__title {
+  margin: 8px 0 4px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+}
+
+.password-checklist ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
 .password-checklist li {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  padding: 2px 0;
+  color: #777;
 }
 
 .password-checklist__mark {
-  display: inline-grid;
-  place-items: center;
-  width: 16px;
-  height: 16px;
-  font-size: 12px;
+  width: 14px;
+  text-align: center;
   font-weight: 700;
-  color: #888;
+  color: #999;
 }
 
 .password-checklist li.is-met {
-  color: var(--green-dark);
-  font-weight: 600;
+  color: #2e8b3a;
 }
 
 .password-checklist li.is-met .password-checklist__mark {
-  color: var(--white);
-  background: var(--green-dark);
-  border-radius: 50%;
+  color: #2e8b3a;
 }
