@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { checkAvatar, uploadAvatar, removeAvatar } from '../lib/profiles'
 import FarmerAvatar from '../components/FarmerAvatar'
+import { shrinkImage, PROFILE_PHOTO } from '../lib/shrinkImage'
 import { useAuth } from '../context/AuthContext'
 import { checkName, checkPhone } from '../lib/validate'
 import './Dashboard.css'
@@ -26,6 +27,7 @@ export default function Account() {
     years_farming: profile.years_farming != null ? String(profile.years_farming) : '',
   })
   const [photoFile, setPhotoFile] = useState(null)
+  const [preparing, setPreparing] = useState(false) // true while the photo is being made smaller
   const [photoPreview, setPhotoPreview] = useState('')
 
   useEffect(() => {
@@ -37,6 +39,21 @@ export default function Account() {
   const [errors, setErrors] = useState({})
   const [notice, setNotice] = useState(null)
   const [busy, setBusy] = useState(false)
+
+  // The chosen photo is made smaller on the device first (see lib/shrinkImage.js)
+  async function pickPhoto(event) {
+    const file = event.target.files[0]
+    event.target.value = ''
+    if (!file) return
+    setPreparing(true)
+    setErrors((current) => ({ ...current, photo: '' }))
+    try {
+      setPhotoFile(await shrinkImage(file, PROFILE_PHOTO))
+    } catch (error) {
+      setErrors((current) => ({ ...current, photo: error.message }))
+    }
+    setPreparing(false)
+  }
 
   function update(field) {
     return (event) => setForm({ ...form, [field]: event.target.value })
@@ -50,7 +67,8 @@ export default function Account() {
       found.years_farming = 'Enter a whole number from 0 to 80.'
     }
     if (photoFile) found.photo = checkAvatar(photoFile)
-    setErrors(found)
+    // Keep showing a message about a refused photo (the other details can still be saved)
+    setErrors({ ...found, photo: found.photo || errors.photo })
     setNotice(null)
     if (Object.values(found).some(Boolean)) return
 
@@ -115,11 +133,11 @@ export default function Account() {
                   <FarmerAvatar farmer={profile} className="account-photo__img" />
                 )}
                 <label className="btn btn--white btn--small product-form__file">
-                  {profile.avatar_url || photoPreview ? 'Change photo' : 'Add photo'}
-                  <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setPhotoFile(e.target.files[0] || null)} />
+                  {preparing ? 'Preparing photo…' : profile.avatar_url || photoPreview ? 'Change photo' : 'Add photo'}
+                  <input type="file" accept="image/jpeg,image/png,image/webp" onChange={pickPhoto} disabled={preparing} />
                 </label>
               </div>
-              <p className="dash-help">A clear photo of your face, JPG/PNG/WEBP, up to 2 MB.</p>
+              <p className="dash-help">A clear photo of your face, JPG/PNG/WEBP. Any phone photo works: it is made smaller automatically.</p>
               {errors.photo && <p className="dash-field__error">{errors.photo}</p>}
             </div>
             <Field id="acc-years" label="Years of farming" value={form.years_farming} onChange={update('years_farming')}
@@ -133,7 +151,7 @@ export default function Account() {
           </>
         )}
         <div className="dash-form__actions">
-          <button type="submit" className="btn btn--green" disabled={busy}>{busy ? 'Saving…' : 'Save changes'}</button>
+          <button type="submit" className="btn btn--green" disabled={busy || preparing}>{busy ? 'Saving…' : 'Save changes'}</button>
         </div>
         {notice && <p className={`dash-notice dash-notice--${notice.type}`} role="alert">{notice.text}</p>}
       </form>

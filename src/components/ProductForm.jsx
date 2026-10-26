@@ -5,6 +5,7 @@ import { discountedPrice, peso } from '../lib/pricing'
 import { suggestionFrom } from '../lib/marketPrices'
 import { formatDate } from '../lib/orders'
 import { UNITS, uploadProductImage, removeProductImage } from '../lib/products'
+import { shrinkImage, PRODUCT_PHOTO } from '../lib/shrinkImage'
 import '../pages/Dashboard.css'
 import '../pages/FarmerProducts.css'
 
@@ -47,6 +48,7 @@ export function productToForm(row) {
 export default function ProductForm({ editing, ownerId, ownerError, categories, marketRows, onSaved, onCancel, title, children }) {
   const [form, setForm] = useState(editing === 'new' ? EMPTY_PRODUCT : productToForm(editing))
   const [imageFile, setImageFile] = useState(null)
+  const [preparing, setPreparing] = useState(false) // true while a big photo is being made smaller
   const [preview, setPreview] = useState(editing === 'new' ? '' : editing.image_url || '')
   const [errors, setErrors] = useState({})
   const [saveError, setSaveError] = useState('')
@@ -59,6 +61,21 @@ export default function ProductForm({ editing, ownerId, ownerError, categories, 
     setPreview(url)
     return () => URL.revokeObjectURL(url)
   }, [imageFile])
+
+  // A chosen photo is made smaller on the device first (see lib/shrinkImage.js)
+  async function pickPhoto(event) {
+    const file = event.target.files[0]
+    event.target.value = '' // lets the same photo be chosen again later
+    if (!file) return
+    setPreparing(true)
+    setErrors((current) => ({ ...current, image: '' }))
+    try {
+      setImageFile(await shrinkImage(file, PRODUCT_PHOTO))
+    } catch (error) {
+      setErrors((current) => ({ ...current, image: error.message }))
+    }
+    setPreparing(false)
+  }
 
   function update(field) {
     return (event) => {
@@ -80,7 +97,8 @@ export default function ProductForm({ editing, ownerId, ownerError, categories, 
     event.preventDefault()
     const found = checkProductForm(form, imageFile)
     if (ownerError) found.owner = ownerError
-    setErrors(found)
+    // Keep showing a message about a refused photo (the product can still be saved without it)
+    setErrors(errors.image && !found.image ? { ...found, image: errors.image } : found)
     setSaveError('')
     if (Object.keys(found).length > 0) return
 
@@ -139,10 +157,10 @@ export default function ProductForm({ editing, ownerId, ownerError, categories, 
             {preview ? <img src={preview} alt="Product preview" /> : <span>No photo yet</span>}
           </div>
           <label className="btn btn--white btn--small product-form__file">
-            {preview ? 'Change photo' : 'Choose photo'}
-            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setImageFile(e.target.files[0] || null)} />
+            {preparing ? 'Preparing photo…' : preview ? 'Change photo' : 'Choose photo'}
+            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={pickPhoto} disabled={preparing} />
           </label>
-          <p className="dash-help">JPG, PNG or WEBP, up to 5 MB. Use a real photo of your own produce.</p>
+          <p className="dash-help">JPG, PNG or WEBP. Any phone photo works: it is made smaller automatically before uploading. Use a real photo of your own produce.</p>
           {errors.image && <p className="dash-field__error">{errors.image}</p>}
         </div>
 
@@ -231,7 +249,7 @@ export default function ProductForm({ editing, ownerId, ownerError, categories, 
       </label>
 
       <div className="dash-form__actions">
-        <button type="submit" className="btn btn--green" disabled={busy}>{busy ? 'Saving…' : 'Save product'}</button>
+        <button type="submit" className="btn btn--green" disabled={busy || preparing}>{busy ? 'Saving…' : 'Save product'}</button>
         <button type="button" className="btn btn--white" onClick={onCancel} disabled={busy}>Cancel</button>
       </div>
       {errors.owner && <p className="dash-field__error">{errors.owner}</p>}
