@@ -29,10 +29,17 @@ export function checkShopName(value) {
 }
 
 // At least 8 characters with at least one letter and one number
+// Password rules, shared by the live checklist on Register / Reset Password and by the final check
+export const PASSWORD_RULES = [
+  { id: 'length', label: 'At least 8 characters', test: (v) => v.length >= 8 },
+  { id: 'letter', label: 'At least one letter', test: (v) => /[A-Za-z]/.test(v) },
+  { id: 'number', label: 'At least one number', test: (v) => /\d/.test(v) },
+]
+
 export function checkNewPassword(value) {
   if (!value) return 'Please create a password.'
-  if (value.length < 8) return 'Use at least 8 characters.'
-  if (!/[A-Za-z]/.test(value) || !/\d/.test(value)) return 'Use at least one letter and one number.'
+  if (!PASSWORD_RULES[0].test(value)) return 'Use at least 8 characters.'
+  if (!PASSWORD_RULES[1].test(value) || !PASSWORD_RULES[2].test(value)) return 'Use at least one letter and one number.'
   return ''
 }
 

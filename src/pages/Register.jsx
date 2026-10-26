@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
-import AuthScreen, { AuthField, RoleSwitch, TractorIcon } from '../components/AuthScreen'
+import AuthScreen, { AuthField, RoleSwitch, TractorIcon, PasswordChecklist } from '../components/AuthScreen'
 import { checkName, checkEmail, checkPhone, checkShopName, checkNewPassword, checkConfirm } from '../lib/validate'
 import { supabase } from '../lib/supabase'
 import { useAuth, homeFor, friendlyAuthError } from '../context/AuthContext'
@@ -29,8 +29,12 @@ export default function Register() {
     return <Navigate to={homeFor(profile)} replace />
   }
 
+  // Typing in a box clears that box's old error message
   function update(field) {
-    return (event) => setForm({ ...form, [field]: event.target.value })
+    return (event) => {
+      setForm({ ...form, [field]: event.target.value })
+      if (errors[field]) setErrors({ ...errors, [field]: '' })
+    }
   }
 
   function changeRole(next) {
@@ -135,6 +139,7 @@ export default function Register() {
         )}
         <AuthField id="reg-password" label="Password" icon="/images/auth/icon-password.png" type="password" autoComplete="new-password"
           placeholder="Create a password" value={form.password} onChange={update('password')} error={errors.password} />
+        <PasswordChecklist id="reg-password-rules" password={form.password} confirm={form.confirm} />
         <AuthField id="reg-confirm" label="Confirm Password" icon="/images/auth/icon-confirm.png" type="password" autoComplete="new-password"
           placeholder="Confirm your password" value={form.confirm} onChange={update('confirm')} error={errors.confirm} />
 

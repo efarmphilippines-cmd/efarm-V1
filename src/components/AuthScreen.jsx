@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { PASSWORD_RULES } from '../lib/validate'
 import './AuthScreen.css'
 
 // Shared frame for the Login and Register pages (Figma: Login Page / Registration Page,
@@ -67,6 +68,25 @@ export function AuthField({ id, label, icon, error, type, ...inputProps }) {
       </div>
       {error && <p className="auth-field__error" id={`${id}-error`}>{error}</p>}
     </div>
+  )
+}
+
+// Live password checklist: each rule turns green with a check as soon as it is met.
+// Shown under the password box on Register and Reset Password. "Passwords match" appears
+// once something is typed in the confirm box.
+export function PasswordChecklist({ id, password, confirm }) {
+  const items = PASSWORD_RULES.map((rule) => ({ key: rule.id, label: rule.label, met: rule.test(password) }))
+  if (confirm) items.push({ key: 'match', label: 'Passwords match', met: password === confirm })
+  return (
+    <ul className="password-checklist" id={id} aria-label="Password requirements">
+      {items.map((item) => (
+        <li key={item.key} className={item.met ? 'is-met' : ''}>
+          <span className="password-checklist__mark" aria-hidden="true">{item.met ? '✓' : '○'}</span>
+          {item.label}
+          <span className="sr-only">{item.met ? ' (done)' : ' (not yet)'}</span>
+        </li>
+      ))}
+    </ul>
   )
 }
 

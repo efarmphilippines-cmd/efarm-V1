@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import AuthScreen, { AuthField } from '../components/AuthScreen'
+import AuthScreen, { AuthField, PasswordChecklist } from '../components/AuthScreen'
 import { checkEmail, checkNewPassword, checkConfirm } from '../lib/validate'
 import { supabase } from '../lib/supabase'
 import { useAuth, homeFor, friendlyAuthError } from '../context/AuthContext'
@@ -113,9 +113,10 @@ export function ResetPassword() {
         ) : (
           <>
             <AuthField id="new-password" label="New Password" icon="/images/auth/icon-password.png" type="password" autoComplete="new-password"
-              placeholder="Create a new password" value={password} onChange={(e) => setPassword(e.target.value)} error={errors.password} />
+              placeholder="Create a new password" value={password} onChange={(e) => { setPassword(e.target.value); setErrors({ ...errors, password: '' }) }} error={errors.password} />
+            <PasswordChecklist id="new-password-rules" password={password} confirm={confirm} />
             <AuthField id="new-confirm" label="Confirm New Password" icon="/images/auth/icon-confirm.png" type="password" autoComplete="new-password"
-              placeholder="Type it again" value={confirm} onChange={(e) => setConfirm(e.target.value)} error={errors.confirm} />
+              placeholder="Type it again" value={confirm} onChange={(e) => { setConfirm(e.target.value); setErrors({ ...errors, confirm: '' }) }} error={errors.confirm} />
             <div className="auth-form__buttons">
               <button type="submit" className="auth-btn" disabled={busy}>{busy ? 'Saving…' : 'Save New Password'}</button>
             </div>
