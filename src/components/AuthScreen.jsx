@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
 import './AuthScreen.css'
 
@@ -45,16 +46,48 @@ export default function AuthScreen({ role = 'consumer', titleTop, titleBefore = 
 }
 
 // One labelled input box with its icon and error message
-export function AuthField({ id, label, icon, error, ...inputProps }) {
+export function AuthField({ id, label, icon, error, type, ...inputProps }) {
+  // Password boxes get an eye button so people can check what they typed
+  const isPassword = type === 'password'
+  const [shown, setShown] = useState(false)
   return (
     <div className="auth-field">
       <label htmlFor={id}>{label}</label>
       <div className={error ? 'auth-field__box has-error' : 'auth-field__box'}>
         <img src={icon} alt="" />
-        <input id={id} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined} {...inputProps} />
+        <input id={id} type={isPassword && shown ? 'text' : type} aria-invalid={Boolean(error)}
+          aria-describedby={error ? `${id}-error` : undefined} {...inputProps} />
+        {isPassword && (
+          <button type="button" className="auth-field__eye" onClick={() => setShown((s) => !s)}
+            aria-label={shown ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`} aria-pressed={shown}
+            title={shown ? 'Hide password' : 'Show password'}>
+            {shown ? <EyeOffIcon /> : <EyeIcon />}
+          </button>
+        )}
       </div>
       {error && <p className="auth-field__error" id={`${id}-error`}>{error}</p>}
     </div>
+  )
+}
+
+// Eye icons from the free Lucide icon set (ISC licence)
+function EyeIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  )
+}
+
+function EyeOffIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c4.29 0 8.03 2.6 9.94 6.65a1 1 0 0 1 0 .7 10.8 10.8 0 0 1-1.44 2.49" />
+      <path d="M14.08 14.16a3 3 0 0 1-4.17-4.17" />
+      <path d="M17.48 17.5a10.75 10.75 0 0 1-15.42-5.15 1 1 0 0 1 0-.7 10.75 10.75 0 0 1 4.45-5.14" />
+      <path d="m2 2 20 20" />
+    </svg>
   )
 }
 
