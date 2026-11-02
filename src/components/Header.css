@@ -1,19 +1,23 @@
-/* Site header: logo left · links in the middle · cart, search, account right.
-   Home: transparent over the hero photo, white after scrolling (smooth fade).
-   Other pages: always white. */
+/* The one shared site header: logo left · links in the middle · cart, search, account right.
+   Every page: transparent at the top, white after scrolling (smooth fade).
+   It floats over the page (fixed). Layout.jsx adds room for it on pages that have no full-width hero. */
+:root {
+  --header-height: 76px;
+}
+
 .site-header {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
   z-index: 50;
   border-bottom: 1px solid transparent;
   transition: background-color 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
 }
 
-/* Home: the header floats over the full-screen hero */
-.site-header--overlay {
-  position: fixed;
-  left: 0;
-  right: 0;
+/* Pages without a full-width hero start below the header, so nothing hides behind it */
+.site-main--offset {
+  padding-top: var(--header-height);
 }
 
 .site-header.is-clear {
@@ -29,7 +33,7 @@
 .site-header__bar {
   width: var(--content-box);
   margin-inline: auto;
-  height: 76px;
+  height: var(--header-height);
   display: flex;
   align-items: center;
   justify-content: space-between; /* equal space on both sides of the links */
@@ -235,8 +239,10 @@
 
 /* ---------- Tablet and phone: links go into the ☰ menu ---------- */
 @media (max-width: 900px) {
+  :root {
+    --header-height: 64px;
+  }
   .site-header__bar {
-    height: 64px;
     display: flex;
     justify-content: space-between;
   }
@@ -285,7 +291,7 @@
   /* The search box spans the screen width under the header */
   .site-header__search {
     position: fixed;
-    top: 72px;
+    top: calc(var(--header-height) + 8px);
     left: 16px;
     right: 16px;
     width: auto;

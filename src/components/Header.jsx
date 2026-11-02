@@ -4,10 +4,9 @@ import AccountMenu from './AccountMenu'
 import { useCart } from '../context/CartContext'
 import './Header.css'
 
-// Site header. Same arrangement as the Figma design:
+// The ONE shared site header, used by every public page through Layout.jsx.
 //   logo (left) · menu links (center) · cart, search, account (right)
-// variant="overlay" (Home): transparent over the hero photo, turns white once the page is scrolled.
-// variant="green"   (other pages): always white, because those pages have no hero photo behind it.
+// On every page: transparent at the top, a white background fades in once the page is scrolled.
 // Under 900 px the menu links move into a ☰ menu.
 const NAV_ITEMS = [
   { label: 'HOME', to: '/' },
@@ -17,7 +16,7 @@ const NAV_ITEMS = [
   { label: 'CONTACT', to: '/contact' },
 ]
 
-export default function Header({ variant = 'green' }) {
+export default function Header() {
   const [query, setQuery] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
@@ -27,18 +26,16 @@ export default function Header({ variant = 'green' }) {
   const { pathname, search } = useLocation()
   const { count } = useCart()
   const cartLabel = count > 0 ? `Shopping cart, ${count} items` : 'Shopping cart'
-  const overlay = variant === 'overlay'
 
-  // Home only: white background after the visitor scrolls a little
+  // White background after the visitor scrolls a little (checked again on every page change)
   useEffect(() => {
-    if (!overlay) return
     function check() {
       setScrolled(window.scrollY > 24)
     }
     check()
     window.addEventListener('scroll', check, { passive: true })
     return () => window.removeEventListener('scroll', check)
-  }, [overlay])
+  }, [pathname])
 
   // Close the phone menu and search box whenever the page changes
   useEffect(() => {
@@ -78,9 +75,9 @@ export default function Header({ variant = 'green' }) {
     navigate(text ? `/products?q=${encodeURIComponent(text)}` : '/products')
   }
 
-  // Transparent only on Home, at the top, with nothing opened
-  const solid = !overlay || scrolled || menuOpen || searchOpen
-  const classes = ['site-header', `site-header--${variant}`, solid ? 'is-solid' : 'is-clear', menuOpen ? 'is-open' : '']
+  // Transparent at the top of any page, unless the menu or search box is open
+  const solid = scrolled || menuOpen || searchOpen
+  const classes = ['site-header', solid ? 'is-solid' : 'is-clear', menuOpen ? 'is-open' : '']
 
   return (
     <header className={classes.join(' ').trim()}>

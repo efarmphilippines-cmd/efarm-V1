@@ -117,7 +117,7 @@ export default function Products() {
 
   return (
     <div className="products-page">
-      {/* 1. PHOTO: hero (leafy background + basket photo), full width */}
+      {/* 1. PHOTO: full-width hero, harvest photo as the background */}
       <section className="products-hero">
         <div className="products-hero__text">
           <h1>
@@ -134,9 +134,6 @@ export default function Products() {
               Learn More <span aria-hidden="true">→</span>
             </Link>
           </div>
-        </div>
-        <div className="products-hero__media">
-          <img src="/images/products/hero-basket.jpg" alt="Basket of corn, mung beans, peanuts and palay" className="products-hero__photo" />
         </div>
       </section>
 

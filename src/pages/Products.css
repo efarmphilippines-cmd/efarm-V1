@@ -76,22 +76,48 @@
   background: var(--brand-100);
 }
 
-/* ---------- 1. PHOTO: hero (full width, no side margins) ---------- */
+/* ---------- 1. PHOTO: hero (full width, harvest photo as the background) ---------- */
+/* The hero runs up under the transparent shared header (see Layout.jsx), so it gets the header's height on top.
+   "cover" fills the area and keeps the photo's proportions (cropped, never stretched);
+   the basket on the right stays in view. */
 .products-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  min-height: clamp(380px, 36vw, 540px);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: calc(clamp(380px, 36vw, 540px) + var(--header-height));
+  background: url('/images/products/hero-harvest.jpg') 70% 55% / cover no-repeat, #6b5a2c;
+}
+
+/* Shading: darker on the left behind the text, nothing at the very top so the header text reads on the sky */
+.products-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, rgba(24, 30, 14, 0.72) 0%, rgba(24, 30, 14, 0.45) 40%, rgba(24, 30, 14, 0) 68%),
+    linear-gradient(180deg, rgba(24, 30, 14, 0) 60%, rgba(24, 30, 14, 0.25) 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 calc(var(--header-height) + 40px));
+  mask-image: linear-gradient(180deg, transparent 0, #000 calc(var(--header-height) + 40px));
+}
+
+/* Soft light band at the top so the dark header text stays readable over the field */
+.products-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: -1;
+  height: calc(var(--header-height) + 40px);
+  background: linear-gradient(180deg, rgba(247, 247, 240, 0.7) 0%, rgba(247, 247, 240, 0) 100%);
 }
 
 .products-hero__text {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 56px clamp(24px, 4vw, 64px) 56px max(clamp(16px, 3.5vw, 56px), calc((100vw - 1600px) / 2));
-  /* light veil over the leafy picture so the text stays easy to read */
-  background:
-    linear-gradient(90deg, rgba(247, 247, 240, 0.82) 0%, rgba(247, 247, 240, 0.6) 60%, rgba(247, 247, 240, 0.2) 100%),
-    url('/images/products/hero-bg.jpg') left center / cover no-repeat;
+  width: min(100% - 2 * clamp(16px, 3.5vw, 56px), 1600px);
+  margin-inline: auto;
+  padding-block: calc(48px + var(--header-height)) 56px;
+  color: var(--white);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
 }
 
 .products-hero__text h1 {
@@ -102,41 +128,29 @@
   font-weight: 700;
   line-height: 1.08;
   letter-spacing: -0.025em;
-  color: var(--text);
 }
 
 .products-hero__text h1 span {
-  color: var(--btn-primary);
+  color: var(--gold-300); /* small harvest-yellow accent, same as "Farmers" on Home */
 }
 
 .products-hero__text p {
-  max-width: 46ch;
+  max-width: 42ch;
   margin: 16px 0 28px;
   font-size: clamp(16px, 1.3vw, 18px);
   line-height: 1.55;
-  color: var(--text-soft);
+  color: rgba(255, 255, 255, 0.95);
 }
 
 .products-hero__actions {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
+  text-shadow: none;
 }
 
-/* The basket photo fills its half and keeps its proportions (cover, never stretched) */
-.products-hero__media {
-  position: relative;
-  overflow: hidden;
-  background: var(--brand-100);
-}
-
-.products-hero__photo {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 55%;
+.products-hero .products-btn--primary {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.45), 0 8px 22px rgba(0, 0, 0, 0.25);
 }
 
 /* ---------- 2. SAGE: Our Products ---------- */
@@ -676,14 +690,13 @@ main:has(> .products-page) + .site-footer {
 
 @media (max-width: 860px) {
   .products-hero {
-    grid-template-columns: 1fr;
+    background-position: 78% center;
   }
-  .products-hero__media {
-    order: -1; /* photo first on smaller screens */
-    height: clamp(220px, 46vw, 340px);
+  .products-hero::before {
+    background: linear-gradient(180deg, rgba(24, 30, 14, 0.2) 0%, rgba(24, 30, 14, 0.55) 45%, rgba(24, 30, 14, 0.72) 100%);
   }
   .products-hero__text {
-    padding: 32px clamp(16px, 4vw, 32px) 36px;
+    padding-block: calc(40px + var(--header-height)) 40px;
   }
 }
 
