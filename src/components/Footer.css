@@ -186,7 +186,7 @@ main:has(> .home) + .site-footer {
   margin-top: 0;
 }
 
-/* Footer content lines up with the header and Home sections (1200 px wide) */
+/* Footer content lines up with the header and Home sections (1240 px wide) */
 .site-footer .container {
-  width: min(100% - 32px, 1200px);
+  width: min(100% - 32px, 1240px);
 }

@@ -11,21 +11,19 @@
   padding: 0 16px;
   border: none;
   border-radius: 999px;
-  background: var(--brand-700);
-  color: var(--white);
+  background: var(--yellow-card);
+  color: var(--brand-900);
   font-family: var(--font-body);
   font-size: 14px;
   font-weight: 600;
+  box-shadow: 0 1px 2px rgba(31, 42, 28, 0.12);
   transition: background 0.15s ease;
 }
 
 .account-menu__button:hover,
-.account-menu__button:focus-visible {
-  background: var(--brand-900);
-}
-
+.account-menu__button:focus-visible,
 .account-menu__button[aria-expanded='true'] {
-  background: var(--brand-900);
+  background: var(--yellow-button);
 }
 
 .account-menu__dropdown {

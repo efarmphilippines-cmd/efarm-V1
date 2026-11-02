@@ -11,7 +11,7 @@
 }
 
 .home-wrap {
-  width: min(100% - 32px, 1200px);
+  width: min(100% - 32px, 1240px);
   margin-inline: auto;
 }
 
@@ -48,32 +48,8 @@
   color: var(--text-soft);
 }
 
-.home-head--row {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px 32px;
-  flex-wrap: wrap;
-}
-
 .home-head--center {
   text-align: center;
-}
-
-.home-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 600;
-  font-size: 15px;
-  color: var(--brand-700);
-  padding: 6px 0;
-  border-bottom: 1.5px solid transparent;
-}
-
-.home-link:hover,
-.home-link:focus-visible {
-  border-bottom-color: currentColor;
 }
 
 /* Home buttons: gold on photos, green on yellow sections */
@@ -105,79 +81,138 @@
   background: var(--brand-900);
 }
 
-/* ---------- 1. PHOTO: Hero ---------- */
+/* ---------- 1. PHOTO: full-screen hero + Shop by Categories (right) ---------- */
 .home-hero {
   position: relative;
-  min-height: clamp(460px, 68vh, 640px);
+  min-height: 100vh; /* older browsers */
+  min-height: 100svh; /* fills the first screen, also on phones with a browser bar */
   display: flex;
   align-items: center;
-  /* dark green fade on the left keeps the text readable over the busy photo */
+  overflow: hidden;
+  isolation: isolate;
+  /* "cover" fills the whole hero and keeps the photo's proportions (cropped, never stretched).
+     The 58% / 40% position keeps the tractor and the farmers in view. */
+  background: url('/images/home/hero.jpg') 58% 40% / cover no-repeat, #3b4a2c;
+}
+
+/* Soft shading: darker behind the text, a lighter sky at the top for the transparent header */
+.home-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background:
-    linear-gradient(90deg, rgba(18, 32, 16, 0.78) 0%, rgba(18, 32, 16, 0.5) 45%, rgba(18, 32, 16, 0.08) 80%),
-    url('/images/home/hero.jpg') 60% center / cover no-repeat;
+    linear-gradient(90deg, rgba(18, 32, 16, 0.62) 0%, rgba(18, 32, 16, 0.35) 42%, rgba(18, 32, 16, 0.05) 70%),
+    linear-gradient(180deg, rgba(18, 32, 16, 0) 0%, rgba(18, 32, 16, 0) 18%, rgba(18, 32, 16, 0.18) 60%, rgba(18, 32, 16, 0.5) 100%);
+  /* top 18% stays bright so the dark header text reads well on the sky */
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 140px);
+  mask-image: linear-gradient(180deg, transparent 0, #000 140px);
 }
 
 .home-hero__inner {
-  padding-block: 64px;
+  width: min(100% - 32px, 1240px);
+  padding-block: 120px 72px; /* room for the header on top */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 500px);
+  align-items: center;
+  gap: 48px;
 }
 
 .home-hero__text {
-  max-width: 560px;
+  max-width: 580px;
   color: var(--white);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.3);
 }
 
 .home-hero__text h1 {
   margin: 0;
   font-family: var(--font-body);
-  font-size: clamp(36px, 4.4vw, 56px);
+  font-size: clamp(38px, 4.8vw, 66px);
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.08;
   letter-spacing: -0.025em;
 }
 
 .home-hero__text p {
   max-width: 34ch; /* a comfortable line length */
-  margin: 18px 0 30px;
-  font-size: clamp(17px, 1.5vw, 20px);
+  margin: 20px 0 32px;
+  font-size: clamp(17px, 1.5vw, 21px);
   line-height: 1.55;
-  color: rgba(255, 255, 255, 0.92);
+  color: rgba(255, 255, 255, 0.95);
 }
 
-/* ---------- 2. YELLOW: Shop by Categories ---------- */
+.home-btn__icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Shop by Categories panel (frosted glass, as in the design) */
+.home-categories {
+  padding: 22px 24px 24px;
+  border-radius: var(--radius-lg);
+  background: rgba(28, 34, 20, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+  color: var(--white);
+  text-align: center;
+}
+
+.home-categories h2 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 0 18px;
+  font-family: var(--font-body);
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.home-categories h2 img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
 .category-grid {
   list-style: none;
-  margin: 0;
+  margin: 0 0 20px;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(4, minmax(0, 1fr)); /* four equal columns */
+  gap: 12px;
 }
 
 .category-card {
-  position: relative;
   display: flex;
   flex-direction: column;
-  height: 100%;
-  overflow: hidden;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-soft);
-  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 4px 8px;
+  border-radius: 14px;
+  color: var(--white);
+  transition: background-color 0.18s ease;
 }
 
 .category-card:hover,
 .category-card:focus-visible {
-  transform: translateY(-3px);
-  border-color: var(--gold-300);
-  box-shadow: 0 2px 4px rgba(31, 42, 28, 0.06), 0 14px 28px rgba(31, 42, 28, 0.12);
+  background: rgba(255, 255, 255, 0.1);
 }
 
-/* Every photo gets the same 4:3 frame, cropped neatly (never stretched) */
+/* Every photo gets the same square frame, cropped neatly (never stretched) */
 .category-card__photo {
   display: block;
-  aspect-ratio: 4 / 3;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  margin-bottom: 8px;
   overflow: hidden;
+  border-radius: 14px;
+  border: 2px solid rgba(242, 210, 122, 0.85);
   background: var(--gold-100);
 }
 
@@ -186,51 +221,28 @@
   height: 100%;
   object-fit: cover;
   /* the crop photos have a thin dark shadow along their bottom edge; this zoom hides it */
-  transform: scale(1.06);
+  transform: scale(1.08);
   transform-origin: center 30%;
   transition: transform 0.3s ease;
 }
 
 .category-card:hover .category-card__photo img {
-  transform: scale(1.11);
-}
-
-.category-card__text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 14px 18px 16px;
+  transform: scale(1.15);
 }
 
 .category-card__name {
-  font-size: 17px;
+  font-size: 14px;
   font-weight: 600;
-  color: var(--brand-900);
+  line-height: 1.25;
 }
 
 .category-card__local {
-  font-size: 14px;
-  color: var(--text-soft);
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.78);
 }
 
-.category-card__arrow {
-  position: absolute;
-  right: 16px;
-  bottom: 18px;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--brand-100);
-  color: var(--brand-700);
-  font-size: 15px;
-  transition: background 0.18s ease, color 0.18s ease;
-}
-
-.category-card:hover .category-card__arrow {
-  background: var(--brand-700);
-  color: var(--white);
+.home-categories__all {
+  height: 42px;
 }
 
 /* ---------- 3. PHOTO: Buy Fresh, Direct from Farmers ---------- */
@@ -679,31 +691,15 @@
   box-shadow: none;
 }
 
-/* ---------- 5. PHOTO: Meet Our Trusted Farmers ---------- */
-.home-farmers {
-  padding-block: var(--section-space);
-  background:
-    linear-gradient(180deg, rgba(18, 32, 16, 0.74) 0%, rgba(18, 32, 16, 0.62) 100%),
-    url('/images/home/farmers-banner.jpg') center 35% / cover no-repeat;
-  color: var(--white);
-}
-
-.home-farmers .home-head h2 {
-  color: var(--white);
-}
-
-.home-farmers .home-head p {
-  color: rgba(255, 255, 255, 0.85);
-}
-
+/* ---------- 4. YELLOW: Meet Our Trusted Farmers ---------- */
 .home-farmers .weather-status {
   max-width: 560px;
   margin: 0 auto;
   padding: 14px 20px;
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  color: var(--white);
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--line);
+  color: var(--text-soft);
   text-align: center;
 }
 
@@ -727,7 +723,8 @@
   text-align: center;
   background: var(--surface);
   border-radius: var(--radius-lg);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-soft);
   color: var(--text);
 }
 
@@ -825,6 +822,14 @@
   color: var(--white);
 }
 
+/* ---------- 5. PHOTO: farmers banner (cropped to a wide strip, never stretched) ---------- */
+.home-banner img {
+  width: 100%;
+  height: clamp(220px, 34vw, 480px);
+  object-fit: cover;
+  object-position: center 40%;
+}
+
 /* ---------- 6. YELLOW: Why choose eFarm + Ready to shop ---------- */
 .home-cta {
   margin-top: 40px;
@@ -857,10 +862,23 @@
   flex-shrink: 0;
 }
 
+/* ---------- Laptop / tablet: hero text on top, categories panel under it ---------- */
+@media (max-width: 1100px) {
+  .home-hero__inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    padding-block: 112px 56px;
+  }
+  .home-categories {
+    width: 100%;
+    max-width: 560px;
+  }
+}
+
 /* ---------- Tablet ---------- */
 @media (max-width: 900px) {
-  .category-grid {
-    gap: 14px;
+  .home-hero__inner {
+    padding-top: 96px;
   }
   .home-fresh__inner,
   .home-tracker__grid {
@@ -876,13 +894,26 @@
 /* ---------- Phone ---------- */
 @media (max-width: 640px) {
   .home-hero {
-    min-height: 460px;
-    background:
-      linear-gradient(180deg, rgba(18, 32, 16, 0.45) 0%, rgba(18, 32, 16, 0.78) 100%),
-      url('/images/home/hero.jpg') 62% center / cover no-repeat;
+    background-position: 64% center;
+  }
+  .home-hero::before {
+    background: linear-gradient(180deg, rgba(18, 32, 16, 0.25) 0%, rgba(18, 32, 16, 0.55) 45%, rgba(18, 32, 16, 0.7) 100%);
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 110px);
+    mask-image: linear-gradient(180deg, transparent 0, #000 110px);
   }
   .home-hero__inner {
-    padding-block: 56px 48px;
+    padding-block: 92px 40px;
+    gap: 28px;
+  }
+  .home-hero__text p {
+    margin: 14px 0 24px;
+  }
+  .home-categories {
+    padding: 18px 14px 18px;
+  }
+  .home-categories h2 {
+    font-size: 19px;
+    margin-bottom: 14px;
   }
   .home-head {
     margin-bottom: 22px;
@@ -891,16 +922,21 @@
     font-size: 15px;
   }
   .category-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 16px;
   }
-  .category-card__text {
-    padding: 12px 14px 14px;
+  .category-card {
+    padding: 4px 2px 6px;
+  }
+  .category-card__photo {
+    border-radius: 12px;
+    margin-bottom: 6px;
   }
   .category-card__name {
-    font-size: 16px;
+    font-size: 13px;
   }
-  .category-card__arrow {
-    display: none;
+  .category-card__local {
+    font-size: 11.5px;
   }
   .home-fresh__tiles {
     grid-template-columns: 1fr;
