@@ -1,77 +1,187 @@
-/* Products page. Figma values x 0.72 (see index.css). */
+/* Products page (UI refresh).
+   Full-width sections alternate: PHOTO, SAGE, PHOTO, SAGE, PHOTO, SAGE.
+   Colors, fonts and buttons follow the Home page (tokens in index.css). */
 
-/* ---------- 1. Hero ---------- */
+.products-page {
+  --section-space: clamp(48px, 6vw, 88px);
+  color: var(--text);
+}
+
+/* Wide content area: small side margins, so the page uses the screen well */
+.products-wrap {
+  width: min(100% - 2 * clamp(16px, 3.5vw, 56px), 1600px);
+  margin-inline: auto;
+}
+
+.products-band {
+  padding-block: var(--section-space);
+}
+
+.products-band--sage {
+  background: var(--section-gradient);
+}
+
+.products-band--sage-alt {
+  background: var(--section-gradient-alt);
+}
+
+/* Section heading + one short line */
+.products-head {
+  margin-bottom: 22px;
+}
+
+.products-head h2 {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: clamp(24px, 2.4vw, 32px);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+.products-head p {
+  margin: 6px 0 0;
+  font-size: 15px;
+  color: var(--text-soft);
+}
+
+/* Buttons: same look as Home */
+.products-btn {
+  height: 46px;
+  padding: 0 24px;
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.products-btn--primary {
+  background: var(--btn-primary);
+  color: var(--white);
+}
+
+.products-btn--primary:hover,
+.products-btn--primary:focus-visible,
+.products-btn--primary:active {
+  background: var(--btn-primary-hover);
+}
+
+.products-btn--secondary {
+  background: var(--white);
+  color: var(--brand-700);
+  border-color: var(--line);
+}
+
+.products-btn--secondary:hover,
+.products-btn--secondary:focus-visible {
+  background: var(--brand-100);
+}
+
+/* ---------- 1. PHOTO: hero (full width, no side margins) ---------- */
 .products-hero {
-  margin-top: 40px;
   display: grid;
-  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
-  min-height: 546px; /* Figma 758 */
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  min-height: clamp(380px, 36vw, 540px);
 }
 
 .products-hero__text {
-  background: url('/images/products/hero-bg.jpg') center / cover no-repeat;
-  padding: 80px 40px 60px clamp(24px, 7vw, 104px);
   display: flex;
   flex-direction: column;
   justify-content: center;
+  padding: 56px clamp(24px, 4vw, 64px) 56px max(clamp(16px, 3.5vw, 56px), calc((100vw - 1600px) / 2));
+  /* light veil over the leafy picture so the text stays easy to read */
+  background:
+    linear-gradient(90deg, rgba(247, 247, 240, 0.82) 0%, rgba(247, 247, 240, 0.6) 60%, rgba(247, 247, 240, 0.2) 100%),
+    url('/images/products/hero-bg.jpg') left center / cover no-repeat;
 }
 
 .products-hero__text h1 {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(36px, 3.6vw, 64px); /* Figma 100 */
-  line-height: 1;
+  max-width: 640px;
   margin: 0;
-  padding-bottom: 18px;
-  border-bottom: 1px solid #8a8a8a;
-  max-width: 760px;
+  font-family: var(--font-body);
+  font-size: clamp(34px, 3.8vw, 56px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: var(--text);
 }
 
 .products-hero__text h1 span {
-  color: var(--green-bright);
+  color: var(--btn-primary);
 }
 
 .products-hero__text p {
-  font-size: 15px;
-  letter-spacing: 0.5px;
-  margin: 16px 0 22px;
+  max-width: 46ch;
+  margin: 16px 0 28px;
+  font-size: clamp(16px, 1.3vw, 18px);
+  line-height: 1.55;
+  color: var(--text-soft);
 }
 
-.products-hero__cta {
-  align-self: flex-start;
-  background: var(--yellow-button);
-  height: 36px;
+.products-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* The basket photo fills its half and keeps its proportions (cover, never stretched) */
+.products-hero__media {
+  position: relative;
+  overflow: hidden;
+  background: var(--brand-100);
 }
 
 .products-hero__photo {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 55%;
 }
 
-/* ---------- 2. Category buttons ---------- */
+/* ---------- 2. SAGE: Our Products ---------- */
+.our-products,
+.ugly-products,
+#price-chart {
+  scroll-margin-top: 90px; /* stays below the sticky header when jumped to */
+}
+
+.products-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  gap: 14px 24px;
+  margin-bottom: 26px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+
+/* Crop filter chips */
 .category-pills {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 14px 40px;
-  padding: 26px 0;
+  gap: 6px;
 }
 
 .pill {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   height: 40px;
-  padding: 0 26px;
-  border: none;
-  border-radius: var(--radius-pill);
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
   background: var(--white);
-  box-shadow: 0 3px 4px rgba(0, 0, 0, 0.25);
   font-family: var(--font-body);
-  font-weight: 600;
-  font-size: 15px;
-  color: var(--black);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .pill img {
@@ -80,129 +190,348 @@
   object-fit: contain;
 }
 
-.pill:hover {
-  background: var(--cream);
+.pill:hover,
+.pill:focus-visible {
+  border-color: var(--brand-500);
+  background: var(--brand-100);
 }
 
 .pill.is-active {
-  background: var(--green);
+  background: var(--brand-700);
+  border-color: var(--brand-700);
   color: var(--white);
-  min-width: 180px;
-  justify-content: center;
+  font-weight: 600;
 }
 
-/* ---------- 3. Our Products ---------- */
-.our-products {
-  background: var(--cream);
-  padding: 30px 0 46px;
+.products-toolbar__tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
-.our-products__title {
-  color: var(--green);
-  font-size: 40px;
-  margin-left: 30px;
+.products-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 280px;
+  max-width: 100%;
+  height: 42px;
+  padding: 0 4px 0 14px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--text-soft);
 }
 
+.products-search:focus-within {
+  border-color: var(--brand-500);
+  box-shadow: 0 0 0 3px rgba(91, 140, 81, 0.18);
+}
+
+.products-search svg {
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.products-search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--text);
+}
+
+.products-search__go {
+  height: 34px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 999px;
+  background: var(--btn-primary);
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.products-search__go:hover,
+.products-search__go:focus-visible {
+  background: var(--btn-primary-hover);
+}
+
+.products-sort {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--text-soft);
+}
+
+.products-sort select {
+  height: 42px;
+  padding: 0 34px 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 14 14'%3E%3Cpath d='M3 5l4 4 4-4' fill='none' stroke='%23606d60' stroke-width='1.6'/%3E%3C/svg%3E") right 14px center no-repeat;
+  appearance: none;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.products-sort select:focus-visible {
+  outline: 3px solid rgba(91, 140, 81, 0.35);
+  outline-offset: 1px;
+}
+
+/* Product grid: as many 230 px+ columns as fit (up to 5 on wide screens) */
 .product-grid {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 26px;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 20px;
+}
+
+@media (min-width: 1500px) {
+  .product-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
 }
 
 .search-status {
-  margin: -16px 0 20px;
+  margin: -10px 0 18px;
   font-size: 15px;
+  color: var(--text-soft);
 }
 
 .search-status button,
 .empty-state button {
+  margin-left: 6px;
   border: none;
   background: none;
-  color: var(--green-dark);
-  text-decoration: underline;
   padding: 0;
+  color: var(--brand-700);
+  font-weight: 600;
+  text-decoration: underline;
 }
 
 .empty-state {
-  padding: 40px;
+  margin: 0;
+  padding: 36px 24px;
   text-align: center;
   background: var(--white);
-  border-radius: var(--radius-card);
+  border: 1px dashed var(--sage-200);
+  border-radius: 16px;
+  color: var(--text-soft);
 }
 
 .empty-state--light {
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.85);
 }
 
-/* ---------- 4. Predictive Pricing Advisor ---------- */
-.pricing {
-  margin-top: 40px;
+/* ---------- 3. PHOTO: Ugly Produce banner (full width) ---------- */
+.ugly-banner {
+  position: relative;
+  min-height: clamp(360px, 32vw, 560px);
+  display: flex;
+  align-items: center;
+  /* cover keeps the photo's proportions; the soft fade keeps the white text readable */
+  background:
+    linear-gradient(90deg, rgba(18, 32, 16, 0.62) 0%, rgba(18, 32, 16, 0.3) 45%, rgba(18, 32, 16, 0) 70%),
+    url('/images/products/ugly-banner.jpg') 60% center / cover no-repeat;
+  overflow: hidden;
+}
+
+.ugly-banner__text {
+  max-width: 460px;
+  color: var(--white);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+.ugly-banner__text h2 {
+  margin: 0 0 12px;
+  font-family: var(--font-body);
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.ugly-banner__text p {
+  margin: 0 0 24px;
+  font-size: 17px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.ugly-banner__text .btn {
+  text-shadow: none;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.45), 0 8px 22px rgba(0, 0, 0, 0.25);
+}
+
+.ugly-banner__badge {
+  position: absolute;
+  left: 72%;
+  top: 50%;
+  width: 124px;
+  height: 124px;
+  padding: 0 16px;
+  border-radius: 50%;
+  background: rgba(232, 240, 229, 0.94);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.ugly-banner__badge img {
+  width: 44px;
+  height: 44px;
+  margin-top: -34px;
+  object-fit: contain;
+}
+
+/* ---------- 4. SAGE: Ugly Produce products + benefits ---------- */
+.ugly-products__panel {
+  margin-bottom: 28px;
+}
+
+.benefits {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: grid;
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.benefits li {
+  display: flex;
+  align-items: center;
   gap: 14px;
-  scroll-margin-top: 20px;
+  padding: 16px 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.benefits__icon {
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--gold-100);
+  display: grid;
+  place-items: center;
+}
+
+.benefits__icon img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+.benefits h3 {
+  margin: 0 0 2px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.benefits p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-soft);
+}
+
+/* ---------- 5. PHOTO: Predictive Pricing Advisor ---------- */
+.pricing {
+  padding-block: var(--section-space);
+  background:
+    linear-gradient(90deg, rgba(18, 32, 16, 0.72) 0%, rgba(18, 32, 16, 0.5) 40%, rgba(18, 32, 16, 0.35) 100%),
+    url('/images/products/pricing-farmers.jpg') center 40% / cover no-repeat;
+}
+
+.pricing__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 56px);
 }
 
 .pricing__intro {
-  position: relative;
-  border: 1px solid #555;
-  border-radius: var(--radius-card);
-  overflow: hidden;
-  min-height: 420px;
-}
-
-.pricing__intro > img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.pricing__intro-text {
-  position: relative;
-  padding: 130px 30px 30px 56px;
   color: var(--white);
-  max-width: 420px;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
 }
 
-.pricing__intro-text h2 {
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: 30px;
+.pricing__intro h2 {
   margin: 0 0 10px;
+  font-family: var(--font-body);
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: 700;
+  line-height: 1.15;
 }
 
-.pricing__intro-text p {
-  font-size: 14px;
-  margin: 0 0 20px;
+.pricing__intro p {
+  max-width: 36ch;
+  margin: 0 0 24px;
+  font-size: 17px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.92);
 }
 
-.pricing__intro-text .btn {
-  height: 34px;
+.pricing__intro .btn {
   text-shadow: none;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.45), 0 8px 22px rgba(0, 0, 0, 0.25);
 }
 
 .pricing__panel {
-  background: var(--cream);
-  border: 1px solid #999;
-  border-radius: var(--radius-card);
-  padding: 22px 26px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 200px;
+  grid-template-columns: minmax(0, 1fr) 210px;
   gap: 20px;
-  scroll-margin-top: 20px;
+  padding: 24px;
+  background: var(--surface);
+  border-radius: 20px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
 }
 
 .pricing__chart h3 {
+  margin: 0 0 6px;
   font-family: var(--font-body);
+  font-size: 18px;
   font-weight: 600;
-  font-size: 19px;
-  margin: 0 0 8px;
+  color: var(--text);
+}
+
+.pricing__chart .empty-state {
+  margin-top: 12px;
+}
+
+.pricing__hint {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: var(--text-soft);
+}
+
+.pricing__hint a {
+  color: var(--brand-700);
+  font-weight: 600;
+  text-decoration: underline;
 }
 
 .price-chart {
@@ -218,41 +547,42 @@
 .pricing__side {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .pricing__select {
-  height: 36px;
-  border: none;
-  border-radius: 8px;
-  background: var(--green);
-  color: var(--black);
+  height: 40px;
+  padding: 0 34px 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 14 14'%3E%3Cpath d='M3 5l4 4 4-4' fill='none' stroke='%23606d60' stroke-width='1.6'/%3E%3C/svg%3E") right 14px center no-repeat;
+  appearance: none;
   font-family: var(--font-body);
-  font-weight: 500;
   font-size: 14px;
-  padding: 0 12px;
-  box-shadow: var(--shadow-card);
+  font-weight: 500;
+  color: var(--text);
   cursor: pointer;
 }
 
 .pricing__card {
-  background: var(--white);
-  border-radius: 10px;
-  box-shadow: var(--shadow-card);
-  padding: 12px;
+  padding: 12px 14px;
+  background: var(--cream-50);
+  border: 1px solid var(--line);
+  border-radius: 14px;
   text-align: center;
 }
 
 .pricing__card-label {
   margin: 0;
   font-size: 13px;
+  color: var(--text-soft);
 }
 
 .pricing__card-value {
   margin: 4px 0 0;
-  font-weight: 700;
   font-size: 20px;
-  color: var(--green-dark);
+  font-weight: 700;
+  color: var(--brand-700);
 }
 
 .pricing__card-value--small {
@@ -260,8 +590,10 @@
 }
 
 .pricing__card--tip {
-  background: #c9d5c4;
-  font-size: 12px;
+  background: var(--brand-100);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text);
 }
 
 .pricing__card--tip > img {
@@ -280,11 +612,11 @@
 .pricing__card--tip summary {
   cursor: pointer;
   font-weight: 600;
+  color: var(--brand-700);
 }
 
 .pricing__card--tip details p {
   margin-top: 6px;
-  line-height: 1.5;
 }
 
 .pricing__note {
@@ -293,192 +625,114 @@
   margin-top: 0;
 }
 
-/* ---------- 5. Ugly Produce banner ---------- */
-.ugly-banner {
-  position: relative;
-  margin-top: 46px;
-  width: 100%; /* never wider than the page */
-  height: clamp(360px, 33vw, 640px); /* Figma 2576 x 857, scales with the screen */
-  background: url('/images/products/ugly-banner.jpg') center / cover no-repeat;
-  display: flex;
-  align-items: center;
+.pricing__source {
+  grid-column: 1 / -1;
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--text-soft);
 }
 
-.ugly-banner__text {
-  max-width: 420px;
-  margin-left: clamp(24px, 11vw, 214px);
-  color: var(--white);
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+/* ---------- 6. SAGE: Why Buy from eFarm? ---------- */
+/* (no extra styles: WhyChoose "plain" look, same as Home) */
+
+/* On the Products page the footer touches the last sage section (no white gap) */
+main:has(> .products-page) + .site-footer {
+  margin-top: 0;
 }
 
-.ugly-banner__text h2 {
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: 36px;
-  margin: 0 0 14px;
-}
-
-.ugly-banner__text p {
-  font-size: 17px;
-  line-height: 1.45;
-  margin: 0 0 22px;
-}
-
-.ugly-banner__text .btn {
-  height: 32px;
-  text-shadow: none;
-}
-
-.ugly-banner__badge {
-  position: absolute;
-  left: 73%;
-  top: 48%;
-  width: 118px;
-  height: 118px;
-  border-radius: 50%;
-  background: #cfe3bd;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  font-size: 11px;
-  font-weight: 500;
-  padding: 0 14px;
-}
-
-.ugly-banner__badge img {
-  width: 48px;
-  height: 48px;
-  margin-top: -40px;
-}
-
-/* ---------- 6. Ugly Produce products + benefits ---------- */
-.ugly-products {
-  margin-top: 40px;
-  scroll-margin-top: 20px;
-}
-
-.ugly-products__panel {
-  background: var(--green);
-  padding: 34px 34px 110px;
-}
-
-.benefits {
-  list-style: none;
-  margin: -70px auto 0;
-  width: 88%;
-  position: relative;
-  background: var(--cream);
-  border-radius: var(--radius-card);
-  padding: 22px 30px;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 20px;
-}
-
-.benefits li {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.benefits__icon {
-  flex-shrink: 0;
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  border: 1px solid #333;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.benefits__icon img {
-  width: 40px;
-  height: 40px;
-  object-fit: contain;
-}
-
-.benefits h3 {
-  font-family: var(--font-body);
-  font-weight: 600;
-  font-size: 14px;
-  margin: 0 0 2px;
-}
-
-.benefits p {
-  margin: 0;
-  font-size: 12px;
-  color: #444;
+/* ---------- Laptop ---------- */
+@media (max-width: 1200px) {
+  .products-toolbar {
+    flex-direction: column;
+    flex-wrap: nowrap; /* a wrapping column would grow as wide as the crop chips */
+    align-items: stretch;
+  }
+  .products-toolbar__tools {
+    justify-content: space-between;
+  }
+  .products-search {
+    flex: 1;
+    width: auto;
+  }
+  .benefits {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* ---------- Tablet ---------- */
-@media (max-width: 1100px) {
-  .products-hero,
-  .pricing {
+@media (max-width: 1000px) {
+  .pricing__inner {
     grid-template-columns: 1fr;
   }
-  .products-hero__photo {
-    max-height: 360px;
-  }
-  .product-grid,
-  .benefits {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .pricing {
+    background:
+      linear-gradient(180deg, rgba(18, 32, 16, 0.7) 0%, rgba(18, 32, 16, 0.55) 100%),
+      url('/images/products/pricing-farmers.jpg') center / cover no-repeat;
   }
   .ugly-banner__badge {
     display: none;
   }
 }
 
+@media (max-width: 860px) {
+  .products-hero {
+    grid-template-columns: 1fr;
+  }
+  .products-hero__media {
+    order: -1; /* photo first on smaller screens */
+    height: clamp(220px, 46vw, 340px);
+  }
+  .products-hero__text {
+    padding: 32px clamp(16px, 4vw, 32px) 36px;
+  }
+}
+
 /* ---------- Phone ---------- */
 @media (max-width: 640px) {
+  /* Crop chips scroll sideways instead of stacking into many rows */
   .category-pills {
-    gap: 10px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: -4px -12px;
+    padding: 4px 12px;
+    scrollbar-width: none;
+  }
+  .category-pills::-webkit-scrollbar {
+    display: none;
   }
   .pill {
-    padding: 0 16px;
-    font-size: 14px;
+    flex-shrink: 0;
   }
-  .our-products__title {
-    margin-left: 0;
-    font-size: 30px;
+  .products-toolbar__tools {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
   }
-  .product-grid,
-  .benefits {
-    grid-template-columns: 1fr;
+  .products-sort select {
+    flex: 1;
+  }
+  .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
   }
   .pricing__panel {
     grid-template-columns: 1fr;
     padding: 16px;
   }
-  .pricing__intro-text {
-    padding: 60px 20px 24px;
+  .benefits {
+    grid-template-columns: 1fr;
   }
   .ugly-banner {
-    height: auto;
-    min-height: 400px;
-  }
-  .ugly-banner__text {
-    margin: 0 20px;
-  }
-  .ugly-products__panel {
-    padding: 20px 16px 100px;
-  }
-  .benefits {
-    width: 94%;
+    background:
+      linear-gradient(180deg, rgba(18, 32, 16, 0.35) 0%, rgba(18, 32, 16, 0.7) 100%),
+      url('/images/products/ugly-banner.jpg') 62% center / cover no-repeat;
+    align-items: flex-end;
+    padding-block: 40px;
   }
 }
 
-.pricing__hint {
-  margin: -6px 0 10px;
-  font-size: 14px;
-  color: #555;
-}
-
-.pricing__source {
-  grid-column: 1 / -1;
-  margin: 10px 0 0;
-  font-size: 13px;
-  color: #444;
+@media (max-width: 380px) {
+  .product-grid {
+    grid-template-columns: 1fr;
+  }
 }

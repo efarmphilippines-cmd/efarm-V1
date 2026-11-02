@@ -1,68 +1,156 @@
-/* Product card: Figma card ~569 x 520, x 0.72 */
+/* Product card (UI refresh): the photo is the focus, then name, farm, price, stock, button. */
 .product-card {
-  background: #fafafa;
-  border: 1px solid #b8b8b8;
   display: flex;
   flex-direction: column;
   height: 100%;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow-soft);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
+.product-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 2px 4px rgba(41, 53, 44, 0.06), 0 14px 28px rgba(41, 53, 44, 0.1);
+}
+
+/* Same 4:3 frame for every photo: cropped neatly with cover, never stretched */
 .product-card__image {
   position: relative;
-  border-bottom: 2px solid #1e1e1e;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--brand-100);
 }
 
-.product-card__image img {
+.product-card__image > img {
   width: 100%;
-  aspect-ratio: 569 / 335;
+  height: 100%;
   object-fit: cover;
+  transition: transform 0.3s ease;
 }
 
+.product-card:hover .product-card__image > img {
+  transform: scale(1.04);
+}
+
+.product-card.is-soldout .product-card__image > img {
+  filter: grayscale(0.5);
+  opacity: 0.8;
+}
+
+.product-card__nophoto {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(180deg, #f3f6ef 0%, #e8f0e5 100%);
+  color: var(--text-soft);
+  font-size: 13px;
+}
+
+.product-card__nophoto img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  opacity: 0.85;
+}
+
+/* Small labels on the photo */
 .product-card__tag {
   position: absolute;
   top: 10px;
   left: 10px;
-  background: var(--red-alert);
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--gold-500); /* harvest-yellow accent for the discount */
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.product-card__tag--out {
+  left: auto;
+  right: 10px;
+  background: rgba(41, 53, 44, 0.85);
   color: var(--white);
   font-weight: 600;
-  font-size: 14px;
-  padding: 2px 10px;
-  border-radius: var(--radius-pill);
 }
 
 .product-card__body {
   display: flex;
   flex-direction: column;
   flex: 1;
-  padding: 16px 20px 20px;
+  padding: 14px 16px 16px;
 }
 
 .product-card__body h3 {
+  margin: 0 0 2px;
   font-family: var(--font-body);
-  font-weight: 500;
-  font-size: 17px;
-  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+.product-card h3 a:hover,
+.product-card h3 a:focus-visible {
+  color: var(--brand-700);
+  text-decoration: underline;
+}
+
+.product-card__farm {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--text-soft);
 }
 
 .product-card__price {
   margin: 0;
-  font-size: 15px;
-}
-
-.product-card__price s {
-  color: #777;
-  margin-right: 6px;
+  font-size: 14px;
+  color: var(--text-soft);
 }
 
 .product-card__price strong {
-  color: var(--green-dark);
-  font-weight: 600;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--text);
 }
 
+.product-card__price s {
+  margin-right: 6px;
+  color: #8b958a;
+}
+
+/* Availability with a coloured dot: green = in stock, gold = few left, red = none */
 .product-card__stock {
-  margin: 2px 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 14px;
   font-size: 13px;
-  color: #555;
+  color: var(--brand-700);
+}
+
+.product-card__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.product-card__stock.is-low {
+  color: #8a5a00;
+}
+
+.product-card__stock.is-low .product-card__dot {
+  background: var(--gold-500);
 }
 
 .product-card__stock.is-out {
@@ -70,43 +158,42 @@
   font-weight: 500;
 }
 
+/* Same green button as the rest of the site */
 .product-card__button {
   margin-top: auto;
-  align-self: center;
+  width: 100%;
+  height: 42px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-width: 154px; /* Figma 425 x 52 incl. shadow */
-  height: 32px;
-  padding: 0 18px;
-  border: 1px solid #2f2f2f;
-  border-radius: var(--radius-pill);
-  box-shadow: 0 3px 0 #2f2f2f;
+  border: none;
+  border-radius: 999px;
+  background: var(--btn-primary);
+  color: var(--white);
   font-family: var(--font-body);
   font-size: 14px;
-  color: var(--black);
+  font-weight: 600;
+  transition: background 0.15s ease;
 }
 
-.product-card__button--green {
-  background: #a4b56b;
+.product-card__button svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.product-card__button--yellow {
-  background: var(--yellow-card);
-}
-
-.product-card__button:hover:not(:disabled) {
-  filter: brightness(1.06);
-}
-
+.product-card__button:hover:not(:disabled),
+.product-card__button:focus-visible,
 .product-card__button:active:not(:disabled) {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 #2f2f2f;
+  background: var(--btn-primary-hover);
 }
 
 .product-card__button:disabled {
-  opacity: 0.55;
+  background: #e4e8e1;
+  color: #6f7a6e;
   cursor: not-allowed;
 }
 
@@ -114,32 +201,6 @@
   margin: 8px 0 0;
   text-align: center;
   font-size: 12px;
-  color: var(--green-dark);
-}
-
-.product-card__nophoto {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  aspect-ratio: 569 / 335;
-  background: #f0f0e6;
-  color: #777;
-  font-size: 14px;
-}
-
-.product-card__farm {
-  margin: -4px 0 6px;
-  font-size: 13px;
-  color: #555;
-}
-
-.product-card__image {
-  display: block;
-}
-
-.product-card h3 a:hover,
-.product-card h3 a:focus-visible {
-  color: var(--green-dark);
-  text-decoration: underline;
+  font-weight: 500;
+  color: var(--brand-700);
 }
