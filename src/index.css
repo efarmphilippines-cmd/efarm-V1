@@ -467,29 +467,113 @@ button {
 .ag-pattern {
   position: relative;
   isolation: isolate;
+  overflow: clip; /* hides the moving layers at the edges; unlike "hidden" it keeps sticky filters working */
+  --tile-a: 440px; /* height of each pattern tile = how far a layer moves in one loop */
+  --tile-b: 520px;
+}
+
+/* Two layers drifting down at different speeds, each with a little sideways sway,
+   so the icons never move in step. Only `transform` is animated (smooth, no repainting).
+   Each layer starts one tile higher and moves down exactly one tile: the loop has no visible jump. */
+.ag-pattern::before,
+.ag-pattern::after {
+  content: '';
+  position: absolute;
+  left: -24px;
+  right: -24px;
+  bottom: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-repeat: repeat;
+  will-change: transform;
 }
 
 .ag-pattern::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
+  top: calc(-1 * var(--tile-a));
   background-image: url('/images/pattern-farm.svg');
-  background-size: 480px 400px;
-  background-position: 37px 11px;
-  /* evenly spread; only slightly softer in the middle where most text sits */
-  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, rgba(0, 0, 0, 0.65) 0%, #000 100%);
-  mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, rgba(0, 0, 0, 0.65) 0%, #000 100%);
+  background-size: 520px var(--tile-a);
+  background-position: 37px 0;
+  animation: ag-fall-a 110s linear infinite;
+}
+
+.ag-pattern::after {
+  top: calc(-1 * var(--tile-b));
+  background-image: url('/images/pattern-farm-b.svg');
+  background-size: 600px var(--tile-b);
+  background-position: 260px 0;
+  opacity: 0.9;
+  animation: ag-fall-b 150s linear infinite;
+  animation-delay: -40s; /* starts part-way through, so the two layers are out of step */
 }
 
 /* the mirrored sections shift the texture so neighbouring sections never line up */
 .ag-pattern--alt::before {
-  background-position: 251px 193px;
+  background-position: 297px 0;
+  animation-delay: -55s;
+}
+
+.ag-pattern--alt::after {
+  background-position: 41px 0;
+  animation-delay: -95s;
+}
+
+@keyframes ag-fall-a {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(14px, calc(var(--tile-a) * 0.5), 0);
+  }
+  100% {
+    transform: translate3d(0, var(--tile-a), 0);
+  }
+}
+
+@keyframes ag-fall-b {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-18px, calc(var(--tile-b) * 0.5), 0);
+  }
+  100% {
+    transform: translate3d(0, var(--tile-b), 0);
+  }
 }
 
 @media (max-width: 640px) {
+  .ag-pattern {
+    --tile-a: 352px; /* 80% size on phones */
+    --tile-b: 416px;
+  }
   .ag-pattern::before {
-    background-size: 360px 300px; /* a little smaller on phones */
+    background-size: 416px var(--tile-a);
+  }
+  .ag-pattern::after {
+    background-size: 480px var(--tile-b);
+  }
+}
+
+/* Browsers without overflow: clip keep the pattern still (so nothing can spill outside its section) */
+@supports not (overflow: clip) {
+  .ag-pattern {
+    overflow: hidden;
+  }
+  .ag-pattern#our-products,
+  .ag-pattern.our-products {
+    overflow: visible;
+  }
+  .ag-pattern.our-products::before,
+  .ag-pattern.our-products::after {
+    animation: none;
+    top: 0;
+  }
+}
+
+/* Visitors who ask for less motion get the same pattern, standing still */
+@media (prefers-reduced-motion: reduce) {
+  .ag-pattern::before,
+  .ag-pattern::after {
+    animation: none;
   }
 }

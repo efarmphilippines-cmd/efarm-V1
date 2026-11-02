@@ -999,3 +999,9 @@
   }
 }
 
+
+/* The pattern layer makes this section its own layer stack; while the phone filter panel is open,
+   lift the whole section above the header and the photo above it so the panel covers the page */
+.our-products.is-filtering {
+  z-index: 80;
+}

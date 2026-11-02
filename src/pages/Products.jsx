@@ -213,7 +213,7 @@ export default function Products() {
       </section>
 
       {/* 2. SAGE: Our Products — filter sidebar (a slide-in panel on phones) + toolbar + product grid */}
-      <section className="products-band products-band--sage our-products" id="our-products">
+      <section className={filtersOpen ? 'products-band products-band--sage our-products ag-pattern is-filtering' : 'products-band products-band--sage our-products ag-pattern'} id="our-products">
         <div className="products-wrap">
           <div className="products-head">
             <div>
