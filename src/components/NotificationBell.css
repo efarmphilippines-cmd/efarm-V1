@@ -346,3 +346,28 @@
     animation: none;
   }
 }
+
+/* Admin bell (v23) */
+.notif__kind--new_consumer,
+.notif__kind--new_farmer {
+  background: rgba(93, 143, 168, 0.12);
+  color: #2a5e78;
+}
+
+.notif__kind--order_paid {
+  background: rgba(248, 239, 211, 0.95);
+  color: #8a6100;
+}
+
+.notif--admin .notif__panel {
+  top: calc(100% + 10px);
+  right: -8px;
+}
+
+@media (max-width: 640px) {
+  .notif--admin .notif__panel {
+    right: 10px;
+    left: 10px;
+    top: 62px;
+  }
+}

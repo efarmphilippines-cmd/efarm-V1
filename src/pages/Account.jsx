@@ -5,7 +5,7 @@ import FarmerAvatar from '../components/FarmerAvatar'
 import { shrinkImage, PROFILE_PHOTO } from '../lib/shrinkImage'
 import { useAuth } from '../context/AuthContext'
 import { checkName, checkPhone } from '../lib/validate'
-import { Link } from 'react-router'
+import { Link, Navigate } from 'react-router'
 import AddressFields from '../components/AddressFields'
 import { addressFromProfile, addressToColumns, checkAddress, legacyAddress, EMPTY_ADDRESS, sameAddress } from '../lib/address'
 import ConsumerAccount from './ConsumerAccount'
@@ -17,13 +17,15 @@ import './FarmerProducts.css'
 // Role, approval status and email are shown but can NOT be changed here;
 // the database also refuses those changes (protect_profile_fields trigger).
 export const ROLE_LABEL = { buyer: 'Buyer (Consumer)', farmer: 'Farmer', admin: 'Admin' }
-export const STATUS_LABEL = { active: 'Active', pending: 'Waiting for approval', rejected: 'Not approved', suspended: 'Suspended' }
+export const STATUS_LABEL = { active: 'Active', pending: 'Waiting for approval', rejected: 'Not approved', suspended: 'Deactivated', deleted: 'Deleted' }
 
 // Consumers get ConsumerAccount.jsx, farmers get FarmerAccount.jsx (My Profile); admins keep this form.
 export default function Account() {
   const { profile } = useAuth()
   if (profile.user_role === 'buyer') return <ConsumerAccount />
   if (profile.user_role === 'farmer') return <FarmerAccount />
+  // Admins manage their profile inside the admin panel (v23)
+  if (profile.user_role === 'admin') return <Navigate to="/admin/profile" replace />
   return <StaffAccount />
 }
 

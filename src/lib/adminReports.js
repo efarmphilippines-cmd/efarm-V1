@@ -41,13 +41,15 @@ export function inRange(value, from, to) {
 
 // Everything an admin report needs, in one go
 export async function fetchAdminData() {
-  const [orders, products, categories, profiles] = await Promise.all([
+  const [orders, products, categories, profiles, audit] = await Promise.all([
     supabase.from('orders')
-      .select('order_id, order_date, total_amount, payment_method, payment_status, gcash_reference, delivery_option, order_status, notes, buyer_id, farmer_id, contact_name, contact_number, delivery_address, delivery_instructions, order_items ( order_item_id, product_id, quantity, unit_price, subtotal, products ( product_name, unit, image_url ) )')
+      .select('order_id, order_date, total_amount, payment_method, payment_status, gcash_reference, delivery_option, order_status, notes, buyer_id, farmer_id, contact_name, contact_number, contact_email, delivery_address, delivery_instructions, confirmed_at, paid_at, completed_at, cancelled_at, order_items ( order_item_id, product_id, quantity, unit_price, subtotal, products ( product_name, unit, image_url ) )')
       .order('order_date', { ascending: false }),
     supabase.from('products').select('product_id, user_id, category_id, product_name, unit, stock, is_active, price, produce_condition, discount_percentage, image_url, created_at, created_by'),
     supabase.from('categories').select('category_id, category_name, slug').order('category_id'),
-    supabase.from('profiles').select('user_id, full_name, email, farm_name, farm_location, contact_number, address, user_role, account_status, avatar_url, years_farming, created_at').order('created_at', { ascending: false }),
+    supabase.from('profiles').select('user_id, full_name, email, farm_name, farm_location, contact_number, address, user_role, account_status, avatar_url, years_farming, created_at, bio, age, show_age, farm_barangay, farm_city, farm_province').order('created_at', { ascending: false }),
+    // Activity log (supabase/10_admin_accounts.sql); an empty list if it is not installed yet
+    supabase.from('admin_audit_log').select('log_id, admin_id, admin_name, action, target_id, target_role, target_name, reason, created_at').order('created_at', { ascending: false }).limit(100),
   ])
   const failed = [orders, products, categories, profiles].find((r) => r.error)
   if (failed) throw failed.error
@@ -58,6 +60,7 @@ export async function fetchAdminData() {
     categories: categories.data,
     people: Object.fromEntries(profiles.data.map((p) => [p.user_id, p])),
     profiles: [...profiles.data].sort(newestFirst),
+    audit: audit.error ? [] : audit.data || [],
   }
 }
 

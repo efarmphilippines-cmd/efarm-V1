@@ -3,27 +3,44 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../../context/AuthContext'
 import { fetchAdminData } from '../../lib/adminReports'
 import FarmerAvatar from '../FarmerAvatar'
+import NotificationBell from '../NotificationBell'
 import {
   HomeIcon, CartIcon, LeafIcon, TractorIcon, UserIcon, BoxIcon, ChartIcon, ShieldIcon, TagIcon,
-  BellIcon, SearchIcon, ChevronDown, GlobeIcon, LogOutIcon, MenuIcon,
+  SearchIcon, ChevronDown, GlobeIcon, LogOutIcon, MenuIcon, CardIcon, LockIcon, UsersIcon,
 } from './AdminIcons'
 import './Admin.css'
+import './AdminTheme.css'
+import '../NotificationBell.css'
 
-// Admin panel frame (Figma: efarm-dashboard 1 and the other admin frames):
-// green top bar with search, notifications and the admin's name, and the left menu.
+// Admin panel frame: top bar (search, notifications, the admin's name) and the grouped left menu.
+// v23: same look as the rest of eFarm (sage canvas, farm pattern, translucent cream frames) — AdminTheme.css.
 // It loads the admin data ONCE; every admin page reads it with useAdminData().
 // The database (RLS) only gives these rows to admins.
 
+// Grouped menu (v23). Every existing page is still here; Payments, My Profile and Account Settings are new.
 const MENU = [
-  { to: '/admin', label: 'Dashboard', icon: HomeIcon, end: true },
-  { to: '/admin/orders', label: 'Orders', icon: CartIcon },
-  { to: '/admin/products', label: 'Products', icon: LeafIcon },
-  { to: '/admin/farmers', label: 'Farmers', icon: TractorIcon },
-  { to: '/admin/users', label: 'User', icon: UserIcon },
-  { to: '/admin/inventory', label: 'Inventory', icon: BoxIcon },
-  { to: '/admin/prices', label: 'Market Prices', icon: TagIcon },
-  { to: '/admin/reports', label: 'Reports', icon: ChartIcon },
-  { to: '/admin/admins', label: 'Admin', icon: ShieldIcon },
+  { group: 'Overview', items: [
+    { to: '/admin', label: 'Dashboard', icon: HomeIcon, end: true },
+  ] },
+  { group: 'Accounts', items: [
+    { to: '/admin/farmers', label: 'Farmers', icon: TractorIcon, also: ['/admin/accounts/view?role=farmer'] },
+    { to: '/admin/users', label: 'Consumers', icon: UsersIcon, also: ['/admin/accounts/view?role=buyer'] },
+    { to: '/admin/admins', label: 'Admins', icon: ShieldIcon },
+  ] },
+  { group: 'Marketplace', items: [
+    { to: '/admin/products', label: 'Products', icon: LeafIcon },
+    { to: '/admin/inventory', label: 'Inventory', icon: BoxIcon },
+    { to: '/admin/orders', label: 'Orders', icon: CartIcon },
+    { to: '/admin/payments', label: 'Payments', icon: CardIcon },
+    { to: '/admin/prices', label: 'Market Prices', icon: TagIcon },
+  ] },
+  { group: 'Insights', items: [
+    { to: '/admin/reports', label: 'Reports', icon: ChartIcon },
+  ] },
+  { group: 'My account', items: [
+    { to: '/admin/profile', label: 'My Profile', icon: UserIcon },
+    { to: '/admin/settings', label: 'Account Settings', icon: LockIcon },
+  ] },
 ]
 
 const AdminData = createContext(null)
@@ -60,19 +77,29 @@ export default function AdminLayout() {
         <TopBar data={data} onMenu={() => setMenuOpen((o) => !o)} menuOpen={menuOpen} />
         <aside className={menuOpen ? 'admin-side is-open' : 'admin-side'} aria-label="Admin menu">
           <nav>
-            <ul>
-              {MENU.map(({ to, label, icon: Icon, end }) => (
-                <li key={to}>
-                  <NavLink to={to} end={end} className={({ isActive }) => (isActive ? 'admin-side__link is-active' : 'admin-side__link')}>
-                    <Icon size={20} />
-                    {label}
-                  </NavLink>
-                </li>
-              ))}
-            </ul>
+            {MENU.map(({ group, items }) => (
+              <div key={group} className="admin-side__group">
+                <p className="admin-side__label">{group}</p>
+                <ul>
+                  {items.map(({ to, label, icon: Icon, end }) => {
+                    // the account details page belongs to Farmers or Consumers
+                    const viewing = pathname === '/admin/accounts/view' && ((to === '/admin/farmers' && search.includes('role=farmer')) || (to === '/admin/users' && search.includes('role=buyer')))
+                    return (
+                      <li key={to}>
+                        <NavLink to={to} end={end} aria-current={viewing ? 'page' : undefined}
+                          className={({ isActive }) => (isActive || viewing ? 'admin-side__link is-active' : 'admin-side__link')}>
+                          <Icon size={17} />
+                          {label}
+                        </NavLink>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </div>
+            ))}
           </nav>
         </aside>
-        <main className="admin-main" id="admin-main">
+        <main className="admin-main ag-pattern" id="admin-main">
           {state === 'loading' && <p className="admin-loading">Loading admin data…</p>}
           {state === 'error' && (
             <div className="admin-loading">
@@ -110,12 +137,9 @@ function TopBar({ data, onMenu, menuOpen }) {
   const { profile, signOut } = useAuth()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
-  const bell = useDropdown()
   const me = useDropdown()
 
   const pendingFarmers = data ? data.profiles.filter((p) => p.user_role === 'farmer' && p.account_status === 'pending').length : 0
-  const pendingOrders = data ? data.orders.filter((o) => o.order_status === 'Pending').length : 0
-  const alerts = pendingFarmers + pendingOrders
 
   function search(event) {
     event.preventDefault()
@@ -145,30 +169,12 @@ function TopBar({ data, onMenu, menuOpen }) {
       </form>
 
       <div className="admin-top__right">
-        <div className="admin-drop" ref={bell.ref}>
-          <button type="button" className="admin-top__bell" aria-expanded={bell.open} aria-label={`Notifications: ${alerts}`}
-            onClick={() => bell.setOpen(!bell.open)}>
-            <BellIcon size={22} />
-            {alerts > 0 && <span className="admin-top__badge">{alerts > 99 ? '99+' : alerts}</span>}
-          </button>
-          {bell.open && (
-            <div className="admin-drop__panel admin-drop__panel--wide" role="menu">
-              <p className="admin-drop__title">Needs attention</p>
-              {alerts === 0 && <p className="admin-drop__empty">Nothing waiting right now.</p>}
-              {pendingFarmers > 0 && (
-                <Link role="menuitem" to="/admin/farmers?status=pending" onClick={() => bell.setOpen(false)}>
-                  {pendingFarmers} farmer {pendingFarmers === 1 ? 'application is' : 'applications are'} waiting for approval
-                </Link>
-              )}
-              {pendingOrders > 0 && (
-                <Link role="menuitem" to="/admin/orders?status=Pending" onClick={() => bell.setOpen(false)}>
-                  {pendingOrders} {pendingOrders === 1 ? 'order is' : 'orders are'} waiting for the farmer to confirm
-                </Link>
-              )}
-            </div>
-          )}
-        </div>
-
+        {pendingFarmers > 0 && (
+          <Link to="/admin/farmers?status=pending" className="admin-top__waiting" title="Farmer applications waiting for approval">
+            {pendingFarmers} to approve
+          </Link>
+        )}
+        <NotificationBell variant="admin" />
         <span className="admin-top__divider" aria-hidden="true" />
 
         <div className="admin-drop" ref={me.ref}>
@@ -182,7 +188,8 @@ function TopBar({ data, onMenu, menuOpen }) {
           </button>
           {me.open && (
             <div className="admin-drop__panel" role="menu">
-              <Link role="menuitem" to="/account" onClick={() => me.setOpen(false)}><UserIcon size={16} /> My Account</Link>
+              <Link role="menuitem" to="/admin/profile" onClick={() => me.setOpen(false)}><UserIcon size={16} /> My Profile</Link>
+              <Link role="menuitem" to="/admin/settings" onClick={() => me.setOpen(false)}><LockIcon size={16} /> Account Settings</Link>
               <Link role="menuitem" to="/" onClick={() => me.setOpen(false)}><GlobeIcon size={16} /> View website</Link>
               <button type="button" role="menuitem" onClick={logout}><LogOutIcon size={16} /> Log out</button>
             </div>

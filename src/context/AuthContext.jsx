@@ -91,6 +91,7 @@ export function friendlyAuthError(error) {
   if (error?.status === 429 || text.includes('rate limit') || text.includes('too many'))
     return 'Too many attempts. Please wait a few minutes, then try again.'
   if (text.includes('invalid login credentials')) return 'Wrong email or password.'
+  if (text.includes('banned')) return 'This account has been deactivated. Please contact eFarm for help.'
   if (text.includes('email not confirmed'))
     return 'Please confirm your email first. Open the link we sent to your inbox (check Spam too).'
   if (text.includes('already registered') || text.includes('already been registered'))

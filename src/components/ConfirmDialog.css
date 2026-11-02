@@ -190,3 +190,97 @@
     animation-duration: 2s;
   }
 }
+
+/* Warning style (v23: deactivate / delete account) */
+.confirm-dialog--danger .confirm-dialog__icon {
+  background: #fbefed;
+  color: #a2453a;
+}
+
+.cf-btn--danger {
+  border-color: #a2453a;
+  background: #a2453a;
+  color: var(--white);
+}
+
+.cf-btn--danger:hover:not(:disabled),
+.cf-btn--danger:focus-visible {
+  border-color: #8b3a30;
+  background: #8b3a30;
+}
+
+.confirm-dialog__fields {
+  display: grid;
+  gap: 12px;
+  margin: 4px 0 2px;
+  text-align: left;
+}
+
+.confirm-dialog__fields label {
+  display: block;
+  margin: 0 0 5px 1px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #4a574c;
+}
+
+.confirm-dialog__fields input,
+.confirm-dialog__fields textarea {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid #cfd9c8;
+  border-radius: 10px;
+  background: var(--white);
+  font: inherit;
+  font-size: 14px;
+}
+
+.confirm-dialog__fields textarea {
+  padding: 9px 12px;
+  resize: vertical;
+}
+
+.confirm-dialog__fields input:focus,
+.confirm-dialog__fields textarea:focus {
+  outline: none;
+  border-color: var(--btn-primary);
+  box-shadow: 0 0 0 3px rgba(51, 135, 58, 0.14);
+}
+
+.confirm-dialog__who {
+  margin: 2px 0 6px;
+  padding: 10px 12px;
+  border: 1px solid rgba(74, 110, 66, 0.16);
+  border-radius: 10px;
+  background: rgba(244, 247, 240, 0.9);
+  font-size: 13.5px;
+  text-align: left;
+}
+
+.confirm-dialog__who strong {
+  display: block;
+}
+
+.confirm-dialog__list {
+  margin: 0 0 4px;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.55;
+  text-align: left;
+  color: #4a574c;
+}
+
+.confirm-dialog__warn {
+  margin: 0 0 4px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #fbf1d6;
+  font-size: 13px;
+  text-align: left;
+  color: #6f4f08;
+}
+
+.confirm-dialog--danger .confirm-dialog__box {
+  width: min(100%, 470px);
+}

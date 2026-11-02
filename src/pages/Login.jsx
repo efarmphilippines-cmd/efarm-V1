@@ -16,7 +16,8 @@ import { afterSignIn } from '../lib/profileSetup'
 // Decision F2: people log in with their EMAIL.
 export const BLOCKED = {
   rejected: 'Your farmer application was not approved. Please contact eFarm if you think this is a mistake.',
-  suspended: 'Your account is suspended. Please contact eFarm for help.',
+  suspended: 'This account has been deactivated. Please contact eFarm for help.',
+  deleted: 'This account was deleted.',
 }
 
 export default function Login() {

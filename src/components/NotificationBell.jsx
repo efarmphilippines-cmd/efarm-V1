@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../context/AuthContext'
-import { fetchNotifications, listenForNotifications, markRead, mergeNotifications } from '../lib/notifications'
+import { fetchNotifications, listenForNotifications, markRead, mergeNotifications, ADMIN_TABLE } from '../lib/notifications'
 import { formatDateTime, orderNumber } from '../lib/orders'
 import './NotificationBell.css'
 
@@ -12,10 +12,13 @@ import './NotificationBell.css'
 // Updates live (Supabase Realtime), when the tab is opened again, and every minute as a backup.
 const REFRESH_MS = 60000
 
-export default function NotificationBell() {
+// variant 'admin': the admin panel's top bar (admin_notifications table, links into the admin pages)
+export default function NotificationBell({ variant }) {
   const { profile } = useAuth()
   const userId = profile?.user_id
   const isFarmer = profile?.user_role === 'farmer'
+  const isAdmin = variant === 'admin'
+  const table = isAdmin ? ADMIN_TABLE : 'notifications'
   const navigate = useNavigate()
   const [items, setItems] = useState([])
   const [state, setState] = useState('loading')
@@ -24,19 +27,19 @@ export default function NotificationBell() {
 
   const load = useCallback(async () => {
     try {
-      const rows = await fetchNotifications()
+      const rows = await fetchNotifications(isAdmin ? 30 : 20, table)
       setItems(rows) // the database list is the truth (it also removes anything no longer visible)
       setState('ready')
     } catch {
       setState('error')
     }
-  }, [])
+  }, [isAdmin, table])
 
   // First load, live updates, refresh when the tab comes back, and a slow backup refresh
   useEffect(() => {
     if (!userId) return
     load()
-    const stop = listenForNotifications(userId, (row) => setItems((current) => mergeNotifications(current, [row])))
+    const stop = listenForNotifications(userId, (row) => setItems((current) => mergeNotifications(current, [row])), table)
     const onFocus = () => document.visibilityState === 'visible' && load()
     document.addEventListener('visibilitychange', onFocus)
     window.addEventListener('focus', onFocus)
@@ -47,7 +50,7 @@ export default function NotificationBell() {
       window.removeEventListener('focus', onFocus)
       clearInterval(timer)
     }
-  }, [userId, load])
+  }, [userId, load, table])
 
   // Escape or a click outside closes the panel
   useEffect(() => {
@@ -75,7 +78,7 @@ export default function NotificationBell() {
     if (ids.length === 0) return
     setItems((current) => current.map((n) => (ids.includes(n.notification_id) ? { ...n, is_read: true } : n)))
     try {
-      await markRead(ids)
+      await markRead(ids, table)
     } catch {
       load() // put back the real state if saving failed
     }
@@ -84,16 +87,21 @@ export default function NotificationBell() {
   function openOrder(note) {
     markAsRead(note.is_read ? [] : [note.notification_id])
     setOpen(false)
-    navigate(isFarmer ? `/farmer/orders/view?id=${note.order_id}` : `/orders/view?id=${note.order_id}`)
+    navigate(linkFor(note))
+  }
+
+  function linkFor(note) {
+    if (isAdmin) return note.order_id ? `/admin/orders?open=${note.order_id}` : note.subject_user_id ? `/admin/accounts/view?id=${note.subject_user_id}` : '/admin'
+    return isFarmer ? `/farmer/orders/view?id=${note.order_id}` : `/orders/view?id=${note.order_id}`
   }
 
   const label = unread.length > 0 ? `Notifications, ${unread.length} unread` : 'Notifications'
 
   return (
-    <div className="notif" ref={boxRef}>
+    <div className={isAdmin ? 'notif notif--admin' : 'notif'} ref={boxRef}>
       <button
         type="button"
-        className="site-header__icon notif__button"
+        className={isAdmin ? 'admin-top__bell notif__button' : 'site-header__icon notif__button'}
         aria-label={label}
         aria-expanded={open}
         aria-controls="notif-panel"
@@ -133,7 +141,9 @@ export default function NotificationBell() {
                 <svg width="20" height="20" viewBox="0 0 24 24"><path d="M10.27 21a2 2 0 0 0 3.46 0" /><path d="M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33" /></svg>
               </span>
               <strong>No notifications yet</strong>
-              <p>{isFarmer
+              <p>{isAdmin
+                ? 'You’ll see new sign-ups, new orders, payments and cancellations here.'
+                : isFarmer
                 ? 'We’ll let you know here when a buyer orders from you, sends a GCash reference or cancels an order.'
                 : 'We’ll let you know here when a farmer confirms your order or marks your payment as paid.'}</p>
             </div>
@@ -142,7 +152,7 @@ export default function NotificationBell() {
               {items.map((note) => (
                 <li key={note.notification_id} className={note.is_read ? 'notif__item' : 'notif__item is-unread'}>
                   <span className={`notif__kind notif__kind--${note.kind}`} aria-hidden="true">
-                    {KIND[note.kind]?.icon === 'peso' ? <PesoIcon /> : KIND[note.kind]?.icon === 'cart' ? <CartIcon /> : KIND[note.kind]?.icon === 'x' ? <XIcon /> : <CheckIcon />}
+                    {KIND[note.kind]?.icon === 'peso' ? <PesoIcon /> : KIND[note.kind]?.icon === 'cart' ? <CartIcon /> : KIND[note.kind]?.icon === 'x' ? <XIcon /> : KIND[note.kind]?.icon === 'user' ? <PersonIcon /> : <CheckIcon />}
                   </span>
                   <div className="notif__body">
                     <div className="notif__top">
@@ -155,7 +165,7 @@ export default function NotificationBell() {
                     <p className="notif__text">{note.message}</p>
                     <div className="notif__actions">
                       <button type="button" className="notif__link" onClick={() => openOrder(note)}>
-                        View order {orderNumber(note.order_id)} <span aria-hidden="true">›</span>
+                        {note.order_id ? `View order ${orderNumber(note.order_id)}` : 'View account'} <span aria-hidden="true">›</span>
                       </button>
                       {!note.is_read && (
                         <button type="button" className="notif__read" onClick={() => markAsRead([note.notification_id])}>
@@ -170,7 +180,7 @@ export default function NotificationBell() {
             </ul>
           )}
 
-          <Link to={isFarmer ? '/farmer/orders' : '/orders'} className="notif__footer" onClick={() => setOpen(false)}>{isFarmer ? 'See all orders' : 'See all my orders'}</Link>
+          <Link to={isAdmin ? '/admin/orders' : isFarmer ? '/farmer/orders' : '/orders'} className="notif__footer" onClick={() => setOpen(false)}>{isAdmin || isFarmer ? 'See all orders' : 'See all my orders'}</Link>
         </div>
       )}
     </div>
@@ -184,6 +194,9 @@ const KIND = {
   gcash_reference: { title: 'GCash reference received', icon: 'peso' },
   farmer_payment_paid: { title: 'Payment marked as paid', icon: 'peso' },
   order_cancelled: { title: 'Order cancelled', icon: 'x' },
+  new_consumer: { title: 'New consumer', icon: 'user' },
+  new_farmer: { title: 'New farmer to approve', icon: 'user' },
+  order_paid: { title: 'Payment marked as paid', icon: 'peso' },
 }
 
 function CartIcon() {
@@ -192,6 +205,15 @@ function CartIcon() {
       <circle cx="9" cy="20" r="1.3" />
       <circle cx="18" cy="20" r="1.3" />
       <path d="M2.5 3h2.6l2.4 12h11.2l2-8.5H6.3" />
+    </svg>
+  )
+}
+
+function PersonIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21a8 8 0 0 1 16 0" />
     </svg>
   )
 }

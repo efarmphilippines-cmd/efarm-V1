@@ -38,7 +38,7 @@ export function Panel({ title, icon: Icon, subtitle, action, className = '', chi
 const PILL = {
   Pending: 'orange', Confirmed: 'yellow', Completed: 'green', Cancelled: 'red',
   Paid: 'green', Unpaid: 'yellow',
-  active: 'green', pending: 'orange', rejected: 'red', suspended: 'red',
+  active: 'green', pending: 'orange', rejected: 'red', suspended: 'red', deleted: 'grey',
   in: 'green', low: 'orange', out: 'red', Active: 'green', Hidden: 'grey',
 }
 export function Pill({ value, children }) {
@@ -120,7 +120,7 @@ export function MoreMenu({ label, items }) {
       {open && (
         <div className="admin-more__menu" role="menu">
           {usable.map((item) => (
-            <button key={item.label} type="button" role="menuitem" disabled={item.disabled}
+            <button key={item.label} type="button" role="menuitem" disabled={item.disabled} className={item.danger ? 'is-danger' : undefined}
               onClick={() => { setOpen(false); item.onClick() }}>{item.label}</button>
           ))}
         </div>

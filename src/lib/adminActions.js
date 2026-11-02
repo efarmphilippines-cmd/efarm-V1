@@ -26,4 +26,4 @@ export async function setStock(productId, stock) {
   if (!data || data.length === 0) throw new Error('The database did not allow this change.')
 }
 
-export const ACCOUNT_LABEL = { active: 'Active', pending: 'Waiting for approval', rejected: 'Not approved', suspended: 'Suspended' }
+export const ACCOUNT_LABEL = { active: 'Active', pending: 'Waiting for approval', rejected: 'Not approved', suspended: 'Deactivated', deleted: 'Deleted' }

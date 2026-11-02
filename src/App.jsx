@@ -38,6 +38,9 @@ import AdminUsers from './pages/AdminUsers'
 import AdminInventory from './pages/AdminInventory'
 import AdminAdmins from './pages/AdminAdmins'
 import AdminSearch from './pages/AdminSearch'
+import AdminAccount from './pages/AdminAccount'
+import AdminPayments from './pages/AdminPayments'
+import AdminProfile, { AdminSettings } from './pages/AdminProfile'
 import AdminLayout from './components/admin/AdminLayout'
 import { ForgotPassword, ResetPassword } from './pages/PasswordReset'
 
@@ -90,6 +93,10 @@ export default function App() {
               <Route path="/admin/reports" element={<AdminReports />} />
               <Route path="/admin/admins" element={<AdminAdmins />} />
               <Route path="/admin/search" element={<AdminSearch />} />
+              <Route path="/admin/accounts/view" element={<AdminAccount />} />
+              <Route path="/admin/payments" element={<AdminPayments />} />
+              <Route path="/admin/profile" element={<AdminProfile />} />
+              <Route path="/admin/settings" element={<AdminSettings />} />
             </Route>
             {/* Login and Register are full-screen in Figma, so they sit outside <Layout> (no header or footer) */}
             <Route path="/login" element={<Login />} />
