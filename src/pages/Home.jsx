@@ -7,8 +7,8 @@ import WhyChoose from '../components/WhyChoose'
 import { useWeather, useHarvest, CurrentWeather, AdvisoryList, WeatherCredit } from '../components/WeatherWidgets'
 import './Home.css'
 
-// Home page. Figma frame: Home (node 161:1669).
-// Sections top to bottom match the Figma frame.
+// Home page. Figma frame: Home (node 161:1669), refreshed for the UI update.
+// Sections alternate on purpose: photo, yellow, photo, yellow, photo, yellow.
 // Removed on purpose (decisions F3, F4): customer testimonials, star ratings, newsletter form.
 export default function Home() {
   const weather = useWeather()
@@ -18,49 +18,84 @@ export default function Home() {
 
   return (
     <div className="home">
-      {/* 1. Hero + Shop by Categories */}
+      {/* 1. IMAGE: hero photo */}
       <section className="home-hero">
-        <div className="home-hero__inner">
+        <div className="home-wrap home-hero__inner">
           <div className="home-hero__text">
             <h1>
               Quality Trust:
               <br />
               Direct to the Farm
             </h1>
-            <p>We all need a little space to grow. Give yourself the space you need to find your inner you.</p>
-            <Link to="/products" className="btn btn--yellow home-hero__cta">
-              <img src="/images/icon-cart.png" alt="" width="14" height="18" />
-              Get Started
-            </Link>
-          </div>
-
-          <div className="home-categories">
-            <h2>
-              <img src="/images/home/icon-leaf.png" alt="" width="36" height="36" />
-              Shop by Categories
-            </h2>
-            <ul>
-              {CATEGORIES.map((category) => (
-                <li key={category.slug}>
-                  <Link to={`/products?category=${category.slug}`} className="home-categories__item">
-                    <span className="oval oval--ring">
-                      <img src={category.image} alt="" />
-                    </span>
-                    <span className="home-categories__label">{category.name}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <Link to="/products" className="btn btn--yellow home-categories__all">
-              View All Products <span aria-hidden="true">→</span>
+            <p>Buy palay, mais, monggo, and mani directly from farmers in Sitio Gardunio, San Fabian.</p>
+            <Link to="/products" className="btn home-btn home-btn--gold">
+              Get Started <span aria-hidden="true">→</span>
             </Link>
           </div>
         </div>
       </section>
 
-      {/* 2. Harvest Season Tracker + Advisory Alert */}
-      <section className="home-tracker">
-        <div className="home-tracker__grid container">
+      {/* 2. YELLOW: Shop by Categories */}
+      <section className="home-band home-band--gold home-categories" aria-labelledby="categories-title">
+        <div className="home-wrap">
+          <div className="home-head home-head--row">
+            <div>
+              <h2 id="categories-title">Shop by Categories</h2>
+              <p>Choose a crop to see what our farmers are selling.</p>
+            </div>
+            <Link to="/products" className="home-link">
+              View All Products <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+          <ul className="category-grid">
+            {CATEGORIES.map((category) => (
+              <li key={category.slug}>
+                <Link to={`/products?category=${category.slug}`} className="category-card">
+                  <span className="category-card__photo">
+                    <img src={category.photo} alt="" loading="lazy" />
+                  </span>
+                  <span className="category-card__text">
+                    <span className="category-card__name">{category.name}</span>
+                    <span className="category-card__local">{category.local}</span>
+                  </span>
+                  <span className="category-card__arrow" aria-hidden="true">→</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* 3. IMAGE: Buy Fresh, Direct from Farmers */}
+      <section className="home-fresh">
+        <div className="home-wrap home-fresh__inner">
+          <div className="home-fresh__text">
+            <h2>
+              Buy Fresh,
+              <br />
+              Direct from <span>Farmers</span>
+            </h2>
+            <p>We connect you directly with local farmers to bring you the freshest produce, fair prices, and a more sustainable future.</p>
+          </div>
+          <ul className="home-fresh__tiles">
+            {FEATURES.map((feature) => (
+              <li key={feature.title} className="fresh-tile">
+                <span className="fresh-tile__icon">
+                  <img src={feature.icon} alt="" />
+                </span>
+                <div>
+                  <h3>{feature.title}</h3>
+                  <p>{feature.text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* 4. YELLOW: Harvest Season Tracker + Advisory Alert */}
+      <section className="home-band home-band--gold-alt home-tracker">
+        <div className="home-wrap home-tracker__grid">
           <article className="tracker-card">
             <header className="tracker-card__head">
               <span className="tracker-card__icon">
@@ -120,88 +155,62 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 3. Buy Fresh, Direct from Farmers */}
-      <section className="home-fresh">
-        <div className="home-fresh__inner container">
-          <div className="home-fresh__text">
-            <h2>
-              Buy Fresh,
-              <br />
-              Direct from <span>Farmers</span>
-            </h2>
-            <p>We connect you directly with local farmers to bring you the freshest produce, fair prices, and a more sustainable future.</p>
+      {/* 5. IMAGE: Meet Our Trusted Farmers (farmers photo behind the cards) */}
+      <section className="home-farmers">
+        <div className="home-wrap">
+          <div className="home-head home-head--center">
+            <h2>Meet Our Trusted Farmers</h2>
+            <p>The people who grow your palay, mais, monggo and mani.</p>
           </div>
-          <ul className="home-fresh__tiles">
-            {FEATURES.map((feature) => (
-              <li key={feature.title} className="fresh-tile">
-                <img src={feature.icon} alt="" className="fresh-tile__icon" />
-                <div>
-                  <h3>{feature.title}</h3>
-                  <p>{feature.text}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
+          {farmersState === 'loading' && <p className="weather-status">Loading farmers…</p>}
+          {farmersState === 'error' && <p className="weather-status">Farmer profiles could not be loaded right now.</p>}
+          {farmersState === 'ready' && farmers.length === 0 && (
+            <p className="weather-status">Our partner farmers will appear here once their accounts are approved.</p>
+          )}
+          {farmers.length > 0 && (
+            <ul className="farmer-cards">
+              {farmers.slice(0, 3).map((farmer) => (
+                <li key={farmer.user_id} className="farmer-card">
+                  <h3>{farmer.full_name}</h3>
+                  <FarmerAvatar farmer={farmer} className="farmer-card__photo" />
+                  <ul className="farmer-card__badges">
+                    {farmerBadges(farmer).map((badge) => (
+                      <li key={badge} className={badge === 'Verified' ? 'badge badge--verified' : 'badge'}>
+                        {badge === 'Verified' && <span aria-hidden="true">✔ </span>}
+                        {badge}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="farmer-card__bio">
+                    {farmer.bio || [farmer.farm_name, farmer.farm_location].filter(Boolean).join(' · ') || 'Local farmer from San Fabian.'}
+                  </p>
+                  <Link to="/farmers" className="farmer-card__link">
+                    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                      <circle cx="8" cy="5" r="3.2" />
+                      <path d="M2 15c.6-3.4 3-5 6-5s5.4 1.6 6 5z" />
+                    </svg>
+                    View Profile
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </section>
 
-      {/* 4. Meet Our Trusted Farmers */}
-      <section className="home-farmers container">
-        <h2 className="section-title">
-          <img src="/images/home/icon-leaf.png" alt="" width="58" height="58" />
-          Meet Our Trusted Farmers
-        </h2>
-        {farmersState === 'loading' && <p className="weather-status">Loading farmers…</p>}
-        {farmersState === 'error' && <p className="weather-status">Farmer profiles could not be loaded right now.</p>}
-        {farmersState === 'ready' && farmers.length === 0 && (
-          <p className="weather-status">Our partner farmers will appear here once their accounts are approved.</p>
-        )}
-        {farmers.length > 0 && (
-          <ul className="farmer-cards">
-            {farmers.slice(0, 3).map((farmer) => (
-              <li key={farmer.user_id} className="farmer-card">
-                <h3>{farmer.full_name}</h3>
-                <FarmerAvatar farmer={farmer} className="farmer-card__photo" />
-                <ul className="farmer-card__badges">
-                  {farmerBadges(farmer).map((badge) => (
-                    <li key={badge} className={badge === 'Verified' ? 'badge badge--verified' : 'badge'}>
-                      {badge === 'Verified' && <span aria-hidden="true">✔ </span>}
-                      {badge}
-                    </li>
-                  ))}
-                </ul>
-                <p className="farmer-card__bio">
-                  {farmer.bio || [farmer.farm_name, farmer.farm_location].filter(Boolean).join(' · ') || 'Local farmer from San Fabian.'}
-                </p>
-                <Link to="/farmers" className="farmer-card__link">
-                  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-                    <circle cx="8" cy="5" r="3.2" />
-                    <path d="M2 15c.6-3.4 3-5 6-5s5.4 1.6 6 5z" />
-                  </svg>
-                  View Profile
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      {/* 5. Photo banner */}
-      <div className="home-banner">
-        <img src="/images/home/farmers-banner.jpg" alt="Farmers preparing rice, corn and peanuts for market" />
-      </div>
-
-      {/* 6. Why choose eFarm? */}
-      <WhyChoose title="Why choose eFarm?" />
-
-      {/* 7. Ready to shop (newsletter form replaced by a button, decision F4) */}
-      <section className="home-cta container">
-        <div className="home-cta__text">
-          <h2>Ready to shop fresh products?</h2>
-          <p>Add to your favorites to the cart and support local farmers today!</p>
-          <Link to="/products" className="btn btn--yellow">
-            Shop Now <span aria-hidden="true">→</span>
-          </Link>
+      {/* 6. YELLOW: Why choose eFarm? + Ready to shop (newsletter form replaced by a button, decision F4) */}
+      <section className="home-band home-band--gold home-why">
+        <div className="home-wrap">
+          <WhyChoose title="Why choose eFarm?" plain />
+          <div className="home-cta">
+            <div>
+              <h2>Ready to shop fresh products?</h2>
+              <p>Add your favorites to the cart and support local farmers today!</p>
+            </div>
+            <Link to="/products" className="btn home-btn home-btn--green">
+              Shop Now <span aria-hidden="true">→</span>
+            </Link>
+          </div>
         </div>
       </section>
     </div>

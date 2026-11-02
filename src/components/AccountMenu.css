@@ -6,33 +6,40 @@
 .account-menu__button {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 30px;
-  padding: 0 14px;
+  gap: 7px;
+  height: 40px;
+  padding: 0 16px;
   border: none;
-  border-radius: var(--radius-pill);
-  background: var(--yellow-card);
-  color: var(--black);
+  border-radius: 999px;
+  background: var(--brand-700);
+  color: var(--white);
   font-family: var(--font-body);
   font-size: 14px;
-  box-shadow: var(--shadow-card);
+  font-weight: 600;
+  transition: background 0.15s ease;
 }
 
 .account-menu__button:hover,
 .account-menu__button:focus-visible {
-  background: var(--yellow-button);
+  background: var(--brand-900);
+}
+
+.account-menu__button[aria-expanded='true'] {
+  background: var(--brand-900);
 }
 
 .account-menu__dropdown {
   position: absolute;
   right: 0;
   top: calc(100% + 8px);
-  width: 160px;
+  width: 180px;
   background: var(--white);
-  border-radius: 8px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
-  padding: 4px 0;
-  z-index: 20;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 10px 28px rgba(31, 42, 28, 0.14);
+  padding: 6px 0;
+  overflow: hidden;
+  z-index: 60;
 }
 
 .account-menu__dropdown a,

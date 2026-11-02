@@ -6,7 +6,8 @@
 }
 
 .site-footer__strip {
-  background: var(--yellow-soft);
+  background: var(--gold-100);
+  border-top: 1px solid var(--line);
   min-height: 86px; /* Figma 120 */
   display: flex;
   align-items: center;
@@ -158,4 +159,34 @@
   .site-footer__columns {
     grid-template-columns: 1fr;
   }
+}
+
+/* Drawn mail icon, same size and white circle as the phone icon */
+.site-footer__icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--white);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: var(--ink);
+}
+
+.site-footer__icon svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+/* On Home the last yellow section touches the footer (no white gap) */
+main:has(> .home) + .site-footer {
+  margin-top: 0;
+}
+
+/* Footer content lines up with the header and Home sections (1200 px wide) */
+.site-footer .container {
+  width: min(100% - 32px, 1200px);
 }

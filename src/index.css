@@ -1,8 +1,32 @@
+/* Website font (UI refresh): Inter, one clean family for the whole site.
+   This line must stay at the very top of the file. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
 /* eFarm design tokens: values measured from the CAPSTONE Figma file.
    Figma pages are drawn 2664 px wide. We build for a 1920 px desktop,
    so Figma sizes are multiplied by 0.72 (never below 14 px for text).
    Change a value here and it changes on every page. */
 :root {
+  /* ---- UI refresh palette: agricultural green + harvest gold on cream ---- */
+  --brand-900: #1f3a1c; /* deep green: headings and strong text */
+  --brand-700: #3f6b37; /* primary green: buttons, active links (passes contrast on white) */
+  --brand-500: #5b8c51; /* the original eFarm green */
+  --brand-100: #e8f0e2; /* pale green: hover backgrounds */
+  --gold-500: #e3b23c; /* harvest gold accent */
+  --gold-300: #f2d27a;
+  --gold-100: #fbf1d3;
+  --cream-50: #fdfaf1; /* page background tint */
+  --text: #1f2a1c; /* body text: green-tinted charcoal */
+  --text-soft: #4d5a47; /* secondary text */
+  --line: #e6e0cc; /* thin borders */
+  --surface: #ffffff;
+  --shadow-soft: 0 1px 2px rgba(31, 42, 28, 0.06), 0 6px 18px rgba(31, 42, 28, 0.07);
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  /* The two warm yellow gradients that alternate with the photo sections on Home */
+  --harvest-gradient: linear-gradient(180deg, #fdf8e8 0%, #f8e7ae 100%);
+  --harvest-gradient-alt: linear-gradient(160deg, #f7e3a3 0%, #fbf0cf 55%, #fdf9ec 100%);
+
   --green: #5b8c51;
   --green-bright: #2ac00b;
   --green-dark: #166534;
@@ -17,9 +41,10 @@
   --black: #000000;
   --white: #ffffff;
 
-  --font-body: 'Poppins', system-ui, sans-serif;
-  --font-display: 'Signika', 'Poppins', sans-serif;
-  --font-nav: 'Roboto', system-ui, sans-serif;
+  /* One font family everywhere (was Poppins + Signika + Roboto) */
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: var(--font-body);
+  --font-nav: var(--font-body);
 
   /* Figma radii x 0.72 */
   --radius-pill: 29px; /* Figma 40 */
@@ -46,9 +71,16 @@ body,
 body {
   margin: 0;
   font-family: var(--font-body);
+  line-height: 1.5;
   color: var(--black);
   background: var(--white);
   -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.015em; /* Inter headings look tidier slightly tighter */
 }
 
 img {

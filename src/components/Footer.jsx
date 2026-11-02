@@ -16,7 +16,13 @@ export default function Footer() {
             <span>+ (63) 976 352 5009</span>
           </a>
           <a href="mailto:423003222@ntc.edu.ph" className="site-footer__contact">
-            <img src="/images/icon-mail.png" alt="" width="36" height="36" />
+            {/* Drawn icon (the old icon-mail.png file never existed, so it showed as a broken image) */}
+            <span className="site-footer__icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="M3.5 6.5l8.5 6.5 8.5-6.5" />
+              </svg>
+            </span>
             <span>423003222@ntc.edu.ph</span>
           </a>
         </div>

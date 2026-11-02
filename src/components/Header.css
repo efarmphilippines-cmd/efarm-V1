@@ -1,81 +1,103 @@
-/* Header: Figma values x 0.72 (see index.css) */
+/* Site header (UI refresh): minimalist white bar, the same on every public page. */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: saturate(1.2) blur(8px);
+  -webkit-backdrop-filter: saturate(1.2) blur(8px);
+  border-bottom: 1px solid var(--line);
+}
 
-/* ---------- Shared ---------- */
 .site-header__bar {
+  width: min(100% - 32px, 1200px);
+  margin-inline: auto;
+  height: 68px;
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 12px 24px;
+  gap: 24px;
+}
+
+.site-header__logo {
+  flex-shrink: 0;
+  display: flex;
+}
+
+.site-header__logo img {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+}
+
+/* Links + search sit in the middle on desktop */
+.site-header__panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 24px;
 }
 
 .site-header__nav {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-}
-
-.site-header__nav-item {
-  display: inline-flex;
-  align-items: center;
+  gap: 4px;
 }
 
 .site-header__link {
+  position: relative;
+  padding: 8px 12px;
+  border-radius: 8px;
   font-family: var(--font-nav);
+  font-size: 15px;
   font-weight: 500;
-  font-size: 14.4px; /* Figma 20 */
   line-height: 20px;
-  color: var(--black);
-  padding: 4px 0;
-  border-bottom: 2px solid transparent;
+  color: var(--text-soft);
+  white-space: nowrap;
+  transition: color 0.15s ease, background 0.15s ease;
 }
 
 .site-header__link:hover,
 .site-header__link:focus-visible {
-  border-bottom-color: var(--black);
+  color: var(--brand-900);
+  background: var(--brand-100);
 }
 
-.site-header__dot {
-  width: 13px; /* Figma 18 x 12 */
-  height: 9px;
-  margin: 0 18px;
+/* The page you are on: green text with a short green line under it */
+.site-header__link[aria-current='page'] {
+  color: var(--brand-700);
+  font-weight: 600;
 }
 
-/* ---------- Green version (Products, Farmers, About, Contact) ---------- */
-.site-header--green {
-  background: var(--white);
-  padding: 14px 14px 0; /* Figma 20 */
-}
-
-.site-header--green .site-header__bar {
-  max-width: calc(var(--page-width) - 28px);
-  margin-inline: auto;
-  min-height: 72px; /* Figma 100 */
-  background: var(--green);
-  border-radius: var(--radius-bar);
-  padding: 4px 32px 4px 14px;
-}
-
-.site-header--green .site-header__logo img {
-  width: 65px; /* Figma 90 */
-  height: 65px;
-  object-fit: contain;
-}
-
-.site-header--green .site-header__nav {
-  margin-left: clamp(8px, calc(20vw - 234px), 150px); /* 150px on a 1920 screen, less on smaller ones */
+.site-header__link[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 2px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--brand-700);
 }
 
 .site-header__search {
   margin-left: auto;
-  width: clamp(200px, 15.5vw, 297px); /* Figma 412 */
+  width: 240px;
   max-width: 100%;
-  height: 33px; /* Figma 46 */
-  background: var(--white);
-  border: 1px solid var(--black);
-  border-radius: var(--radius-pill);
+  height: 40px;
   display: flex;
   align-items: center;
-  padding: 0 10px 0 16px;
+  padding: 0 6px 0 14px;
+  background: var(--cream-50);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.site-header__search:focus-within {
+  border-color: var(--brand-500);
+  box-shadow: 0 0 0 3px rgba(91, 140, 81, 0.18);
+  background: var(--white);
 }
 
 .site-header__search input {
@@ -86,133 +108,166 @@
   background: transparent;
   font-family: var(--font-body);
   font-size: 14px;
-  color: var(--black);
+  color: var(--text);
+}
+
+.site-header__search input::placeholder {
+  color: #8a9183;
 }
 
 .site-header__search button {
+  width: 30px;
+  height: 30px;
   border: none;
+  border-radius: 50%;
   background: transparent;
-  padding: 0;
-  display: flex;
+  display: grid;
+  place-items: center;
+  color: var(--text-soft);
 }
 
-.site-header__search button img {
-  width: 16px;
-  height: 22px;
-  object-fit: contain;
+.site-header__search button:hover {
+  color: var(--brand-700);
 }
 
-.site-header__search:focus-within {
-  box-shadow: 0 0 0 3px var(--yellow-button);
+/* Shared look of the simple line icons */
+.site-header svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.site-header__cart {
-  margin-left: clamp(8px, 3vw, 56px);
-}
-
-.site-header__cart img {
-  width: 34px; /* Figma 64 x 84, drawn smaller to fit the bar */
-  height: 44px;
-  object-fit: contain;
-}
-
-/* ---------- Overlay version (Home, over the hero photo) ---------- */
-.site-header--overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 10;
-  padding: 14px 30px 0;
-}
-
-.site-header--overlay .site-header__bar {
-  max-width: var(--page-width);
-  margin-inline: auto;
-  align-items: flex-start;
-}
-
-.site-header--overlay .site-header__logo img {
-  width: 104px; /* Figma 204 incl. empty space around the logo */
-  height: 104px;
-  object-fit: contain;
-}
-
-.site-header--overlay .site-header__nav {
-  margin: 14px auto 0;
-}
-
-.site-header__tools {
+/* Cart, account, menu button */
+.site-header__actions {
   display: flex;
   align-items: center;
-  gap: 18px;
-  margin-top: 8px;
+  gap: 10px;
+  flex-shrink: 0;
 }
 
-.site-header__icon-link img {
-  object-fit: contain;
+.site-header__cart,
+.site-header__toggle {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--text);
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
-/* ---------- Tablet: menu moves to its own row ---------- */
-@media (max-width: 1100px) {
-  .site-header--green .site-header__bar {
-    padding: 8px 20px 12px 14px;
-  }
-  .site-header__nav,
-  .site-header--green .site-header__nav,
-  .site-header--overlay .site-header__nav {
-    order: 3;
-    width: 100%;
-    margin: 0;
-    justify-content: center;
-  }
-  .site-header--overlay .site-header__tools {
-    margin-left: auto;
-  }
-  .site-header--overlay .site-header__logo img {
-    width: 72px;
-    height: 72px;
-  }
+.site-header__cart:hover,
+.site-header__cart:focus-visible,
+.site-header__toggle:hover,
+.site-header__toggle:focus-visible {
+  background: var(--brand-100);
+  color: var(--brand-700);
 }
 
-/* ---------- Phone: search gets a full row ---------- */
-@media (max-width: 600px) {
-  .site-header__search {
-    order: 4;
-    width: 100%;
-    margin-left: 0;
-  }
-  .site-header__cart {
-    margin-left: auto;
-  }
-  .site-header__dot {
-    margin: 0 8px;
-  }
-  .site-header--overlay {
-    padding: 10px 12px 0;
-  }
+.site-header__toggle {
+  display: none; /* only on smaller screens */
+  border: 1px solid var(--line);
+  background: var(--white);
 }
 
 /* Number of items in the cart */
-.site-header__cart,
-.site-header__cart-link {
-  position: relative;
-  display: inline-flex;
-}
-
 .cart-badge {
   position: absolute;
-  top: -4px;
-  right: -10px;
-  min-width: 20px;
-  height: 20px;
+  top: 1px;
+  right: -2px;
+  min-width: 18px;
+  height: 18px;
   padding: 0 5px;
-  border-radius: 10px;
-  background: var(--red-alert);
+  border-radius: 9px;
+  background: var(--brand-700);
   color: var(--white);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
+  line-height: 1;
   display: flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 0 0 2px var(--white);
+}
+
+/* ---------- Narrow laptops: a bit tighter ---------- */
+@media (max-width: 1100px) {
+  .site-header__bar {
+    gap: 16px;
+  }
+  .site-header__panel {
+    gap: 12px;
+  }
+  .site-header__link {
+    padding: 8px 9px;
+  }
+  .site-header__link[aria-current='page']::after {
+    left: 9px;
+    right: 9px;
+  }
+  .site-header__search {
+    width: 190px;
+  }
+}
+
+/* ---------- Tablet and phone: links and search go into the ☰ menu ---------- */
+@media (max-width: 900px) {
+  .site-header__bar {
+    height: 60px;
+    justify-content: space-between;
+  }
+  .site-header__logo img {
+    width: 52px;
+    height: 52px;
+  }
+  .site-header__toggle {
+    display: inline-grid;
+  }
+  .site-header__panel {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 12px 16px 18px;
+    background: var(--white);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 12px 24px rgba(31, 42, 28, 0.1);
+  }
+  .site-header.is-open .site-header__panel {
+    display: flex;
+  }
+  .site-header__nav {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+  }
+  .site-header__link {
+    padding: 12px;
+    font-size: 16px;
+  }
+  .site-header__link[aria-current='page'] {
+    background: var(--brand-100);
+  }
+  .site-header__link[aria-current='page']::after {
+    display: none;
+  }
+  .site-header__search {
+    order: -1; /* search first, easy to reach */
+    width: 100%;
+    height: 44px;
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 360px) {
+  .site-header__actions {
+    gap: 4px;
+  }
 }
