@@ -29,7 +29,7 @@ export default function About() {
   return (
     <div className="about-page">
       {/* 1. PHOTO: full-width hero (the photo has a soft light area on the left for the text) */}
-      <section className="page-hero page-hero--light about-hero">
+      <section className="page-hero page-hero--light about-hero blend-bottom">
         <div className="page-wrap page-hero__text">
           <h1>
             Growing a Better
@@ -104,7 +104,7 @@ export default function About() {
       </section>
 
       {/* 3. PHOTO: Making an Impact */}
-      <section className="about-impact">
+      <section className="about-impact blend-both">
         <div className="page-wrap">
           <div className="about-impact__head">
             <h2>Making an Impact</h2>

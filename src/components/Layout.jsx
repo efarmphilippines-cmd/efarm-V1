@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import Header from './Header'
 import Footer from './Footer'
+import { useScrollReveal } from '../lib/useScrollReveal'
 
 // Wraps every public page: the shared Header on top, the page in the middle, the Footer at the bottom.
 // <Outlet /> is where React Router puts the current page.
@@ -14,9 +15,12 @@ export default function Layout() {
   const { pathname } = useLocation()
   const heroUnderHeader = HERO_PAGES.includes(pathname)
 
+  // Content fades up gently as it scrolls into view (turned off for reduced motion)
+  useScrollReveal(pathname)
+
   // Opening another page starts at its top (otherwise the old scroll position was kept)
   useEffect(() => {
-    window.scrollTo(0, 0)
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' }) // jump, not the smooth scroll used for in-page links
   }, [pathname])
 
   return (

@@ -112,7 +112,7 @@
   z-index: -1;
   background:
     linear-gradient(90deg, rgba(18, 32, 16, 0.62) 0%, rgba(18, 32, 16, 0.35) 42%, rgba(18, 32, 16, 0.05) 70%),
-    linear-gradient(180deg, rgba(18, 32, 16, 0) 0%, rgba(18, 32, 16, 0) 18%, rgba(18, 32, 16, 0.18) 60%, rgba(18, 32, 16, 0.5) 100%);
+    linear-gradient(180deg, rgba(18, 32, 16, 0) 0%, rgba(18, 32, 16, 0) 18%, rgba(18, 32, 16, 0.08) 60%, rgba(18, 32, 16, 0.12) 100%);
   /* top 18% stays bright so the dark header text reads well on the sky */
   -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 140px);
   mask-image: linear-gradient(180deg, transparent 0, #000 140px);
@@ -266,7 +266,7 @@
   padding-block: var(--section-space);
   /* a dark green fade keeps the white text readable; the produce still shows through */
   background:
-    linear-gradient(90deg, rgba(18, 32, 16, 0.74) 0%, rgba(18, 32, 16, 0.5) 50%, rgba(18, 32, 16, 0.38) 100%),
+    linear-gradient(90deg, rgba(18, 32, 16, 0.64) 0%, rgba(18, 32, 16, 0.36) 50%, rgba(18, 32, 16, 0.16) 100%),
     url('/images/home/buy-fresh-bg.jpg') left bottom / cover no-repeat;
   color: var(--white);
 }

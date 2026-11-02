@@ -19,7 +19,7 @@ export default function Home() {
   return (
     <div className="home">
       {/* 1. PHOTO: full-screen hero with Shop by Categories on the right */}
-      <section className="home-hero">
+      <section className="home-hero blend-bottom">
         <div className="home-wrap home-hero__inner">
           <div className="home-hero__text">
             <h1>
@@ -126,7 +126,7 @@ export default function Home() {
       </section>
 
       {/* 3. PHOTO: Buy Fresh, Direct from Farmers */}
-      <section className="home-fresh">
+      <section className="home-fresh blend-both">
         <div className="home-wrap home-fresh__inner">
           <div className="home-fresh__text">
             <h2>
@@ -196,7 +196,7 @@ export default function Home() {
       </section>
 
       {/* 5. PHOTO: farmers banner */}
-      <div className="home-banner">
+      <div className="home-banner blend-both">
         <img src="/images/home/farmers-banner.jpg" alt="Farmers preparing rice, corn and peanuts for market" />
       </div>
 

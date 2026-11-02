@@ -193,7 +193,7 @@ export default function Products() {
   return (
     <div className="products-page">
       {/* 1. PHOTO: full-width hero, harvest photo as the background */}
-      <section className="products-hero">
+      <section className="products-hero blend-bottom">
         <div className="products-hero__text">
           <h1>
             Fresh Products,
@@ -378,7 +378,7 @@ export default function Products() {
       </section>
 
       {/* 3. PHOTO: Ugly Produce Selection banner */}
-      <section className="ugly-banner">
+      <section className="ugly-banner blend-both">
         <div className="products-wrap ugly-banner__inner">
           <div className="ugly-banner__text">
             <h2>Ugly Produce Selection</h2>
@@ -429,7 +429,7 @@ export default function Products() {
       </section>
 
       {/* 5. PHOTO: Predictive Pricing Advisor (farmers photo behind the price panel) */}
-      <section className="pricing" id="price-trends">
+      <section className="pricing blend-both" id="price-trends">
         <div className="products-wrap pricing__inner">
           <div className="pricing__intro">
             <h2>Predictive Pricing Advisor</h2>

@@ -168,7 +168,7 @@
 .farmers-why {
   padding-block: clamp(56px, 7vw, 96px);
   background:
-    linear-gradient(90deg, rgba(20, 30, 16, 0.74) 0%, rgba(20, 30, 16, 0.55) 45%, rgba(20, 30, 16, 0.4) 100%),
+    linear-gradient(90deg, rgba(20, 30, 16, 0.66) 0%, rgba(20, 30, 16, 0.42) 45%, rgba(20, 30, 16, 0.2) 100%),
     url('/images/home/farmers-banner.jpg') center 40% / cover no-repeat;
 }
 

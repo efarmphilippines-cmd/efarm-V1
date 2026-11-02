@@ -20,7 +20,7 @@
   --gold-100: #f8efd3; /* very light harvest tint behind small icons */
   --cream-50: #f7f7f0; /* warm light cream */
   --text: #29352c; /* main text and headings */
-  --text-soft: #606d60; /* secondary text (a touch darker than #687568 so it passes contrast on sage) */
+  --text-soft: #556255; /* secondary text (darker than #687568 so it stays readable on the stronger sage) */
   --line: #dfe6da; /* thin borders */
   --surface: #ffffff;
   --shadow-soft: 0 1px 2px rgba(41, 53, 44, 0.05), 0 6px 18px rgba(41, 53, 44, 0.06);
@@ -31,9 +31,17 @@
   --content-box: min(100% - 2 * var(--page-gutter), var(--page-max));
   --radius-md: 14px;
   --radius-lg: 20px;
-  /* The two soft sage-to-cream gradients that alternate with the photo sections on Home */
-  --section-gradient: linear-gradient(180deg, #f7f7f0 0%, #e8f0e5 100%);
-  --section-gradient-alt: linear-gradient(180deg, #e8f0e5 0%, #f7f7f0 100%);
+  /* Option B (approved 2 Nov): diagonal sage → linen cream with a soft harvest-gold glow.
+     The two versions mirror each other, so neighbouring sections alternate direction. */
+  --sage-300: #cfe0c3;
+  --sage-150: #e6edd9;
+  --linen: #f8f2e1;
+  --section-gradient:
+    radial-gradient(900px 420px at 92% 6%, rgba(232, 189, 74, 0.22), transparent 60%),
+    linear-gradient(135deg, var(--sage-300) 0%, var(--sage-150) 45%, var(--linen) 100%);
+  --section-gradient-alt:
+    radial-gradient(900px 420px at 8% 94%, rgba(232, 189, 74, 0.22), transparent 60%),
+    linear-gradient(225deg, var(--sage-300) 0%, var(--sage-150) 45%, var(--linen) 100%);
 
   --green: #5b8c51;
   --green-bright: #2ac00b;

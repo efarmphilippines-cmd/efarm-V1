@@ -775,7 +775,7 @@
 .pricing {
   padding-block: var(--section-space);
   background:
-    linear-gradient(90deg, rgba(18, 32, 16, 0.72) 0%, rgba(18, 32, 16, 0.5) 40%, rgba(18, 32, 16, 0.35) 100%),
+    linear-gradient(90deg, rgba(18, 32, 16, 0.64) 0%, rgba(18, 32, 16, 0.38) 40%, rgba(18, 32, 16, 0.18) 100%),
     url('/images/products/pricing-farmers.jpg') center 40% / cover no-repeat;
 }
 

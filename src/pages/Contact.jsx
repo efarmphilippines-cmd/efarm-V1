@@ -64,7 +64,7 @@ export default function Contact() {
   return (
     <div className="contact-page">
       {/* 1. PHOTO: full-width hero */}
-      <section className="page-hero contact-hero">
+      <section className="page-hero contact-hero blend-bottom">
         <div className="page-wrap page-hero__text">
           <h1>
             Let’s Connect and
@@ -241,7 +241,7 @@ export default function Contact() {
       </section>
 
       {/* 4. PHOTO: Ready to shop (subscribe box removed: decision F4, no newsletter) */}
-      <section className="shop-banner">
+      <section className="shop-banner blend-top">
         <div className="page-wrap shop-banner__text">
           <h2>Ready to shop fresh products?</h2>
           {/* Figma: "Add to your favorites to the cart" */}

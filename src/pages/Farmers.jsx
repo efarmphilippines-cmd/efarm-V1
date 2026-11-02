@@ -18,7 +18,7 @@ export default function Farmers() {
   return (
     <div className="farmers-page">
       {/* 1. PHOTO: full-width hero */}
-      <section className="page-hero farmers-hero">
+      <section className="page-hero farmers-hero blend-bottom">
         <div className="page-wrap page-hero__text">
           <h1>
             Meet the Farmers
@@ -101,7 +101,7 @@ export default function Farmers() {
       </section>
 
       {/* 3. PHOTO: Why buy from our farmers */}
-      <section className="farmers-why">
+      <section className="farmers-why blend-both">
         <div className="page-wrap farmers-why__inner">
           <div className="farmers-why__intro">
             <h2>Why Buy from Our Farmers?</h2>

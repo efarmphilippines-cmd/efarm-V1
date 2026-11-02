@@ -1,0 +1,195 @@
+/* ======================================================================
+   Motion + image blending (UI refresh). Pure CSS; the only script is
+   lib/useScrollReveal.js, which adds the .reveal / .is-revealed classes.
+   ====================================================================== */
+
+/* ---------- 1. Fade-up as content scrolls into view ---------- */
+.reveal-on .reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition:
+    opacity 0.6s ease var(--reveal-delay, 0ms),
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0ms);
+}
+
+.reveal-on .reveal.is-revealed {
+  opacity: 1;
+  transform: none;
+}
+
+/* Hero text: a soft fade-up when the page opens */
+@keyframes efarm-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.home-hero__text,
+.page-hero__text,
+.products-hero__text {
+  animation: efarm-fade-up 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.home-categories {
+  animation: efarm-fade-up 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s both;
+}
+
+/* ---------- 2. Gentle hover lift on cards ----------
+   Uses the separate `translate` property so it never fights the reveal animation. */
+.featured-card,
+.why-plain__card,
+.purpose__cards > li,
+.journey__steps > li,
+.farmers-why__cards > li,
+.farmers-impact__cards > li,
+.practices__cards > li,
+.about-points > li,
+.touch__items > li,
+.support-cards > li,
+.fresh-tile,
+.farmer-card,
+.tracker-card,
+.benefits > li {
+  transition-property: translate, box-shadow, border-color, opacity, transform;
+  transition-duration: 0.25s, 0.25s, 0.25s, 0.6s, 0.7s;
+  transition-timing-function: ease;
+}
+
+.featured-card:hover,
+.why-plain__card:hover,
+.purpose__cards > li:hover,
+.journey__steps > li:hover,
+.farmers-why__cards > li:hover,
+.farmers-impact__cards > li:hover,
+.practices__cards > li:hover,
+.about-points > li:hover,
+.touch__items > li:hover,
+.fresh-tile:hover,
+.farmer-card:hover,
+.benefits > li:hover {
+  translate: 0 -3px;
+  box-shadow: 0 2px 4px rgba(41, 53, 44, 0.06), 0 14px 28px rgba(41, 53, 44, 0.1);
+}
+
+/* Buttons: a soft lift and a deeper shadow */
+.btn {
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, translate 0.2s ease, transform 0.15s ease;
+}
+
+.btn:hover {
+  transform: none;
+  translate: 0 -1px;
+}
+
+.page-btn--primary:hover,
+.home-btn--primary:hover,
+.products-btn--primary:hover,
+.btn--green:hover {
+  box-shadow: 0 6px 16px rgba(46, 125, 50, 0.28);
+}
+
+/* Smooth jumps for in-page links (e.g. "Browse Products ↓") */
+html {
+  scroll-behavior: smooth;
+}
+
+/* ---------- 3. Photos that fade into the neighbouring sage sections ----------
+   The photo section slides a little over its neighbour and its edge is faded out with a mask,
+   so the REAL gradient of the next section shows through. The photo itself is not darkened,
+   stretched or recoloured; only the outer edge band (--blend) fades. */
+:root {
+  /* Height of the faded edge: kept short so the photo stays bright and sharp */
+  --blend: clamp(28px, 3.2vw, 46px);
+}
+
+.blend-top,
+.blend-bottom,
+.blend-both {
+  position: relative;
+  z-index: 1;
+}
+
+.blend-bottom {
+  margin-bottom: calc(-1 * var(--blend));
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--blend)), rgba(0, 0, 0, 0.85) calc(100% - var(--blend) * 0.6), rgba(0, 0, 0, 0.45) calc(100% - var(--blend) * 0.3), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--blend)), rgba(0, 0, 0, 0.85) calc(100% - var(--blend) * 0.6), rgba(0, 0, 0, 0.45) calc(100% - var(--blend) * 0.3), transparent);
+}
+
+.blend-top {
+  margin-top: calc(-1 * var(--blend));
+  -webkit-mask-image: linear-gradient(to top, #000 calc(100% - var(--blend)), rgba(0, 0, 0, 0.85) calc(100% - var(--blend) * 0.6), rgba(0, 0, 0, 0.45) calc(100% - var(--blend) * 0.3), transparent);
+  mask-image: linear-gradient(to top, #000 calc(100% - var(--blend)), rgba(0, 0, 0, 0.85) calc(100% - var(--blend) * 0.6), rgba(0, 0, 0, 0.45) calc(100% - var(--blend) * 0.3), transparent);
+}
+
+.blend-both {
+  margin-block: calc(-1 * var(--blend));
+  -webkit-mask-image: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.45) calc(var(--blend) * 0.3), rgba(0, 0, 0, 0.85) calc(var(--blend) * 0.6), #000 var(--blend), #000 calc(100% - var(--blend)), rgba(0, 0, 0, 0.85) calc(100% - var(--blend) * 0.6), rgba(0, 0, 0, 0.45) calc(100% - var(--blend) * 0.3), transparent);
+  mask-image: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.45) calc(var(--blend) * 0.3), rgba(0, 0, 0, 0.85) calc(var(--blend) * 0.6), #000 var(--blend), #000 calc(100% - var(--blend)), rgba(0, 0, 0, 0.85) calc(100% - var(--blend) * 0.6), rgba(0, 0, 0, 0.45) calc(100% - var(--blend) * 0.3), transparent);
+}
+
+/* Keep text and buttons out of the faded band */
+.blend-top,
+.blend-both {
+  padding-top: calc(var(--blend) + clamp(40px, 5vw, 72px)) !important;
+}
+
+.blend-bottom,
+.blend-both {
+  padding-bottom: calc(var(--blend) + clamp(40px, 5vw, 72px)) !important;
+}
+
+/* Pure photo strips (no text inside) need no extra padding */
+.home-banner.blend-both {
+  padding-block: 0 !important;
+}
+
+/* The sections next to a blended photo get the same extra room, so their own content stays clear */
+.blend-bottom + section,
+.blend-both + section {
+  padding-top: calc(var(--blend) + clamp(40px, 5vw, 72px)) !important;
+}
+
+section:has(+ .blend-both),
+section:has(+ .blend-top),
+div:has(> .blend-both:first-child) {
+  padding-bottom: calc(var(--blend) + clamp(40px, 5vw, 72px)) !important;
+}
+
+/* ---------- 4. Reduced motion: no movement at all ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal-on .reveal,
+  .reveal-on .reveal.is-revealed {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .home-hero__text,
+  .page-hero__text,
+  .products-hero__text,
+  .home-categories {
+    animation: none;
+  }
+  .btn:hover,
+  .featured-card:hover,
+  .why-plain__card:hover,
+  .purpose__cards > li:hover,
+  .journey__steps > li:hover,
+  .farmers-why__cards > li:hover,
+  .farmers-impact__cards > li:hover,
+  .practices__cards > li:hover,
+  .about-points > li:hover,
+  .touch__items > li:hover,
+  .fresh-tile:hover,
+  .farmer-card:hover,
+  .benefits > li:hover {
+    translate: none;
+  }
+}
