@@ -8,6 +8,7 @@ import { checkName, checkPhone } from '../lib/validate'
 import { Link } from 'react-router'
 import AddressFields from '../components/AddressFields'
 import { addressFromProfile, addressToColumns, checkAddress, legacyAddress, EMPTY_ADDRESS, sameAddress } from '../lib/address'
+import ConsumerAccount from './ConsumerAccount'
 import './Dashboard.css'
 import './FarmerProducts.css'
 
@@ -17,7 +18,13 @@ import './FarmerProducts.css'
 export const ROLE_LABEL = { buyer: 'Buyer (Consumer)', farmer: 'Farmer', admin: 'Admin' }
 export const STATUS_LABEL = { active: 'Active', pending: 'Waiting for approval', rejected: 'Not approved', suspended: 'Suspended' }
 
+// Consumers get the sectioned account page (ConsumerAccount.jsx); farmers and admins keep this form.
 export default function Account() {
+  const { profile } = useAuth()
+  return profile.user_role === 'buyer' ? <ConsumerAccount /> : <StaffAccount />
+}
+
+function StaffAccount() {
   const { profile, refreshProfile } = useAuth()
   const isFarmer = profile.user_role === 'farmer'
   const isBuyer = profile.user_role === 'buyer'

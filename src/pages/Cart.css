@@ -473,3 +473,70 @@
     flex: 0 1 220px;
   }
 }
+
+/* ======================================================================
+   Consumer refresh (Nov 2026): the Cart now sits on the shared page canvas
+   (gradient + farm pattern from the Layout), centred at 1080px, with the same
+   type scale and translucent frames as the other consumer pages.
+   ====================================================================== */
+.site-main--canvas .cart-page .page-band {
+  background: none;
+  padding-block: clamp(24px, 3.5vw, 44px) 8px;
+}
+
+.cart-page .page-wrap {
+  width: min(100% - 2 * clamp(16px, 4vw, 40px), 1080px);
+}
+
+.cart-page .cart__title {
+  font-size: clamp(22px, 2.1vw, 27px);
+  letter-spacing: -0.015em;
+}
+
+.cart-page .cart__head {
+  margin-bottom: 18px;
+}
+
+.cart-page .cart__head .page-head p {
+  font-size: 14px;
+}
+
+.cart-page .cart__continue {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.cart-page .cart__layout {
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 340px);
+  gap: 20px;
+}
+
+.cart-page .cart__farms {
+  gap: 12px;
+}
+
+.cart-page .cart__farm,
+.cart-page .cart__summary {
+  border: 1px solid rgba(74, 110, 66, 0.16);
+  border-radius: 16px;
+  background: rgba(255, 253, 246, 0.74);
+  -webkit-backdrop-filter: blur(10px) saturate(1.08);
+  backdrop-filter: blur(10px) saturate(1.08);
+  box-shadow: 0 1px 2px rgba(31, 42, 28, 0.04), 0 12px 32px -14px rgba(31, 42, 28, 0.16);
+}
+
+.cart-page .cart__farm-head {
+  background: rgba(248, 244, 228, 0.55);
+}
+
+.cart-page .cart__farm-head h2,
+.cart-page .cart__summary h2 {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .cart-page .cart__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

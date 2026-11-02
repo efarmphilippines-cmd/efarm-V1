@@ -331,7 +331,8 @@ export default function Checkout() {
                       <span>{hasSavedAddress(profile) ? 'Also update my saved address with this one' : 'Save this address to my profile for next time'}</span>
                     </label>
                   )}
-                  <LocationCheck parts={address} pin={pin} onPin={setPin} />
+                  <LocationCheck parts={address} pin={pin} onPin={setPin}
+                    savedPin={!addressChanged && profile.address_lat != null ? { lat: profile.address_lat, lng: profile.address_lng } : null} />
                 </section>
 
                 {/* ---------- Delivery instructions ---------- */}

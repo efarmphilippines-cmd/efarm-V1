@@ -11,6 +11,8 @@ import { searchAddress, mapboxProblem } from '../lib/mapbox'
 // Changing the address, choosing another suggestion or moving the pin un-confirms it.
 // Nothing found? We say so (no random pin). They can still mark the spot by hand, or skip the map.
 //   parts : the address boxes      pin : the CONFIRMED { lat, lng } or null      onPin : (pin | null) => void
+//   savedPin (optional): a pin saved earlier for exactly this address (profile). It is shown on the map
+//   as a starting point, but it still has to be confirmed again here.
 const LEVEL_TEXT = {
   exact: 'Mapbox found this house or building. Check that the pin is on the right spot.',
   street: 'Mapbox found the street, not the exact house. Drag the pin or tap the map to mark your house.',
@@ -19,15 +21,17 @@ const LEVEL_TEXT = {
   province: 'Mapbox could only find the province. Please move the pin to your house.',
 }
 
-export default function LocationCheck({ parts, pin, onPin }) {
-  const [status, setStatus] = useState('idle') // idle | searching | found | notfound | error | manual
+export default function LocationCheck({ parts, pin, onPin, savedPin = null, confirmedText = 'Delivery location confirmed. It will be saved with this order.' }) {
+  const startText = composeAddress(parts)
+  const fromSaved = Boolean(savedPin && Number.isFinite(Number(savedPin.lat)))
+  const [status, setStatus] = useState(fromSaved ? 'saved' : 'idle') // idle | saved | searching | found | notfound | error | manual
   const [results, setResults] = useState([])
   const [chosenId, setChosenId] = useState('')
-  const [point, setPoint] = useState(null) // where the pin is now
-  const [view, setView] = useState(null)
+  const [point, setPoint] = useState(fromSaved ? { lat: Number(savedPin.lat), lng: Number(savedPin.lng) } : null) // where the pin is now
+  const [view, setView] = useState(fromSaved ? { lat: Number(savedPin.lat), lng: Number(savedPin.lng), zoom: 17, key: 'saved' } : null)
   const [moved, setMoved] = useState(false)
   const [errorText, setErrorText] = useState('')
-  const [searchedText, setSearchedText] = useState('')
+  const [searchedText, setSearchedText] = useState(fromSaved ? startText : '')
   const abortRef = useRef(null)
 
   const text = composeAddress(parts)
@@ -115,6 +119,7 @@ export default function LocationCheck({ parts, pin, onPin }) {
         notfound: `Mapbox could not find this address in ${parts.city || 'your town'}, ${parts.province || 'your province'}. Check the spelling of the barangay, town and province. You can still place the order: the farmer will use the written address.`,
         error: `${errorText || 'The map search is not available right now.'} You can still place the order: the farmer will use the written address.`,
         manual: point ? 'Pin placed by you. Drag it if you need to, then confirm.' : 'Zoom in and tap the map on your house to place the pin.',
+        saved: 'This is the pin saved with your address. Check it, move it if needed, then confirm. Or press “Find on map”.',
       }[status]
 
   const statusClass = stale ? 'stale' : status === 'found' && chosen && chosen.level !== 'exact' ? 'area' : status
@@ -128,7 +133,7 @@ export default function LocationCheck({ parts, pin, onPin }) {
         </div>
         <button type="button" className="cf-btn cf-btn--ghost" onClick={find} disabled={!canSearch || status === 'searching'}
           title={canSearch ? undefined : 'Enter the barangay, city and province first'}>
-          <PinIcon /> {status === 'idle' ? 'Find on map' : 'Find again'}
+          <PinIcon /> {status === 'idle' || status === 'saved' ? 'Find on map' : 'Find again'}
         </button>
       </div>
 
@@ -152,7 +157,7 @@ export default function LocationCheck({ parts, pin, onPin }) {
         <button type="button" className="cf-link loc-check__manual" onClick={markByHand}>Mark the location on the map myself</button>
       )}
 
-      {!stale && (status === 'found' || status === 'manual') && (
+      {!stale && (status === 'found' || status === 'manual' || status === 'saved') && (
         <>
           {status === 'found' && chosen && results.length === 1 && (
             <p className="loc-check__match">
@@ -164,7 +169,7 @@ export default function LocationCheck({ parts, pin, onPin }) {
             <div className={pin ? 'loc-check__confirm is-confirmed' : 'loc-check__confirm'}>
               {pin ? (
                 <>
-                  <p><span className="loc-check__tick" aria-hidden="true">✓</span> Delivery location confirmed. It will be saved with this order.</p>
+                  <p><span className="loc-check__tick" aria-hidden="true">✓</span> {confirmedText}</p>
                   <button type="button" className="cf-link" onClick={() => onPin(null)}>Change</button>
                 </>
               ) : (

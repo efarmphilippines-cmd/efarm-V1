@@ -82,7 +82,7 @@ export default function NotificationBell() {
   function openOrder(note) {
     markAsRead(note.is_read ? [] : [note.notification_id])
     setOpen(false)
-    navigate(`/orders?order=${note.order_id}`)
+    navigate(`/orders/view?id=${note.order_id}`)
   }
 
   const label = unread.length > 0 ? `Notifications, ${unread.length} unread` : 'Notifications'

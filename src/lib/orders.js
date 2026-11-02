@@ -6,6 +6,7 @@ const ORDER_COLUMNS =
   'order_id, order_date, total_amount, payment_method, payment_status, gcash_reference, delivery_option, ' +
   'order_status, notes, buyer_id, farmer_id, ' +
   'contact_name, contact_number, contact_email, delivery_address, delivery_lat, delivery_lng, delivery_instructions, ' +
+  'confirmed_at, paid_at, completed_at, cancelled_at, ' + // needs supabase/08_profile_pin_order_times.sql
   'order_items ( order_item_id, product_id, quantity, unit_price, subtotal, products ( product_name, unit, image_url ) )'
 
 // How each delivery option is shown. The database keeps the stored value 'Farmer delivery'
@@ -35,6 +36,32 @@ export async function placeOrder({ items, paymentMethod, deliveryOption, notes, 
   if (error) throw error
   // A function that returns a list of numbers comes back as [12, 13] (or [{place_order: 12}] in some versions)
   return (data || []).map((row) => (typeof row === 'object' ? Object.values(row)[0] : row))
+}
+
+// One order (the database only returns it to its buyer, its farmer or an admin)
+export async function fetchOrder(id) {
+  const { data, error } = await supabase.from('orders').select(ORDER_COLUMNS).eq('order_id', id).maybeSingle()
+  if (error) throw error
+  return data
+}
+
+// Consumer-friendly words for the stored statuses (the stored values are not changed)
+export const STATUS_TEXT = {
+  Pending: 'Pending',
+  Confirmed: 'Confirmed',
+  Completed: 'Completed',
+  Cancelled: 'Cancelled',
+}
+export const STATUS_HINT = {
+  Pending: 'Waiting for the farmer to confirm',
+  Confirmed: 'The farmer accepted your order',
+  Completed: 'Picked up or delivered',
+  Cancelled: 'This order was cancelled',
+}
+
+export function paymentLabel(order) {
+  if (order.payment_method === 'GCash') return 'GCash'
+  return order.delivery_option === 'Pickup' ? 'Cash on Pickup' : 'Cash on Delivery'
 }
 
 export async function fetchOrdersByIds(ids) {

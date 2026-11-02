@@ -4,6 +4,7 @@ import { fetchProduct } from '../lib/products'
 import { formatDate } from '../lib/orders'
 import { peso } from '../lib/pricing'
 import { useCart } from '../context/CartContext'
+import '../components/ConsumerForms.css'
 import './ProductDetail.css'
 
 // Product details (a screen not in Figma, designed in the eFarm style — decision D9).
@@ -69,7 +70,8 @@ export default function ProductDetail() {
       : formatDate(product.harvestStart || product.harvestEnd)
 
   return (
-    <section className="detail container">
+    <div className="cf-page">
+    <section className="cf-shell detail">
       <p className="detail__crumbs">
         <Link to="/products">Products</Link> › <Link to={`/products?category=${product.crop}`}>{product.cropName}</Link> › {product.name}
       </p>
@@ -80,7 +82,7 @@ export default function ProductDetail() {
           {isUgly && <span className="detail__tag">Ugly Produce −{product.discount}%</span>}
         </div>
 
-        <div className="detail__info">
+        <div className="detail__info cf-card">
           <h1>{product.name}</h1>
           <p className="detail__farm">
             from <strong>{product.farmName}</strong>
@@ -116,8 +118,8 @@ export default function ProductDetail() {
                 <button type="button" aria-label="More" onClick={() => setQuantity(qty + 1)} disabled={qty >= canAdd}>+</button>
               </div>
               <div className="detail__actions">
-                <button type="button" className="btn btn--green" onClick={() => addToCart(false)}>Add to Cart</button>
-                <button type="button" className="btn btn--yellow" onClick={() => addToCart(true)}>Buy Now</button>
+                <button type="button" className="cf-btn cf-btn--primary" onClick={() => addToCart(false)}>Add to Cart</button>
+                <button type="button" className="cf-btn cf-btn--ghost" onClick={() => addToCart(true)}>Buy Now</button>
               </div>
             </div>
           ) : (
@@ -128,5 +130,6 @@ export default function ProductDetail() {
         </div>
       </div>
     </section>
+    </div>
   )
 }

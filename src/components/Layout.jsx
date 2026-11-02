@@ -11,7 +11,7 @@ import { useScrollReveal } from '../lib/useScrollReveal'
 // every other page gets top padding, so its content starts below the header.
 const HERO_PAGES = ['/', '/products', '/farmers', '/about', '/contact', '/harvest']
 // Pages that paint their own full-width sections (they already run into the footer hills)
-const OWN_BACKGROUND_PAGES = ['/cart']
+const OWN_BACKGROUND_PAGES = [] // (the Cart page now sits on the canvas too)
 
 export default function Layout() {
   const { pathname } = useLocation()
