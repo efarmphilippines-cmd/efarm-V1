@@ -1,0 +1,318 @@
+/* Quick cart drawer (slides in from the right). Same colours, fonts and buttons as the rest of eFarm. */
+.cart-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 90; /* above the header */
+  overflow: hidden; /* the closed panel waits just off-screen without widening the page */
+  pointer-events: none;
+}
+
+.cart-drawer.is-open {
+  pointer-events: auto;
+}
+
+.cart-drawer__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 28, 18, 0.42);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.cart-drawer.is-open .cart-drawer__backdrop {
+  opacity: 1;
+}
+
+.cart-drawer__panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(420px, 92vw); /* a strip of the page stays visible to tap and close */
+  display: flex;
+  flex-direction: column;
+  background: var(--section-gradient); /* same sage gradient as the site; .ag-pattern adds the watermark */
+  box-shadow: -12px 0 40px rgba(20, 28, 18, 0.18);
+  transform: translateX(104%);
+  visibility: hidden;
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0.35s;
+}
+
+.cart-drawer.is-open .cart-drawer__panel {
+  transform: none;
+  visibility: visible;
+}
+
+.cart-drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px;
+  border-bottom: 1px solid rgba(92, 134, 80, 0.18);
+}
+
+.cart-drawer__head h2 {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.cart-drawer__head h2 span {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-soft);
+}
+
+.cart-drawer__close {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--text);
+  transition: background 0.2s ease;
+}
+
+.cart-drawer__close:hover,
+.cart-drawer__close:focus-visible {
+  background: var(--brand-100);
+}
+
+.cart-drawer svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cart-drawer__list {
+  flex: 1;
+  overflow-y: auto;
+  list-style: none;
+  margin: 0;
+  padding: 14px 16px;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+
+/* each item sits on its own white card, so text and prices stay crisp over the pattern */
+.cart-drawer__item {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(41, 53, 44, 0.05);
+}
+
+.cart-drawer__thumb {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--brand-100);
+}
+
+.cart-drawer__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cart-drawer__thumb .cart-drawer__icon {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+
+.cart-drawer__name {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.cart-drawer__name:hover,
+.cart-drawer__name:focus-visible {
+  color: var(--brand-700);
+  text-decoration: underline;
+}
+
+.cart-drawer__meta {
+  margin: 2px 0 8px;
+  font-size: 13px;
+  color: var(--text-soft);
+}
+
+.cart-drawer__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cart-drawer__qty {
+  background: var(--white);
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.cart-drawer__qty button {
+  width: 34px;
+  height: 100%;
+  border: none;
+  background: transparent;
+  font-size: 17px;
+  color: var(--text);
+}
+
+.cart-drawer__qty button:hover:not(:disabled) {
+  background: var(--brand-100);
+}
+
+.cart-drawer__qty button:disabled {
+  color: #b5bcb2;
+  cursor: not-allowed;
+}
+
+.cart-drawer__qty span {
+  min-width: 54px;
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.cart-drawer__subtotal {
+  font-size: 15px;
+  color: var(--text);
+}
+
+.cart-drawer__remove {
+  align-self: start;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-soft);
+}
+
+.cart-drawer__remove:hover,
+.cart-drawer__remove:focus-visible {
+  background: #fdecea;
+  color: #b3261e;
+}
+
+.cart-drawer__foot {
+  padding: 16px 20px calc(18px + env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(92, 134, 80, 0.18);
+  background: rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.cart-drawer__total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.cart-drawer__total strong {
+  font-size: 22px;
+}
+
+.cart-drawer__note {
+  margin: 0 0 14px;
+  font-size: 12.5px;
+  color: var(--text-soft);
+}
+
+.cart-drawer__checkout,
+.cart-drawer__full {
+  width: 100%;
+}
+
+.cart-drawer__full {
+  margin-top: 8px;
+}
+
+.cart-drawer__empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 16px;
+  padding: 32px 28px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  text-align: center;
+  color: var(--text-soft);
+}
+
+.cart-drawer__empty-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  background: var(--brand-100);
+  color: var(--brand-700);
+}
+
+.cart-drawer__empty-title {
+  margin: 0 0 4px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.cart-drawer__empty p {
+  margin-top: 0;
+}
+
+.cart-drawer__empty .btn {
+  margin-top: 10px;
+}
+
+@media (max-width: 340px) {
+  .cart-drawer__panel {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cart-drawer__panel,
+  .cart-drawer__backdrop {
+    transition: none;
+  }
+}
+
+/* keep the panel pinned to the right even with the pattern class on it */
+.cart-drawer__panel.ag-pattern {
+  position: absolute;
+}

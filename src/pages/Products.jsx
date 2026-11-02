@@ -395,7 +395,7 @@ export default function Products() {
       </section>
 
       {/* 4. SAGE: Ugly Produce products + benefits */}
-      <section className="products-band products-band--sage-alt ugly-products" id="ugly-products">
+      <section className="products-band products-band--sage-alt ugly-products ag-pattern ag-pattern--alt" id="ugly-products">
         <div className="products-wrap">
           <div className="products-head">
             <div>
@@ -489,7 +489,7 @@ export default function Products() {
       </section>
 
       {/* 6. SAGE: Why Buy from eFarm? (same light look as Home) */}
-      <section className="products-band products-band--sage products-why">
+      <section className="products-band products-band--sage products-why ag-pattern">
         <div className="products-wrap">
           <WhyChoose title="Why Buy from eFarm?" plain />
         </div>

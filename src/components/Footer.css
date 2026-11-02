@@ -15,7 +15,8 @@ main:has(> .products-page) + .site-footer,
 main:has(> .farmers-page) + .site-footer,
 main:has(> .about-page) + .site-footer,
 main:has(> .contact-page) + .site-footer,
-main:has(> .cart-page) + .site-footer {
+main:has(> .cart-page) + .site-footer,
+main:has(> .harvest-page) + .site-footer {
   margin-top: calc(-1 * var(--hills));
 }
 

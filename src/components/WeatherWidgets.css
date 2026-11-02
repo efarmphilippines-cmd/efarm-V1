@@ -1,72 +1,225 @@
-/* Live weather, forecast and advisory pieces (Home and Harvest Tracker) */
-.weather-status {
-  font-size: 15px;
-  color: #555;
-  margin: 8px 0;
+/* Weather & Harvest Season Tracker pieces, shared by the Home section and the full /harvest page.
+   Data: live Open-Meteo forecast + the expected harvest dates farmers enter (nothing made up). */
+
+/* ---------- Section head (Home) ---------- */
+.tracker-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px 24px;
+  margin-bottom: 26px;
 }
 
-.weather-now {
+.tracker-head h2 {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: clamp(26px, 2.6vw, 34px);
+  font-weight: 700;
+  color: var(--text);
+}
+
+.tracker-head p {
+  margin: 6px 0 0;
+  font-size: 15.5px;
+  color: var(--text-soft);
+}
+
+.tracker-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+/* ---------- Panel (white card) ---------- */
+.tracker-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 22px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: var(--shadow-soft);
+}
+
+.tracker-panel__title {
   display: flex;
   align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.tracker-panel__icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--gold-100);
+}
+
+.tracker-panel__icon img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+
+.tracker-panel__sub {
+  margin: 2px 0 -4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.tracker-panel__more {
+  margin-top: auto;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--brand-700);
+}
+
+.tracker-panel__more:hover,
+.tracker-panel__more:focus-visible {
+  text-decoration: underline;
+}
+
+.weather-status {
+  margin: 4px 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+.weather-credit {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+.weather-credit a {
+  color: var(--brand-700);
+  text-decoration: underline;
+}
+
+/* ---------- Weather now ---------- */
+.weather-now {
+  display: grid;
   gap: 14px;
-  margin: 6px 0 12px;
+}
+
+.weather-now__main {
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 
 .weather-now__icon {
-  font-size: 54px;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  border-radius: 20px;
+  background: linear-gradient(135deg, var(--gold-100), var(--brand-100));
+  font-size: 42px;
   line-height: 1;
 }
 
 .weather-now__temp {
   margin: 0;
-  font-size: 34px;
+  font-size: 40px;
   font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--text);
 }
 
-.weather-now__temp span {
-  font-size: 17px;
-  font-weight: 500;
-  margin-left: 6px;
+.weather-now__label {
+  margin: 4px 0 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
 }
 
-.weather-now__meta {
+.weather-now__range {
   margin: 2px 0 0;
-  font-size: 13px;
-  color: #444;
+  font-size: 13.5px;
+  color: var(--text-soft);
 }
 
-.weather-now--compact .weather-now__icon {
-  font-size: 44px;
-}
-
-.weather-now--compact .weather-now__temp {
-  font-size: 28px;
-}
-
-.weather-credit {
-  margin: 10px 0 0;
-  font-size: 12px;
-  color: #555;
-}
-
-.weather-credit a {
-  text-decoration: underline;
-}
-
-.forecast {
+.weather-stats {
   list-style: none;
-  margin: 8px 0 0;
+  margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* tidy 2 × 2 tiles */
+  gap: 8px;
+}
+
+.harvest__now .weather-stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr)); /* one row on the full tracker */
+}
+
+.weather-stats li {
+  display: flex;
+  flex-direction: column-reverse; /* value on top, small label underneath (label stays first for screen readers) */
+  gap: 2px;
+  padding: 10px 12px;
+  background: var(--cream-50);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.weather-stats span {
+  font-size: 12px;
+  color: var(--text-soft);
+}
+
+.weather-stats strong {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.weather-now__updated {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-soft);
+}
+
+/* ---------- Forecast strip ---------- */
+.forecast {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--days, 7), minmax(0, 1fr));
+  gap: 8px;
   text-align: center;
 }
 
 .forecast li {
-  background: rgba(255, 255, 255, 0.7);
-  border-radius: 10px;
-  padding: 8px 4px;
+  position: relative; /* keeps the hidden screen-reader label inside its day */
+  padding: 12px 6px;
+  background: var(--cream-50);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.forecast li:first-child {
+  background: var(--brand-100);
+  border-color: var(--sage-200);
 }
 
 .forecast p {
@@ -75,25 +228,224 @@
 
 .forecast__day {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
+  color: var(--text);
 }
 
 .forecast__icon {
-  font-size: 22px;
-  margin: 4px 0;
+  margin: 6px 0;
+  font-size: 26px;
+  line-height: 1;
 }
 
 .forecast__temp {
-  font-size: 13px;
+  font-size: 14px;
+  color: var(--text-soft);
+}
+
+.forecast__temp strong {
+  color: var(--text);
 }
 
 .forecast__rain {
-  font-size: 11px;
-  color: #355a9c;
+  margin-top: 4px !important;
+  font-size: 11.5px;
+  color: #2f5f8a;
 }
 
-@media (max-width: 640px) {
+/* ---------- Harvest timeline ---------- */
+.timeline__list {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+/* the line that connects the crop dots */
+.timeline__list::before {
+  content: '';
+  position: absolute;
+  left: 19px;
+  top: 22px;
+  bottom: 22px;
+  width: 2px;
+  background: var(--sage-200);
+}
+
+.timeline__item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: start;
+  gap: 4px 12px;
+  padding: 8px 0;
+}
+
+/* the status pill sits under the name and dates, so nothing gets squeezed */
+.timeline__item .status-pill {
+  grid-column: 2;
+  justify-self: start;
+}
+
+.timeline__dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--white);
+  border: 2px solid var(--sage-200);
+}
+
+.timeline__item--now .timeline__dot {
+  border-color: var(--btn-primary);
+  box-shadow: 0 0 0 4px rgba(51, 135, 58, 0.14);
+}
+
+.timeline__item--soon .timeline__dot {
+  border-color: var(--gold-500);
+}
+
+.timeline__dot img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
+.timeline__text p {
+  margin: 0;
+}
+
+.timeline__stage {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+.timeline__dates {
+  font-size: 12.5px;
+  color: var(--text-soft);
+}
+
+/* Status pills: green = now, gold = soon, grey = later */
+.status-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  background: #eef0eb;
+  color: var(--text-soft);
+}
+
+.status-pill--now {
+  background: var(--brand-100);
+  color: var(--brand-700);
+}
+
+.status-pill--soon {
+  background: var(--gold-100);
+  color: #7a5600;
+}
+
+/* ---------- Advisory ---------- */
+.alerts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.alert {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  align-items: start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+}
+
+.alert__icon {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+
+.alert__title {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.alert__message {
+  margin: 0 0 4px;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.alert__message:last-child {
+  margin-bottom: 0;
+}
+
+.alert--red {
+  background: #fdecea;
+  border-color: #f4c5c0;
+  color: #7a1c14;
+}
+
+.alert--yellow {
+  background: var(--gold-100);
+  border-color: #efd99a;
+  color: #5c4300;
+}
+
+.alert--green {
+  background: var(--brand-100);
+  border-color: var(--sage-200);
+  color: var(--brand-900);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1150px) {
+  .tracker-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tracker-panel--weather {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 720px) {
+  .harvest__now .weather-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tracker-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tracker-panel {
+    padding: 18px;
+  }
+  .weather-now__temp {
+    font-size: 34px;
+  }
+  /* phones: the days sit in one row you can swipe sideways */
   .forecast {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(74px, 1fr);
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scroll-snap-type: x mandatory;
+  }
+  .forecast li {
+    scroll-snap-align: start;
   }
 }

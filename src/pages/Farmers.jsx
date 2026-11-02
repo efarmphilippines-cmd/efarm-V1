@@ -39,7 +39,7 @@ export default function Farmers() {
       </section>
 
       {/* 2. SAGE: every approved farmer */}
-      <section className="page-band page-band--sage featured" id="our-farmers">
+      <section className="page-band page-band--sage featured ag-pattern" id="our-farmers">
         <div className="page-wrap">
           <div className="page-head">
             <h2>Our Partner Farmers</h2>
@@ -120,7 +120,7 @@ export default function Farmers() {
       </section>
 
       {/* 4. SAGE: Our Impact + Our Farming Practices */}
-      <section className="page-band page-band--sage-alt farmers-impact">
+      <section className="page-band page-band--sage-alt farmers-impact ag-pattern ag-pattern--alt">
         <div className="page-wrap">
           <div className="page-head">
             <h2>Our Impact</h2>

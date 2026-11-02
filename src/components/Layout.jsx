@@ -9,7 +9,7 @@ import { useScrollReveal } from '../lib/useScrollReveal'
 // The header floats over the page (transparent at the top, white after scrolling).
 // Pages whose first section is a full-width photo hero let that photo run under the header;
 // every other page gets top padding, so its content starts below the header.
-const HERO_PAGES = ['/', '/products', '/farmers', '/about', '/contact']
+const HERO_PAGES = ['/', '/products', '/farmers', '/about', '/contact', '/harvest']
 
 export default function Layout() {
   const { pathname } = useLocation()

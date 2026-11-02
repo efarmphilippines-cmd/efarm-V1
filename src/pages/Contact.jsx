@@ -212,7 +212,7 @@ export default function Contact() {
       </section>
 
       {/* 3. SAGE: FAQ + Our Location */}
-      <section className="page-band page-band--sage-alt help">
+      <section className="page-band page-band--sage-alt help ag-pattern ag-pattern--alt">
         <div className="page-wrap help__grid">
           <div className="faq">
             <div className="page-head">

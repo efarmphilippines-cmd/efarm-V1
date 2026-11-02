@@ -1,13 +1,20 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 import AccountMenu from './AccountMenu'
+import CartDrawer from './CartDrawer'
 import { useCart } from '../context/CartContext'
 import './Header.css'
 
 // The ONE shared site header, used by every public page through Layout.jsx.
 //   logo (left) · menu links (center) · cart, search, account (right)
-// On every page: transparent at the top, a white background fades in once the page is scrolled.
+// At the top of every page the bar is fully transparent. Once the page is scrolled it gets a
+// see-through sage tint with a light blur (.is-scrolled), so it stands apart from the content below.
+// At the top it also checks what is behind it: over a dark photo it switches to light text.
+// The cart icon opens the quick cart drawer (CartDrawer); the full Cart page is one click away.
 // Under 900 px the menu links move into a ☰ menu.
+// Photo strips and the footer are dark behind the bar: there the links turn light
+const DARK_SECTIONS = '.home-fresh, .home-banner, .ugly-banner, .pricing, .farmers-why, .about-impact, .shop-banner, .site-footer'
+
 const NAV_ITEMS = [
   { label: 'HOME', to: '/' },
   { label: 'PRODUCTS', to: '/products' },
@@ -20,27 +27,46 @@ export default function Header() {
   const [query, setQuery] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
+  const [onDark, setOnDark] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const [cartOpen, setCartOpen] = useState(false)
+  const closeCart = useCallback(() => setCartOpen(false), [])
   const searchRef = useRef(null)
   const navigate = useNavigate()
   const { pathname, search } = useLocation()
   const { count } = useCart()
   const cartLabel = count > 0 ? `Shopping cart, ${count} items` : 'Shopping cart'
 
-  // White background after the visitor scrolls a little (checked again on every page change)
+  // Which kind of background is behind the bar right now? (checked while scrolling, at most once per frame)
   useEffect(() => {
+    let frame = 0
     function check() {
+      frame = 0
+      const header = document.querySelector('.site-header')
+      const y = header ? header.getBoundingClientRect().height / 2 : 38
+      const behind = document.elementsFromPoint(window.innerWidth / 2, y).find((el) => !el.closest('.site-header'))
+      setOnDark(Boolean(behind?.closest(DARK_SECTIONS)))
       setScrolled(window.scrollY > 24)
     }
-    check()
-    window.addEventListener('scroll', check, { passive: true })
-    return () => window.removeEventListener('scroll', check)
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(check)
+    }
+    const timer = setTimeout(check, 50) // after the new page has drawn
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    return () => {
+      clearTimeout(timer)
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+    }
   }, [pathname])
 
   // Close the phone menu and search box whenever the page changes
   useEffect(() => {
     setMenuOpen(false)
     setSearchOpen(false)
+    setCartOpen(false)
   }, [pathname, search])
 
   // Escape closes the phone menu or the search box; clicking elsewhere closes the search box
@@ -75,9 +101,13 @@ export default function Header() {
     navigate(text ? `/products?q=${encodeURIComponent(text)}` : '/products')
   }
 
-  // Transparent at the top of any page, unless the menu or search box is open
-  const solid = scrolled || menuOpen || searchOpen
-  const classes = ['site-header', solid ? 'is-solid' : 'is-clear', menuOpen ? 'is-open' : '']
+  // Transparent at the top; a light sage tint once scrolled (the tint keeps dark text readable everywhere)
+  const classes = [
+    'site-header',
+    scrolled || menuOpen ? 'is-scrolled' : 'is-clear',
+    onDark && !scrolled && !menuOpen ? 'is-on-dark' : '',
+    menuOpen ? 'is-open' : '',
+  ]
 
   return (
     <header className={classes.join(' ').trim()}>
@@ -97,7 +127,21 @@ export default function Header() {
         </nav>
 
         <div className="site-header__actions">
-          <Link to="/cart" className="site-header__icon site-header__cart" aria-label={cartLabel}>
+          <Link
+            to="/cart"
+            className="site-header__icon site-header__cart"
+            aria-label={cartLabel}
+            aria-haspopup="dialog"
+            aria-expanded={cartOpen}
+            onClick={(event) => {
+              // Normal click opens the quick cart; Ctrl/Cmd-click still opens the Cart page in a new tab
+              if (event.metaKey || event.ctrlKey || event.shiftKey) return
+              event.preventDefault()
+              setMenuOpen(false)
+              setSearchOpen(false)
+              setCartOpen(true)
+            }}
+          >
             <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="9" cy="20" r="1.4" />
               <circle cx="18" cy="20" r="1.4" />
@@ -161,6 +205,7 @@ export default function Header() {
           </button>
         </div>
       </div>
+      <CartDrawer open={cartOpen} onClose={closeCart} />
     </header>
   )
 }

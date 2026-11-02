@@ -1,53 +1,167 @@
-/* Full Harvest Season Tracker page */
-.harvest {
-  margin: 36px auto 70px;
+/* Weather & Harvest Season Tracker, full page (/harvest).
+   Shared panels, forecast, timeline and advisory styles: components/WeatherWidgets.css.
+   Page building blocks (.page-band, .page-head, .ag-pattern): index.css. */
+
+/* the first band runs up under the transparent header */
+.harvest-weather {
+  padding-top: calc(var(--header-height) + clamp(28px, 4vw, 48px));
+}
+
+.harvest__back {
+  display: inline-block;
+  margin-bottom: 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--brand-700);
+}
+
+.harvest__back:hover,
+.harvest__back:focus-visible {
+  text-decoration: underline;
 }
 
 .harvest__title {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(30px, 2.4vw, 40px);
-  color: var(--green-dark);
-  margin: 0 0 4px;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: clamp(30px, 3.2vw, 42px);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--text);
 }
 
-.harvest__lead {
-  margin: 0 0 22px;
-}
-
+/* Weather grid: now + place on top, week across, advisory across */
 .harvest__grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-  gap: 24px;
-  align-items: start;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: stretch;
 }
 
-.harvest__sub {
+.harvest__week,
+.harvest__advisory {
+  grid-column: 1 / -1;
+}
+
+.harvest__map {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+}
+
+.harvest__place-name {
+  margin: 0;
   font-size: 15px;
-  margin: 14px 0 4px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.harvest__week .forecast li {
+  padding-block: 16px;
+}
+
+.harvest__week .forecast__icon {
+  font-size: 32px;
 }
 
 .harvest__rules {
-  margin-top: 14px;
+  padding: 12px 16px;
+  background: var(--cream-50);
+  border: 1px solid var(--line);
+  border-radius: 14px;
   font-size: 14px;
+  line-height: 1.55;
+  color: var(--text);
 }
 
 .harvest__rules summary {
   cursor: pointer;
   font-weight: 600;
+  color: var(--brand-700);
 }
 
 .harvest__rules ul {
   padding-left: 20px;
 }
 
-.harvest__list {
-  margin-top: 36px;
+/* ---------- Upcoming harvests ---------- */
+.harvest-summary {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.harvest-summary__item {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 16px 18px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--line);
+  border-left: 5px solid #c9cfc4;
+  border-radius: 16px;
+  font-size: 14px;
+  color: var(--text-soft);
+}
+
+.harvest-summary__item strong {
+  font-size: 26px;
+  color: var(--text);
+}
+
+.harvest-summary__item--now {
+  border-left-color: var(--btn-primary);
+}
+
+.harvest-summary__item--soon {
+  border-left-color: var(--gold-500);
+}
+
+.harvest__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 18px;
+  border: none;
+}
+
+.harvest__tabs .order-tab {
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--white);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.harvest__tabs .order-tab:hover {
+  background: var(--brand-100);
+}
+
+.harvest__tabs .order-tab.is-on {
+  background: var(--brand-700);
+  border-color: var(--brand-700);
+  color: var(--white);
+}
+
+.harvest__empty {
+  padding: 28px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px dashed var(--sage-200);
+  border-radius: 16px;
+  text-align: center;
 }
 
 .harvest-items {
   list-style: none;
-  margin: 0 0 12px;
+  margin: 0;
   padding: 0;
   display: grid;
   gap: 12px;
@@ -55,76 +169,95 @@
 
 .harvest-item {
   display: grid;
-  grid-template-columns: 150px minmax(0, 1fr) auto;
-  gap: 16px;
+  grid-template-columns: 140px minmax(0, 1.2fr) minmax(0, 1fr) auto;
   align-items: center;
-  border: 1px solid #ddd;
-  border-left: 6px solid #bbb;
-  border-radius: 12px;
-  padding: 14px 18px;
-  background: var(--white);
+  gap: 16px;
+  padding: 16px 20px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--line);
+  border-left: 5px solid #c9cfc4;
+  border-radius: 16px;
 }
 
 .harvest-item--now {
-  border-left-color: var(--green-bright);
+  border-left-color: var(--btn-primary);
 }
 
 .harvest-item--soon {
-  border-left-color: var(--yellow-button);
+  border-left-color: var(--gold-500);
 }
 
-.harvest-item__info p {
-  margin: 2px 0 0;
-  font-size: 14px;
-  color: #444;
+.harvest-item .status-pill {
+  justify-self: start;
+}
+
+.harvest-item p {
+  margin: 0;
 }
 
 .harvest-item__name {
-  font-weight: 600;
-  font-size: 17px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
 }
 
-.harvest-item__name:hover {
+.harvest-item__name:hover,
+.harvest-item__name:focus-visible {
+  color: var(--brand-700);
   text-decoration: underline;
 }
 
+.harvest-item__info p,
+.harvest-item__season {
+  font-size: 13.5px;
+  color: var(--text-soft);
+}
+
 .harvest-item__dates {
-  font-weight: 500;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
 }
 
 .harvest-item__stock {
-  margin: 0;
-  font-size: 14px;
-  color: var(--green-dark);
+  font-size: 13.5px;
   font-weight: 600;
+  color: var(--brand-700);
+  white-space: nowrap;
 }
 
-.harvest-badge {
-  display: inline-block;
-  text-align: center;
-  padding: 4px 10px;
-  border-radius: 20px;
+.harvest__help {
+  margin: 16px 0 0;
   font-size: 13px;
-  font-weight: 600;
-  background: #eee;
+  color: var(--text-soft);
 }
 
-.harvest-badge--now {
-  background: #e3f6dc;
-  color: var(--green-dark);
-}
-
-.harvest-badge--soon {
-  background: #fdf3c4;
-  color: #7a5b00;
-}
-
+/* ---------- Responsive ---------- */
 @media (max-width: 900px) {
   .harvest__grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .harvest-item {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 12px;
+  }
+  .harvest-item .status-pill {
+    grid-column: 1 / -1;
+  }
+  .harvest-item__when {
+    grid-column: 1;
+  }
+}
+
+@media (max-width: 560px) {
+  .harvest-summary {
     grid-template-columns: 1fr;
-    gap: 6px;
+    gap: 8px;
+  }
+  .harvest-summary__item {
+    padding: 12px 16px;
+  }
+  .harvest-summary__item strong {
+    font-size: 22px;
   }
 }

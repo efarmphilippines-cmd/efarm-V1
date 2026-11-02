@@ -51,7 +51,7 @@ export default function About() {
       </section>
 
       {/* 2. SAGE: who we are (points + Our Promise) and Mission, Vision & Values */}
-      <section className="page-band page-band--sage purpose">
+      <section className="page-band page-band--sage purpose ag-pattern">
         <div className="page-wrap">
           <div className="about-intro">
             <div>
@@ -124,7 +124,7 @@ export default function About() {
       </section>
 
       {/* 4. SAGE: Farm-to-Table Journey */}
-      <section className="page-band page-band--sage-alt journey">
+      <section className="page-band page-band--sage-alt journey ag-pattern ag-pattern--alt">
         <div className="page-wrap">
           <div className="page-head page-head--center">
             <h2>Farm-to-Table Journey</h2>

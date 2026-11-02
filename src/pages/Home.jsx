@@ -4,7 +4,8 @@ import FarmerAvatar from '../components/FarmerAvatar'
 import { useFarmers } from '../lib/useFarmers'
 import { farmerBadges } from '../lib/profiles'
 import WhyChoose from '../components/WhyChoose'
-import { useWeather, useHarvest, CurrentWeather, AdvisoryList, WeatherCredit } from '../components/WeatherWidgets'
+import { useWeather, useHarvest, CurrentWeather, AdvisoryList, Forecast, HarvestTimeline, WeatherCredit } from '../components/WeatherWidgets'
+import { formatDate } from '../lib/orders'
 import './Home.css'
 
 // Home page. Figma frame: Home (node 161:1669), refreshed for the UI update.
@@ -63,65 +64,58 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 2. SAGE: Harvest Season Tracker + Advisory Alert */}
-      <section className="home-band home-band--sage home-tracker">
-        <div className="home-wrap home-tracker__grid">
-          <article className="tracker-card">
-            <header className="tracker-card__head">
-              <span className="tracker-card__icon">
-                <img src="/images/home/icon-harvest.png" alt="" />
-              </span>
+      {/* 2. SAGE: Weather & Harvest Season Tracker (live Open-Meteo weather + farmers' harvest dates) */}
+      <section className="home-band home-band--sage home-tracker ag-pattern">
+        <div className="home-wrap">
+          <div className="tracker-head">
+            <div>
               <h2>Harvest Season Tracker</h2>
-            </header>
-
-            <div className="tracker-card__body tracker-card__body--split">
-              <div className="weather">
-                <h3>Weather Tracker</h3>
-                <img src="/images/home/weather-map.jpg" alt="Map of Pangasinan" className="weather__map" />
-                <Link to="/harvest" className="btn btn--white weather__more">
-                  View Full Tracker <span aria-hidden="true">→</span>
-                </Link>
-              </div>
-
-              <div className="timeline">
-                <h3>Upcoming Events (Timeline)</h3>
-                {/* Live weather from Open-Meteo (never made-up readings) */}
-                <CurrentWeather weather={weather} compact />
-                {harvest.state === 'ready' && upcoming.length === 0 && (
-                  <p className="weather-status">No harvest dates listed yet. Farmers add them to their products.</p>
-                )}
-                {harvest.state === 'error' && <p className="weather-status">Harvest dates could not be loaded.</p>}
-                {upcoming.length > 0 && (
-                  <ol className="timeline__list">
-                    {upcoming.map((item) => (
-                      <li key={item.id} className={item.status.key === 'now' ? 'is-highlight' : ''}>
-                        <span className="timeline__stage">{item.name} · {item.farmName}</span>
-                        <span className="timeline__dates">{item.status.label}</span>
-                      </li>
-                    ))}
-                  </ol>
-                )}
-                <WeatherCredit />
-              </div>
+              <p>Live weather for Brgy. Binday and when each crop will be ready.</p>
             </div>
-          </article>
+            <Link to="/harvest" className="btn page-btn page-btn--secondary page-btn--small weather__more">
+              View Full Tracker <span aria-hidden="true">→</span>
+            </Link>
+          </div>
 
-          <article className="tracker-card">
-            <header className="tracker-card__head">
-              <span className="tracker-card__icon">
-                <img src="/images/home/icon-advisory.png" alt="" />
-              </span>
-              <h2>Advisory Alert</h2>
-            </header>
+          <div className="tracker-grid">
+            <article className="tracker-panel tracker-panel--weather" aria-labelledby="home-weather-title">
+              <h3 id="home-weather-title" className="tracker-panel__title">
+                <span className="tracker-panel__icon"><img src="/images/home/icon-weather.png" alt="" /></span>
+                Weather now
+              </h3>
+              <CurrentWeather weather={weather} />
+              {weather.state === 'ready' && <p className="tracker-panel__sub">Next days</p>}
+              <Forecast weather={weather} limit={4} />
+              <WeatherCredit />
+            </article>
 
-            <div className="tracker-card__body">
-              <h3>High Priority Alerts (List)</h3>
+            <article className="tracker-panel" aria-labelledby="home-harvest-title">
+              <h3 id="home-harvest-title" className="tracker-panel__title">
+                <span className="tracker-panel__icon"><img src="/images/home/icon-harvest.png" alt="" /></span>
+                Upcoming harvests
+              </h3>
+              {harvest.state === 'loading' && <p className="weather-status">Loading harvest dates…</p>}
+              {harvest.state === 'ready' && upcoming.length === 0 && (
+                <p className="weather-status">No harvest dates listed yet. Farmers add them to their products.</p>
+              )}
+              {harvest.state === 'error' && <p className="weather-status">Harvest dates could not be loaded.</p>}
+              {upcoming.length > 0 && <HarvestTimeline items={upcoming} formatDate={formatDate} />}
+              {harvest.items.length > upcoming.length && (
+                <Link to="/harvest" className="tracker-panel__more">See all {harvest.items.length} harvests →</Link>
+              )}
+            </article>
+
+            <article className="tracker-panel" aria-labelledby="home-advisory-title">
+              <h3 id="home-advisory-title" className="tracker-panel__title">
+                <span className="tracker-panel__icon"><img src="/images/home/icon-advisory.png" alt="" /></span>
+                Farm advisory
+              </h3>
               <AdvisoryList weather={weather} />
               <p className="weather-credit">
                 Rule-based guide from the live forecast, not an official PAGASA warning. <Link to="/harvest">How it works</Link>
               </p>
-            </div>
-          </article>
+            </article>
+          </div>
         </div>
       </section>
 
@@ -153,7 +147,7 @@ export default function Home() {
       </section>
 
       {/* 4. SAGE: Meet Our Trusted Farmers */}
-      <section className="home-band home-band--sage-alt home-farmers">
+      <section className="home-band home-band--sage-alt home-farmers ag-pattern ag-pattern--alt">
         <div className="home-wrap">
           <div className="home-head home-head--center">
             <h2>Meet Our Trusted Farmers</h2>
@@ -201,7 +195,7 @@ export default function Home() {
       </div>
 
       {/* 6. SAGE: Why choose eFarm? + Ready to shop (newsletter form replaced by a button, decision F4) */}
-      <section className="home-band home-band--sage home-why">
+      <section className="home-band home-band--sage home-why ag-pattern">
         <div className="home-wrap">
           <WhyChoose title="Why choose eFarm?" plain />
           <div className="home-cta">

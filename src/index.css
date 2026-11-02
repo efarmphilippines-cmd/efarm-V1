@@ -457,3 +457,39 @@ button {
   box-shadow: var(--shadow-soft);
 }
 
+
+/* ======================================================================
+   Faint embossed farm texture (palay, mais, monggo, leaves, sprouts, trees)
+   An extra layer ON TOP of a section's gradient; the gradient itself is unchanged.
+   A seamless repeating watermark: thin light and sage edges make the icons look pressed into the background.
+   Used only on chosen sections (add the class "ag-pattern").
+   ====================================================================== */
+.ag-pattern {
+  position: relative;
+  isolation: isolate;
+}
+
+.ag-pattern::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url('/images/pattern-farm.svg');
+  background-size: 480px 400px;
+  background-position: 37px 11px;
+  /* evenly spread; only slightly softer in the middle where most text sits */
+  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, rgba(0, 0, 0, 0.65) 0%, #000 100%);
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, rgba(0, 0, 0, 0.65) 0%, #000 100%);
+}
+
+/* the mirrored sections shift the texture so neighbouring sections never line up */
+.ag-pattern--alt::before {
+  background-position: 251px 193px;
+}
+
+@media (max-width: 640px) {
+  .ag-pattern::before {
+    background-size: 360px 300px; /* a little smaller on phones */
+  }
+}
