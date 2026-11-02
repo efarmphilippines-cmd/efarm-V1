@@ -1,7 +1,7 @@
 import { Link, Navigate, useLocation } from 'react-router'
 import { useAuth } from '../context/AuthContext'
 
-// Protects a page. Logged-out visitors are sent to Login (and come back afterwards).
+// Protects a page. Logged-out visitors are sent to Sign In (admin pages: Administrator Sign In) and come back afterwards.
 // Users with the wrong role see a short "no access" message.
 // The database (RLS) protects the DATA too; this only keeps the screens tidy.
 export default function RequireRole({ roles, children }) {
@@ -14,7 +14,9 @@ export default function RequireRole({ roles, children }) {
 
   if (!session) {
     const next = encodeURIComponent(location.pathname + (location.search || ''))
-    return <Navigate to={`/login?next=${next}`} replace />
+    // Admin pages send logged-out visitors to the separate Administrator Sign In page
+    const loginPage = location.pathname.startsWith('/admin') ? '/admin/login' : '/login'
+    return <Navigate to={`${loginPage}?next=${next}`} replace />
   }
 
   if (!profile) {

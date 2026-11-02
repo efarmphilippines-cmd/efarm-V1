@@ -1,24 +1,25 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
-import AuthScreen, { AuthField, RoleSwitch } from '../components/AuthScreen'
+import AuthScreen, { AuthField } from '../components/AuthScreen'
 import { checkEmail, checkLoginPassword } from '../lib/validate'
 import { supabase, setRememberMe } from '../lib/supabase'
 import { useAuth, homeFor, friendlyAuthError } from '../context/AuthContext'
 
-// Login page. Figma: Login Page (Consumer) 86:669 and Login Page (Farmer) 86:491.
-// /login?role=farmer shows the farmer version; anything else shows the consumer version.
-// The switch only changes the screen: where you go after logging in depends on the role
-// saved in the database, so nobody can log in "as" a role they do not have.
+// Sign In page for Farmers and Consumers (one form for both).
+// Nobody picks "Farmer" or "Consumer" here: after Supabase checks the email and password,
+// we read that user's row in the profiles table (user_role + account_status) and send them
+// to the right place with homeFor(). The browser never decides the role, and the database
+// (RLS + the profile trigger) stops anyone from changing their own role.
+// Administrators have their own page: /admin/login ("Sign in as admin →" below the form).
+// Old links like /login?role=farmer still work (the role part is simply ignored).
 // Decision F2: people log in with their EMAIL.
-const BLOCKED = {
+export const BLOCKED = {
   rejected: 'Your farmer application was not approved. Please contact eFarm if you think this is a mistake.',
   suspended: 'Your account is suspended. Please contact eFarm for help.',
 }
 
 export default function Login() {
-  const [searchParams, setSearchParams] = useSearchParams()
-  const role = searchParams.get('role') === 'farmer' ? 'farmer' : 'consumer'
-  const isFarmer = role === 'farmer'
+  const [searchParams] = useSearchParams()
   const next = safeNext(searchParams.get('next'))
 
   const { session, profile, loading, signOut } = useAuth()
@@ -36,12 +37,9 @@ export default function Login() {
     return <Navigate to={next || homeFor(profile)} replace />
   }
 
-  function changeRole(nextRole) {
-    const params = new URLSearchParams({ role: nextRole })
-    if (next) params.set('next', next)
-    setSearchParams(params)
-    setErrors({})
-    setNotice(null)
+  // Typing clears that box's old error
+  function clearError(field) {
+    if (errors[field]) setErrors((current) => ({ ...current, [field]: '' }))
   }
 
   async function handleSubmit(event) {
@@ -64,6 +62,7 @@ export default function Login() {
       return
     }
 
+    // The account type comes from the DATABASE (profiles.user_role), not from anything on this page
     const { data: userProfile } = await supabase.from('profiles').select('*').eq('user_id', data.user.id).maybeSingle()
     if (!userProfile) {
       await signOut()
@@ -83,19 +82,18 @@ export default function Login() {
 
   return (
     <AuthScreen
-      role={role}
       titleTop="Welcome Back"
       titleBefore="to "
       titleHighlight="eFarm!"
-      lead={isFarmer ? 'Let’s continue growing a better tomorrow.' : 'Sign in to your account and discover fresh local produce from trusted farmers.'}
+      lead="Sign in to shop fresh local produce or manage your farm. We’ll take you to the right place for your account."
     >
       <form className="auth-form" onSubmit={handleSubmit} noValidate>
         <div className="auth-form__head">
           <h2>
-            {isFarmer ? 'Login as a Farmer' : 'Login as a Consumer'}
+            Sign In
             <img src="/images/auth/icon-sprout.png" alt="" className="auth-sprout" />
           </h2>
-          <p>{isFarmer ? 'Access your account to manage your farm and stay connected.' : 'Access your account to shop fresh produce and track your orders.'}</p>
+          <p>Use the email and password you registered with.</p>
         </div>
 
         <AuthField
@@ -106,7 +104,7 @@ export default function Login() {
           autoComplete="email"
           placeholder="Enter your email address"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(e) => { setEmail(e.target.value); clearError('email') }}
           error={errors.email}
         />
         <AuthField
@@ -117,7 +115,7 @@ export default function Login() {
           autoComplete="current-password"
           placeholder="Enter your password"
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          onChange={(e) => { setPassword(e.target.value); clearError('password') }}
           error={errors.password}
         />
 
@@ -126,21 +124,13 @@ export default function Login() {
             <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
             Remember me
           </label>
-          <Link to="/forgot-password" className="auth-link">Forgot Password</Link>
+          <Link to="/forgot-password" className="auth-link">Forgot password?</Link>
         </div>
 
-        {/* Figma: the farmer version has two buttons, the consumer version one wide button */}
         <div className="auth-form__buttons">
-          {isFarmer ? (
-            <>
-              <button type="submit" className="auth-btn" disabled={busy}>{busy ? 'Logging in…' : 'Login'}</button>
-              <Link to="/" className="auth-btn">Back to Home</Link>
-            </>
-          ) : (
-            <button type="submit" className="auth-btn auth-btn--wide" disabled={busy}>
-              {busy ? 'Logging in…' : 'Log in to your Account'}
-            </button>
-          )}
+          <button type="submit" className="auth-btn auth-btn--wide" disabled={busy}>
+            {busy ? 'Signing in…' : 'Sign In'}
+          </button>
         </div>
 
         {notice && (
@@ -149,18 +139,22 @@ export default function Login() {
           </p>
         )}
 
-        <p className="auth-or"><span>OR</span></p>
         <p className="auth-switch">
-          Don’t have an account? <Link to={`/register?role=${role}`}>Sign up</Link>
+          Don’t have an account? <Link to="/register">Create one</Link>
         </p>
-        <RoleSwitch role={role} onChange={changeRole} />
+
+        <div className="auth-admin">
+          <Link to={next.startsWith('/admin') ? `/admin/login?next=${encodeURIComponent(next)}` : '/admin/login'} className="auth-admin-link">
+            Sign in as admin <span className="auth-admin-link__arrow" aria-hidden="true">→</span>
+          </Link>
+        </div>
       </form>
     </AuthScreen>
   )
 }
 
 // Only allow going back to a page on THIS website after login
-function safeNext(value) {
+export function safeNext(value) {
   if (!value || !value.startsWith('/') || value.startsWith('//')) return ''
   return value
 }

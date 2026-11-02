@@ -3,19 +3,20 @@ import { Link } from 'react-router'
 import { PASSWORD_RULES } from '../lib/validate'
 import './AuthScreen.css'
 
-// Shared frame for the Login and Register pages (Figma: Login Page / Registration Page,
-// Consumer and Farmer versions). Left side: logo, welcome text and 3 feature cards.
-// Right side: the green glass form card passed in as children.
+// Shared frame for Sign In, Admin Sign In, Register and the password pages.
+// Left side: logo, welcome text and 3 feature cards. Right side: the form card passed in as children.
+// The background photo is unchanged (the farmer photo is used for the farmer registration form).
 const FEATURES = [
   { title: 'Fresh & Quality', text: 'Direct from local farmers to your doorstep.', icon: '/images/auth/feature-fresh.png' },
   { title: 'Safe & Secure', text: 'Verified users and secure transactions.', icon: '/images/auth/feature-secure.png' },
   { title: 'Support Local', text: 'Empowering farmers, strengthening communities.', icon: '/images/auth/feature-local.png' },
 ]
 
-export default function AuthScreen({ role = 'consumer', titleTop, titleBefore = '', titleHighlight, lead, children }) {
-  // Farmer screens use a different background photo in Figma
+// variant: 'default' | 'admin' (admin = a slightly different card with an "Administrator" identity and no feature cards)
+export default function AuthScreen({ role = 'consumer', variant = 'default', titleTop, titleBefore = '', titleHighlight, lead, wide = false, children }) {
+  const classes = ['auth', role === 'farmer' ? 'auth--farmer' : '', variant === 'admin' ? 'auth--admin' : '', wide ? 'auth--wide' : '']
   return (
-    <div className={role === 'farmer' ? 'auth auth--farmer' : 'auth'}>
+    <div className={classes.filter(Boolean).join(' ')}>
       <div className="auth__frame">
         <div className="auth__side">
           <Link to="/" className="auth__logo" aria-label="eFarm home">
@@ -28,17 +29,19 @@ export default function AuthScreen({ role = 'consumer', titleTop, titleBefore = 
             <span>{titleHighlight}</span>
           </h1>
           <p className="auth__lead">{lead}</p>
-          <ul className="auth__features">
-            {FEATURES.map((feature) => (
-              <li key={feature.title}>
-                <img src={feature.icon} alt="" />
-                <div>
-                  <h2>{feature.title}</h2>
-                  <p>{feature.text}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
+          {variant !== 'admin' && (
+            <ul className="auth__features">
+              {FEATURES.map((feature) => (
+                <li key={feature.title}>
+                  <img src={feature.icon} alt="" />
+                  <div>
+                    <h2>{feature.title}</h2>
+                    <p>{feature.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
         <div className="auth__card">{children}</div>
       </div>
@@ -130,35 +133,10 @@ function EyeOffIcon() {
   )
 }
 
-// The "Farmers / Consumer" round buttons at the bottom of every form
-export function RoleSwitch({ role, onChange }) {
-  return (
-    <fieldset className="role-switch">
-      <legend className="sr-only">I am a</legend>
-      {[
-        { value: 'farmer', label: 'Farmers' },
-        { value: 'consumer', label: 'Consumer' },
-      ].map((option) => (
-        <label key={option.value} className={role === option.value ? 'is-on' : ''}>
-          <input
-            type="radio"
-            name="role"
-            value={option.value}
-            checked={role === option.value}
-            onChange={() => onChange(option.value)}
-          />
-          <span className="role-switch__dot" aria-hidden="true" />
-          {option.label}
-        </label>
-      ))}
-    </fieldset>
-  )
-}
-
 // Tractor icon from the free Lucide icon set (ISC licence), same as Figma "lucide:tractor"
 export function TractorIcon() {
   return (
-    <svg className="auth-tractor" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg className="auth-tractor" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="m10 11 11 .9a1 1 0 0 1 .8 1.1l-.665 4.158a1 1 0 0 1-.988.842H20" />
       <path d="M16 18h-5" />
       <path d="M18 5a1 1 0 0 0-1 1v5.573" />
@@ -168,6 +146,41 @@ export function TractorIcon() {
       <path d="M8 10.1V4" />
       <circle cx="18" cy="18" r="2" />
       <circle cx="7" cy="15" r="5" />
+    </svg>
+  )
+}
+
+// Shopping basket icon (Lucide "shopping-basket", ISC licence) for the Consumer card
+export function BasketIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m15 11-1 9" />
+      <path d="m19 11-4-7" />
+      <path d="M2 11h20" />
+      <path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4" />
+      <path d="M4.5 15.5h15" />
+      <path d="m5 11 4-7" />
+      <path d="m9 11 1 9" />
+    </svg>
+  )
+}
+
+// Shield icon (Lucide "shield-check", ISC licence) for the Admin Sign In card
+export function ShieldIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+      <path d="m9 12 2 2 4-4" />
+    </svg>
+  )
+}
+
+// Small "← Back" arrow used on Back links
+export function ArrowLeft() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M19 12H5" />
+      <path d="m12 19-7-7 7-7" />
     </svg>
   )
 }

@@ -11,6 +11,7 @@ import Contact from './pages/Contact'
 import Cart from './pages/Cart'
 import Harvest from './pages/Harvest'
 import Login from './pages/Login'
+import AdminLogin from './pages/AdminLogin'
 import Register from './pages/Register'
 import NotFound from './pages/NotFound'
 import ConnectionCheck from './pages/ConnectionCheck'
@@ -81,6 +82,7 @@ export default function App() {
             </Route>
             {/* Login and Register are full-screen in Figma, so they sit outside <Layout> (no header or footer) */}
             <Route path="/login" element={<Login />} />
+            <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/register" element={<Register />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
