@@ -3,6 +3,7 @@ import { WHY_FARMERS, IMPACT, PRACTICES } from '../data/farmers'
 import FarmerAvatar from '../components/FarmerAvatar'
 import { useFarmers } from '../lib/useFarmers'
 import { farmerBadges } from '../lib/profiles'
+import { farmArea } from '../lib/farmer'
 import './Farmers.css'
 
 // Farmers page (farm-to-table transparency). Figma frame: Farmer (node 174:444), refreshed for the UI update.
@@ -55,7 +56,7 @@ export default function Farmers() {
           {farmers.length > 0 && (
             <ul className="featured__cards">
               {farmers.map((farmer) => {
-                const place = [farmer.farm_name, farmer.farm_location].filter(Boolean).join(' · ')
+                const place = [farmer.farm_name, farmArea(farmer) || farmer.farm_location].filter(Boolean).join(' · ')
                 return (
                   <li key={farmer.user_id} className="featured-card">
                     <div className="featured-card__top">
@@ -83,7 +84,10 @@ export default function Farmers() {
                     {farmer.bio && <p className="featured-card__bio">{farmer.bio}</p>}
 
                     <div className="featured-card__actions">
-                      <Link to={`/products?farmer=${farmer.user_id}`} className="btn page-btn page-btn--primary page-btn--small">
+                      <Link to={`/farmers/view?id=${farmer.user_id}`} className="btn page-btn page-btn--primary page-btn--small">
+                        View Profile
+                      </Link>
+                      <Link to={`/products?farmer=${farmer.user_id}`} className="featured-card__contact">
                         View Products
                       </Link>
                       {/* Figma says "Contact via Facebook"; changed per decision F6 (no Facebook data) */}

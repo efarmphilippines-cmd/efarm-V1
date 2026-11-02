@@ -5,15 +5,17 @@ import { fetchNotifications, listenForNotifications, markRead, mergeNotification
 import { formatDateTime, orderNumber } from '../lib/orders'
 import './NotificationBell.css'
 
-// Bell in the header for CONSUMERS (buyer accounts) only.
-// Shows notifications the database created when an order really changed:
-// "payment marked as paid" and "order confirmed by the farmer" (see lib/notifications.js).
+// Bell in the header for CONSUMERS and FARMERS.
+// Shows notifications the database created when an order really changed (see lib/notifications.js):
+//   consumers: payment marked as paid, order confirmed
+//   farmers:   new order, GCash reference sent, payment marked as paid by an admin, order cancelled
 // Updates live (Supabase Realtime), when the tab is opened again, and every minute as a backup.
 const REFRESH_MS = 60000
 
 export default function NotificationBell() {
   const { profile } = useAuth()
   const userId = profile?.user_id
+  const isFarmer = profile?.user_role === 'farmer'
   const navigate = useNavigate()
   const [items, setItems] = useState([])
   const [state, setState] = useState('loading')
@@ -82,7 +84,7 @@ export default function NotificationBell() {
   function openOrder(note) {
     markAsRead(note.is_read ? [] : [note.notification_id])
     setOpen(false)
-    navigate(`/orders/view?id=${note.order_id}`)
+    navigate(isFarmer ? `/farmer/orders/view?id=${note.order_id}` : `/orders/view?id=${note.order_id}`)
   }
 
   const label = unread.length > 0 ? `Notifications, ${unread.length} unread` : 'Notifications'
@@ -131,19 +133,21 @@ export default function NotificationBell() {
                 <svg width="20" height="20" viewBox="0 0 24 24"><path d="M10.27 21a2 2 0 0 0 3.46 0" /><path d="M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33" /></svg>
               </span>
               <strong>No notifications yet</strong>
-              <p>We’ll let you know here when a farmer confirms your order or marks your payment as paid.</p>
+              <p>{isFarmer
+                ? 'We’ll let you know here when a buyer orders from you, sends a GCash reference or cancels an order.'
+                : 'We’ll let you know here when a farmer confirms your order or marks your payment as paid.'}</p>
             </div>
           ) : (
             <ul className="notif__list">
               {items.map((note) => (
                 <li key={note.notification_id} className={note.is_read ? 'notif__item' : 'notif__item is-unread'}>
                   <span className={`notif__kind notif__kind--${note.kind}`} aria-hidden="true">
-                    {note.kind === 'payment_paid' ? <PesoIcon /> : <CheckIcon />}
+                    {KIND[note.kind]?.icon === 'peso' ? <PesoIcon /> : KIND[note.kind]?.icon === 'cart' ? <CartIcon /> : KIND[note.kind]?.icon === 'x' ? <XIcon /> : <CheckIcon />}
                   </span>
                   <div className="notif__body">
                     <div className="notif__top">
                       <p className="notif__title">
-                        {note.kind === 'payment_paid' ? 'Payment marked as paid' : 'Order confirmed'}
+                        {KIND[note.kind]?.title ?? 'Order update'}
                         {!note.is_read && <span className="sr-only"> (unread)</span>}
                       </p>
                       <time className="notif__time" dateTime={note.created_at}>{formatDateTime(note.created_at)}</time>
@@ -166,10 +170,37 @@ export default function NotificationBell() {
             </ul>
           )}
 
-          <Link to="/orders" className="notif__footer" onClick={() => setOpen(false)}>See all my orders</Link>
+          <Link to={isFarmer ? '/farmer/orders' : '/orders'} className="notif__footer" onClick={() => setOpen(false)}>{isFarmer ? 'See all orders' : 'See all my orders'}</Link>
         </div>
       )}
     </div>
+  )
+}
+
+const KIND = {
+  payment_paid: { title: 'Payment marked as paid', icon: 'peso' },
+  order_confirmed: { title: 'Order confirmed', icon: 'check' },
+  new_order: { title: 'New order received', icon: 'cart' },
+  gcash_reference: { title: 'GCash reference received', icon: 'peso' },
+  farmer_payment_paid: { title: 'Payment marked as paid', icon: 'peso' },
+  order_cancelled: { title: 'Order cancelled', icon: 'x' },
+}
+
+function CartIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="9" cy="20" r="1.3" />
+      <circle cx="18" cy="20" r="1.3" />
+      <path d="M2.5 3h2.6l2.4 12h11.2l2-8.5H6.3" />
+    </svg>
+  )
+}
+
+function XIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M18 6 6 18M6 6l12 12" />
+    </svg>
   )
 }
 

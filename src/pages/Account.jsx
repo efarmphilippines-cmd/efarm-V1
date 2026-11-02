@@ -9,6 +9,7 @@ import { Link } from 'react-router'
 import AddressFields from '../components/AddressFields'
 import { addressFromProfile, addressToColumns, checkAddress, legacyAddress, EMPTY_ADDRESS, sameAddress } from '../lib/address'
 import ConsumerAccount from './ConsumerAccount'
+import FarmerAccount from './FarmerAccount'
 import './Dashboard.css'
 import './FarmerProducts.css'
 
@@ -18,10 +19,12 @@ import './FarmerProducts.css'
 export const ROLE_LABEL = { buyer: 'Buyer (Consumer)', farmer: 'Farmer', admin: 'Admin' }
 export const STATUS_LABEL = { active: 'Active', pending: 'Waiting for approval', rejected: 'Not approved', suspended: 'Suspended' }
 
-// Consumers get the sectioned account page (ConsumerAccount.jsx); farmers and admins keep this form.
+// Consumers get ConsumerAccount.jsx, farmers get FarmerAccount.jsx (My Profile); admins keep this form.
 export default function Account() {
   const { profile } = useAuth()
-  return profile.user_role === 'buyer' ? <ConsumerAccount /> : <StaffAccount />
+  if (profile.user_role === 'buyer') return <ConsumerAccount />
+  if (profile.user_role === 'farmer') return <FarmerAccount />
+  return <StaffAccount />
 }
 
 function StaffAccount() {

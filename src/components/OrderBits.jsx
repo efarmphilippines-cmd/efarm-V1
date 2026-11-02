@@ -141,7 +141,9 @@ export function RepurchaseButton({ order, compact = false }) {
 
 // Timeline built ONLY from what the database recorded. Payment and confirmation are separate steps:
 // each shows its own state and time, in whatever order they happened.
-export function OrderTimeline({ order }) {
+// viewer: 'buyer' (default) or 'farmer' — only the helper notes under each step change.
+export function OrderTimeline({ order, viewer = 'buyer' }) {
+  const farmerView = viewer === 'farmer'
   const cancelled = order.order_status === 'Cancelled'
   const confirmed = order.order_status === 'Confirmed' || order.order_status === 'Completed' || Boolean(order.confirmed_at)
   const paid = order.payment_status === 'Paid'
@@ -155,18 +157,18 @@ export function OrderTimeline({ order }) {
       title: 'Order confirmed',
       state: confirmed ? 'done' : cancelled ? 'skipped' : 'waiting',
       time: when(order.confirmed_at, confirmed),
-      note: !confirmed && !cancelled ? 'Waiting for the farmer' : !confirmed && cancelled ? 'Not confirmed' : '',
+      note: !confirmed && !cancelled ? (farmerView ? 'Waiting for you to confirm' : 'Waiting for the farmer') : !confirmed && cancelled ? 'Not confirmed' : '',
     },
     {
       key: 'paid',
       title: 'Payment marked as paid',
       state: paid ? 'done' : cancelled ? 'skipped' : 'waiting',
       time: when(order.paid_at, paid),
-      note: paid ? '' : cancelled ? 'No payment recorded' : order.payment_method === 'GCash' ? 'The farmer checks your GCash reference' : 'Paid in cash on delivery or pickup',
+      note: paid ? '' : cancelled ? 'No payment recorded' : order.payment_method === 'GCash' ? (farmerView ? 'Check the buyer’s GCash reference in your GCash app' : 'The farmer checks your GCash reference') : (farmerView ? 'Collect the cash on delivery or pickup' : 'Paid in cash on delivery or pickup'),
     },
     cancelled
       ? { key: 'cancelled', title: 'Cancelled', state: 'cancelled', time: when(order.cancelled_at, true) }
-      : { key: 'completed', title: 'Completed', state: completed ? 'done' : 'waiting', time: when(order.completed_at, completed), note: completed ? '' : 'Picked up or delivered' },
+      : { key: 'completed', title: 'Completed', state: completed ? 'done' : 'waiting', time: when(order.completed_at, completed), note: completed ? '' : farmerView ? 'Mark completed after pickup or delivery' : 'Picked up or delivered' },
   ]
 
   return (

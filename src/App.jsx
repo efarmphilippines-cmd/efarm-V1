@@ -26,6 +26,9 @@ import Checkout from './pages/Checkout'
 import OrderConfirmation from './pages/OrderConfirmation'
 import MyOrders from './pages/MyOrders'
 import FarmerOrders from './pages/FarmerOrders'
+import FarmerOrderDetails from './pages/FarmerOrderDetails'
+import FarmerAccount, { FarmerSettings } from './pages/FarmerAccount'
+import FarmerProfile from './pages/FarmerProfile'
 import AdminMarketPrices from './pages/AdminMarketPrices'
 import AdminOrders from './pages/AdminOrders'
 import AdminReports from './pages/AdminReports'
@@ -52,6 +55,7 @@ export default function App() {
               <Route path="/" element={<Home />} />
               <Route path="/products" element={<Products />} />
               <Route path="/farmers" element={<Farmers />} />
+              <Route path="/farmers/view" element={<FarmerProfile />} />
               <Route path="/about" element={<About />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/cart" element={<Cart />} />
@@ -66,7 +70,10 @@ export default function App() {
               <Route path="/account/setup" element={<RequireRole roles={['buyer']}><ProfileSetup /></RequireRole>} />
               <Route path="/farmer" element={<RequireRole roles={['farmer']}><FarmerDashboard /></RequireRole>} />
               <Route path="/farmer/orders" element={<RequireRole roles={['farmer']}><FarmerOrders /></RequireRole>} />
+              <Route path="/farmer/orders/view" element={<RequireRole roles={['farmer']}><FarmerOrderDetails /></RequireRole>} />
               <Route path="/farmer/products" element={<RequireRole roles={['farmer']}><FarmerProducts /></RequireRole>} />
+              <Route path="/farmer/profile" element={<RequireRole roles={['farmer']}><FarmerAccount /></RequireRole>} />
+              <Route path="/farmer/settings" element={<RequireRole roles={['farmer']}><FarmerSettings /></RequireRole>} />
               {/* Developer-only Supabase check: exists during `npm run dev`, not on the live website */}
               {import.meta.env.DEV && <Route path="/check" element={<ConnectionCheck />} />}
               <Route path="*" element={<NotFound />} />

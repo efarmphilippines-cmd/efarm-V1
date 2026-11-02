@@ -191,7 +191,7 @@ export default function Header() {
           </div>
 
           {/* Consumers: order and payment notifications */}
-          {isConsumer && <NotificationBell />}
+          {(isConsumer || profile?.user_role === 'farmer') && <NotificationBell />}
 
           <AccountMenu />
 

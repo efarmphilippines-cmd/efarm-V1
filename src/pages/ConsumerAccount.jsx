@@ -207,7 +207,7 @@ function AddressSection({ profile }) {
 // ---------- C. Security and password ----------
 // 1. The current password is checked by Supabase Auth (signing in again with it).
 // 2. Then Supabase Auth changes the password. eFarm's own tables never see or store it.
-function SecuritySection({ profile }) {
+export function SecuritySection({ profile }) {
   const [current, setCurrent] = useState('')
   const [next, setNext] = useState('')
   const [confirm, setConfirm] = useState('')
