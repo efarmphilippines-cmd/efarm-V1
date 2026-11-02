@@ -1,73 +1,76 @@
-/* Profile Setup (consumers) */
-.setup__grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
-  gap: 24px;
-  align-items: start;
+/* Profile Setup (consumers): one centred column, one framed form */
+.setup {
+  --cf-max: 760px;
 }
 
-.setup__actions .cf-btn {
-  min-width: 180px;
-}
-
-.setup__actions + .cf-hint {
-  margin-top: 12px;
-}
-
-.setup__aside {
-  position: sticky;
-  top: calc(var(--header-height) + 20px);
-  padding: 22px;
-  border-radius: 20px;
-  background: linear-gradient(160deg, #2f6b3a, #24502d);
-  color: var(--white);
-  box-shadow: 0 12px 30px rgba(31, 42, 28, 0.18);
-}
-
-.setup__aside ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 18px;
-}
-
-.setup__aside li {
+.setup__perks {
   display: flex;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-.setup__icon {
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.14);
-  font-size: 18px;
+.setup__perks li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 8px;
+  border: 1px solid var(--cf-border);
+  border-radius: 999px;
+  background: rgba(255, 253, 246, 0.6);
+  font-size: 12.5px;
+  color: var(--text-soft);
 }
 
-.setup__aside strong {
-  font-size: 15px;
+.setup__perks svg {
+  color: var(--btn-primary);
 }
 
-.setup__aside p {
-  margin: 3px 0 0;
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: rgba(255, 255, 255, 0.85);
+.setup__foot {
+  padding: 16px clamp(18px, 2.2vw, 26px);
+  background: rgba(244, 241, 226, 0.45);
+  border-radius: 0 0 var(--cf-radius) var(--cf-radius);
 }
 
-@media (max-width: 900px) {
-  .setup__grid {
-    grid-template-columns: minmax(0, 1fr);
+.setup__foot .cf-note {
+  margin-bottom: 12px;
+}
+
+.setup__foot-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.setup__foot-row .cf-hint {
+  max-width: 40ch;
+  margin: 0;
+}
+
+.setup__foot-row .cf-btn {
+  min-width: 120px;
+}
+
+@media (max-width: 640px) {
+  .setup__perks li {
+    font-size: 12px;
   }
-  .setup__aside {
-    position: static;
-    order: -1;
+  .setup__foot {
+    padding: 14px 16px 16px;
   }
-  .setup__aside ul {
+  .setup__foot-row {
+    flex-direction: column-reverse;
+    align-items: stretch;
     gap: 12px;
+  }
+  .setup__foot-row .cf-actions {
+    flex-direction: column-reverse;
+  }
+  .setup__foot-row .cf-btn {
+    width: 100%;
+    min-height: 44px;
   }
 }

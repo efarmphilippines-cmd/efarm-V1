@@ -1,47 +1,60 @@
-/* Consumer notification bell (header) */
+/* Consumer notification bell (header): small badge, compact translucent panel */
 .notif {
   position: relative;
 }
 
 .notif__badge {
   position: absolute;
-  top: -2px;
-  right: -4px;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  border-radius: 9px;
+  top: 2px;
+  right: 1px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
   background: #c0392b;
   color: var(--white);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
-  line-height: 18px;
+  line-height: 16px;
   text-align: center;
-  box-shadow: 0 0 0 2px var(--white);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.95);
+  font-variant-numeric: tabular-nums;
 }
 
 .notif__panel {
   position: absolute;
-  right: -8px;
-  top: calc(100% + 12px);
+  right: -6px;
+  top: calc(100% + 10px);
   z-index: 60;
-  width: 380px;
-  max-height: min(520px, calc(100vh - var(--header-height) - 32px));
+  width: 360px;
+  max-height: min(480px, calc(100vh - var(--header-height) - 32px));
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: var(--white);
-  box-shadow: 0 18px 44px rgba(31, 42, 28, 0.2);
+  border: 1px solid rgba(74, 110, 66, 0.16);
+  border-radius: 14px;
+  /* nearly opaque: the panel often opens over busy photos, and the text must stay easy to read */
+  background: rgba(255, 253, 247, 0.99);
+  -webkit-backdrop-filter: blur(20px) saturate(1.1);
+  backdrop-filter: blur(20px) saturate(1.1);
+  box-shadow: 0 1px 2px rgba(31, 42, 28, 0.06), 0 18px 40px -12px rgba(31, 42, 28, 0.28);
   font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.45;
   color: var(--text);
-  animation: notif-in 0.18s ease;
+  transform-origin: top right;
+  animation: notif-in 0.16s ease-out;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .notif__panel {
+    background: rgba(255, 253, 247, 0.98);
+  }
 }
 
 @keyframes notif-in {
-  from { opacity: 0; translate: 0 -6px; }
-  to { opacity: 1; translate: 0 0; }
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: none; }
 }
 
 .notif__head {
@@ -49,74 +62,90 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 16px 18px 12px;
-  border-bottom: 1px solid var(--line);
-  background: linear-gradient(135deg, var(--sage-150), var(--linen));
+  padding: 12px 14px 10px 16px;
+  border-bottom: 1px solid rgba(74, 110, 66, 0.12);
 }
 
 .notif__head h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0;
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.notif__count {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(51, 135, 58, 0.1);
+  color: var(--brand-700);
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .notif__mark-all,
 .notif__read {
-  padding: 4px 8px;
+  padding: 3px 6px;
   border: none;
   border-radius: 6px;
   background: none;
   font-family: var(--font-body);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--brand-700);
   cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .notif__mark-all:hover,
 .notif__read:hover,
 .notif__mark-all:focus-visible,
 .notif__read:focus-visible {
-  background: var(--brand-100);
+  background: rgba(51, 135, 58, 0.08);
   color: var(--brand-900);
 }
 
 .notif__list {
   list-style: none;
   margin: 0;
-  padding: 6px;
+  padding: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .notif__item {
   position: relative;
   display: flex;
-  gap: 12px;
-  padding: 12px 28px 12px 12px;
-  border-radius: 12px;
-  transition: background-color 0.2s ease;
+  gap: 10px;
+  padding: 11px 16px 11px 14px;
+  transition: background-color 0.15s ease;
+}
+
+.notif__item + .notif__item {
+  border-top: 1px solid rgba(74, 110, 66, 0.09);
 }
 
 .notif__item:hover {
-  background: #f6f9f3;
+  background: rgba(232, 240, 229, 0.55);
 }
 
 .notif__item.is-unread {
-  background: #f0f7ec;
+  background: rgba(240, 247, 236, 0.9);
 }
 
 .notif__item.is-unread:hover {
-  background: #e7f2e2;
+  background: rgba(230, 241, 225, 0.95);
 }
 
 .notif__kind {
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  margin-top: 1px;
+  border-radius: 8px;
 }
 
 .notif__kind svg {
@@ -128,36 +157,51 @@
 }
 
 .notif__kind--payment_paid {
-  background: var(--gold-100, #f8efd3);
+  background: rgba(248, 239, 211, 0.95);
   color: #8a6100;
 }
 
 .notif__kind--order_confirmed {
-  background: var(--brand-100);
+  background: rgba(51, 135, 58, 0.1);
   color: var(--btn-primary);
 }
 
 .notif__body {
+  flex: 1;
   min-width: 0;
+}
+
+.notif__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 10px;
 }
 
 .notif__title {
   margin: 0;
   font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  font-weight: 600;
   color: var(--text);
+}
+
+.notif__item:not(.is-unread) .notif__title {
+  font-weight: 500;
+  color: var(--text-soft);
+}
+
+.notif__time {
+  font-size: 11.5px;
+  color: #7b877a;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .notif__text {
   margin: 2px 0 0;
-  font-size: 14px;
-  line-height: 1.45;
-}
-
-.notif__meta {
-  margin: 4px 0 0;
   font-size: 12.5px;
+  line-height: 1.45;
   color: var(--text-soft);
 }
 
@@ -165,16 +209,16 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 10px;
-  margin-top: 6px;
+  gap: 2px 8px;
+  margin-top: 4px;
 }
 
 .notif__link {
-  padding: 4px 0;
+  padding: 2px 0;
   border: none;
   background: none;
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--btn-primary);
   cursor: pointer;
@@ -182,30 +226,32 @@
 
 .notif__link span {
   display: inline-block;
-  transition: transform 0.2s ease;
+  margin-left: 1px;
+  transition: transform 0.15s ease;
 }
 
 .notif__link:hover,
 .notif__link:focus-visible {
   color: var(--brand-900);
-  text-decoration: underline;
 }
 
 .notif__link:hover span {
-  transform: translateX(3px);
+  transform: translateX(2px);
 }
 
 .notif__read {
-  padding: 4px 6px;
-  color: var(--text-soft);
+  padding: 2px 6px;
+  color: #6b776a;
 }
 
+/* Small unread dot on the left edge */
 .notif__dot {
   position: absolute;
-  top: 18px;
-  right: 12px;
-  width: 9px;
-  height: 9px;
+  top: 50%;
+  left: 5px;
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
   border-radius: 50%;
   background: var(--btn-primary);
 }
@@ -213,20 +259,22 @@
 .notif__empty {
   display: grid;
   justify-items: center;
-  gap: 6px;
+  gap: 4px;
   margin: 0;
-  padding: 30px 24px;
+  padding: 28px 24px;
   text-align: center;
-  font-size: 14px;
+  font-size: 12.5px;
   color: var(--text-soft);
 }
 
 .notif__empty strong {
   color: var(--text);
-  font-size: 15px;
+  font-size: 13.5px;
+  font-weight: 600;
 }
 
 .notif__empty p {
+  max-width: 30ch;
   margin: 0;
   line-height: 1.5;
 }
@@ -234,11 +282,11 @@
 .notif__empty-icon {
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
+  width: 40px;
+  height: 40px;
   margin-bottom: 4px;
   border-radius: 50%;
-  background: var(--brand-100);
+  background: rgba(51, 135, 58, 0.08);
   color: var(--brand-700);
 }
 
@@ -252,28 +300,32 @@
 
 .notif__footer {
   display: block;
-  padding: 12px;
-  border-top: 1px solid var(--line);
+  padding: 10px;
+  border-top: 1px solid rgba(74, 110, 66, 0.12);
   text-align: center;
-  font-size: 13.5px;
-  font-weight: 600;
+  font-size: 12.5px;
+  font-weight: 500;
   color: var(--brand-700);
-  transition: background-color 0.2s ease;
+  transition: background-color 0.15s ease;
 }
 
 .notif__footer:hover,
 .notif__footer:focus-visible {
-  background: var(--brand-100);
+  background: rgba(232, 240, 229, 0.6);
 }
 
 /* Phones: the panel spans the screen under the header */
 @media (max-width: 640px) {
   .notif__panel {
     position: fixed;
-    left: 12px;
-    right: 12px;
-    top: calc(var(--header-height) + 6px);
+    left: 10px;
+    right: 10px;
+    top: calc(var(--header-height) + 4px);
     width: auto;
+    max-height: calc(100vh - var(--header-height) - 20px);
+  }
+  .notif__item {
+    padding-block: 12px;
   }
 }
 

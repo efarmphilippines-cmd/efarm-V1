@@ -100,7 +100,7 @@ export default function NotificationBell() {
           setOpen(!open)
         }}
       >
-        <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M10.27 21a2 2 0 0 0 3.46 0" />
           <path d="M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33" />
         </svg>
@@ -110,7 +110,10 @@ export default function NotificationBell() {
       {open && (
         <div className="notif__panel" id="notif-panel" role="dialog" aria-label="Notifications">
           <div className="notif__head">
-            <h2>Notifications</h2>
+            <h2>
+              Notifications
+              {unread.length > 0 && <span className="notif__count">{unread.length} new</span>}
+            </h2>
             {unread.length > 0 && (
               <button type="button" className="notif__mark-all" onClick={() => markAsRead(unread.map((n) => n.notification_id))}>
                 Mark all as read
@@ -125,7 +128,7 @@ export default function NotificationBell() {
           ) : items.length === 0 ? (
             <div className="notif__empty">
               <span className="notif__empty-icon" aria-hidden="true">
-                <svg width="26" height="26" viewBox="0 0 24 24"><path d="M10.27 21a2 2 0 0 0 3.46 0" /><path d="M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33" /></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24"><path d="M10.27 21a2 2 0 0 0 3.46 0" /><path d="M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33" /></svg>
               </span>
               <strong>No notifications yet</strong>
               <p>We’ll let you know here when a farmer confirms your order or marks your payment as paid.</p>
@@ -138,15 +141,17 @@ export default function NotificationBell() {
                     {note.kind === 'payment_paid' ? <PesoIcon /> : <CheckIcon />}
                   </span>
                   <div className="notif__body">
-                    <p className="notif__title">{note.kind === 'payment_paid' ? 'Payment marked as paid' : 'Order confirmed'}</p>
+                    <div className="notif__top">
+                      <p className="notif__title">
+                        {note.kind === 'payment_paid' ? 'Payment marked as paid' : 'Order confirmed'}
+                        {!note.is_read && <span className="sr-only"> (unread)</span>}
+                      </p>
+                      <time className="notif__time" dateTime={note.created_at}>{formatDateTime(note.created_at)}</time>
+                    </div>
                     <p className="notif__text">{note.message}</p>
-                    <p className="notif__meta">
-                      <time dateTime={note.created_at}>{formatDateTime(note.created_at)}</time>
-                      {!note.is_read && <span className="sr-only"> · Unread</span>}
-                    </p>
                     <div className="notif__actions">
                       <button type="button" className="notif__link" onClick={() => openOrder(note)}>
-                        View order {orderNumber(note.order_id)} <span aria-hidden="true">→</span>
+                        View order {orderNumber(note.order_id)} <span aria-hidden="true">›</span>
                       </button>
                       {!note.is_read && (
                         <button type="button" className="notif__read" onClick={() => markAsRead([note.notification_id])}>
@@ -170,7 +175,7 @@ export default function NotificationBell() {
 
 function PesoIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+    <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
       <path d="M8 20V4h5a4.5 4.5 0 0 1 0 9H8" />
       <path d="M5 8h14M5 11h14" />
     </svg>
@@ -179,7 +184,7 @@ function PesoIcon() {
 
 function CheckIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+    <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
       <path d="M20 6 9 17l-5-5" />
     </svg>
   )

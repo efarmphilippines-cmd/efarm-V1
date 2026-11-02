@@ -209,7 +209,7 @@ export default function Checkout() {
   if (lines.length === 0) {
     return (
       <div className="cf-page">
-        <section className="page-wrap">
+        <section className="cf-shell dp">
           <header className="cf-page__head"><h1>Delivery and Payment</h1></header>
           {changes.length > 0 && <ul className="cf-note">{changes.map((c) => <li key={c}>{c}</li>)}</ul>}
           <div className="cf-card dp-empty">
@@ -226,7 +226,7 @@ export default function Checkout() {
 
   return (
     <div className="cf-page">
-      <section className="page-wrap dp">
+      <section className="cf-shell dp">
         <header className="cf-page__head dp__head">
           <Link to="/cart" className="dp__back">← Back to cart</Link>
           <h1>Delivery and Payment</h1>
@@ -253,7 +253,7 @@ export default function Checkout() {
               </div>
 
               {!doorToDoor && (
-                <div className="dp-pickup">
+                <div className="dp-pickup dp-appear">
                   <h3>Pickup location{farms.length > 1 ? 's' : ''}</h3>
                   <ul>
                     {farms.map((farm) => (
@@ -305,7 +305,7 @@ export default function Checkout() {
             {doorToDoor && (
               <>
                 {/* ---------- Delivery address ---------- */}
-                <section className="cf-card" aria-labelledby="dp-address">
+                <section className="cf-card dp-appear" aria-labelledby="dp-address">
                   <CardHead n={nextStep()} id="dp-address" title="Delivery Address" text="Where should the farmer deliver? Fields marked * are required." />
                   <div className="dp-address__status">
                     {hasSavedAddress(profile) ? (
@@ -335,10 +335,10 @@ export default function Checkout() {
                 </section>
 
                 {/* ---------- Delivery instructions ---------- */}
-                <section className="cf-card" aria-labelledby="dp-instructions">
+                <section className="cf-card dp-appear" aria-labelledby="dp-instructions">
                   <CardHead n={nextStep()} id="dp-instructions" title="Delivery Instructions (Optional)" text="Anything the farmer should know when delivering." />
                   <label htmlFor="co-instructions" className="sr-only">Delivery instructions</label>
-                  <textarea id="co-instructions" className="cf-textarea" rows="3" maxLength={MAX_NOTE} value={instructions}
+                  <textarea id="co-instructions" className="cf-textarea" rows="2" maxLength={MAX_NOTE} value={instructions}
                     onChange={(e) => setInstructions(e.target.value)} aria-invalid={Boolean(errors.instructions)}
                     placeholder="Example: Please leave the order with the guard, call before arriving, or use the side entrance." />
                   <span className="cf-count">{instructions.length} / {MAX_NOTE}</span>
@@ -354,7 +354,7 @@ export default function Checkout() {
                 <OptionCard name="payment" value="COD" checked={payment === 'COD'} onChange={setPayment} icon={<CashIcon />}
                   title={doorToDoor ? 'Cash on Delivery' : 'Cash on Pickup'} text="Pay the farmer in cash when you receive your order." />
                 <OptionCard name="payment" value="GCash" checked={payment === 'GCash'} onChange={setPayment} icon={<PhoneIcon />}
-                  title="GCash" text="After placing the order, you’ll see the farmer’s GCash number. Pay in your own GCash app, then enter the reference number so the farmer can check it." />
+                  title="GCash" text="You’ll see the farmer’s GCash number after ordering. Pay in your GCash app, then enter the reference number." />
               </div>
             </section>
           </div>
@@ -393,10 +393,10 @@ export default function Checkout() {
                   <dd className="dp-rows__soft">{doorToDoor ? 'Arranged with farmer' : 'None (pick up)'}</dd>
                 </div>
                 {doorToDoor && <p className="dp-rows__note">eFarm does not add a delivery fee. Any delivery charge is agreed directly with the farmer and is not included in this total.</p>}
-                <div className="dp-rows__total"><dt>Total Amount to Pay</dt><dd>{peso(subtotal)}</dd></div>
                 <div><dt>Payment Method</dt><dd>{payment === 'COD' ? (doorToDoor ? 'Cash on Delivery' : 'Cash on Pickup') : 'GCash'}</dd></div>
                 <div><dt>Delivery</dt><dd>{doorToDoor ? 'Door-to-Door Delivery' : 'Pick Up at the Farm'}</dd></div>
                 {doorToDoor && <div><dt>Map pin</dt><dd className="dp-rows__soft">{pin ? 'Confirmed' : 'Not confirmed'}</dd></div>}
+                <div className="dp-rows__total"><dt>Total Amount to Pay</dt><dd>{peso(subtotal)}</dd></div>
               </dl>
               {submitError && !confirmOpen && <p className="cf-note cf-note--error" role="alert">{submitError}</p>}
               <button type="submit" className="cf-btn cf-btn--primary dp-place" disabled={busy}>
