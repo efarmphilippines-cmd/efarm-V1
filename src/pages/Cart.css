@@ -440,7 +440,7 @@
     height: 30px;
   }
   /* room at the very bottom of the page for the fixed bar */
-  body:has(.cart__bar) .site-footer {
+  body:has(.cart__bar) .site-footer__body {
     padding-bottom: 76px;
   }
   .cart__bar {

@@ -457,10 +457,3 @@ button {
   box-shadow: var(--shadow-soft);
 }
 
-/* The footer touches the last colored section on the refreshed pages (no white gap) */
-main:has(> .farmers-page) + .site-footer,
-main:has(> .about-page) + .site-footer,
-main:has(> .contact-page) + .site-footer,
-main:has(> .cart-page) + .site-footer {
-  margin-top: 0;
-}

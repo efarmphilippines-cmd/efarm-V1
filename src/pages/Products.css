@@ -947,11 +947,6 @@
 /* ---------- 6. SAGE: Why Buy from eFarm? ---------- */
 /* (no extra styles: WhyChoose "plain" look, same as Home) */
 
-/* On the Products page the footer touches the last sage section (no white gap) */
-main:has(> .products-page) + .site-footer {
-  margin-top: 0;
-}
-
 /* ---------- Laptop ---------- */
 @media (max-width: 1200px) {
   .benefits {

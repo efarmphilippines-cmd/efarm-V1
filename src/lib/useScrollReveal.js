@@ -13,6 +13,7 @@ const TARGETS = [
   '.about-points > li', '.promise', '.purpose__cards > li', '.about-impact__head', '.about-impact__box > li', '.journey__steps > li',
   '.support-cards > li', '.touch__items > li', '.contact-form-card', '.faq__item', '.location', '.shop-banner__text',
   '.cart__farm', '.cart__summary', '.cart__empty',
+  '.site-footer__grid > *',
 ].join(', ')
 
 export function useScrollReveal(pageKey) {
@@ -48,7 +49,7 @@ export function useScrollReveal(pageKey) {
     }
 
     scan()
-    const main = document.querySelector('main') || document.body
+    const main = document.body
     const watcher = new MutationObserver(scan)
     watcher.observe(main, { childList: true, subtree: true })
 
