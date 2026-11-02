@@ -6,7 +6,7 @@
 }
 
 .site-footer__strip {
-  background: var(--gold-100);
+  background: var(--cream-50);
   border-top: 1px solid var(--line);
   min-height: 86px; /* Figma 120 */
   display: flex;

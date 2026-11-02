@@ -7,25 +7,28 @@
    so Figma sizes are multiplied by 0.72 (never below 14 px for text).
    Change a value here and it changes on every page. */
 :root {
-  /* ---- UI refresh palette: agricultural green + harvest gold on cream ---- */
-  --brand-900: #1f3a1c; /* deep green: headings and strong text */
-  --brand-700: #3f6b37; /* primary green: buttons, active links (passes contrast on white) */
-  --brand-500: #5b8c51; /* the original eFarm green */
-  --brand-100: #e8f0e2; /* pale green: hover backgrounds */
-  --gold-500: #e3b23c; /* harvest gold accent */
-  --gold-300: #f2d27a;
-  --gold-100: #fbf1d3;
-  --cream-50: #fdfaf1; /* page background tint */
-  --text: #1f2a1c; /* body text: green-tinted charcoal */
-  --text-soft: #4d5a47; /* secondary text */
-  --line: #e6e0cc; /* thin borders */
+  /* ---- UI refresh palette (approved 2 Nov): sage green + forest green, harvest yellow as a small accent ---- */
+  --btn-primary: #33873a; /* fresh green for main buttons (from #43A047, deepened so white text passes 4.5:1) */
+  --btn-primary-hover: #2e7d32; /* hover / active (white text 5.1:1) */
+  --brand-900: #244832; /* deeper forest green: hover on text links */
+  --brand-700: #315c42; /* forest green: text links, active menu, small badges */
+  --brand-500: #5b8c51; /* the original eFarm logo green */
+  --brand-100: #e8f0e5; /* sage tint: hover backgrounds, light pills */
+  --sage-200: #dbe6d6; /* slightly deeper sage for borders on sage */
+  --gold-500: #e8bd4a; /* harvest yellow: small accents and highlights only */
+  --gold-300: #f0d27e;
+  --gold-100: #f8efd3; /* very light harvest tint behind small icons */
+  --cream-50: #f7f7f0; /* warm light cream */
+  --text: #29352c; /* main text and headings */
+  --text-soft: #606d60; /* secondary text (a touch darker than #687568 so it passes contrast on sage) */
+  --line: #dfe6da; /* thin borders */
   --surface: #ffffff;
-  --shadow-soft: 0 1px 2px rgba(31, 42, 28, 0.06), 0 6px 18px rgba(31, 42, 28, 0.07);
+  --shadow-soft: 0 1px 2px rgba(41, 53, 44, 0.05), 0 6px 18px rgba(41, 53, 44, 0.06);
   --radius-md: 14px;
   --radius-lg: 20px;
-  /* The two warm yellow gradients that alternate with the photo sections on Home */
-  --harvest-gradient: linear-gradient(180deg, #fdf8e8 0%, #f8e7ae 100%);
-  --harvest-gradient-alt: linear-gradient(160deg, #f7e3a3 0%, #fbf0cf 55%, #fdf9ec 100%);
+  /* The two soft sage-to-cream gradients that alternate with the photo sections on Home */
+  --section-gradient: linear-gradient(180deg, #f7f7f0 0%, #e8f0e5 100%);
+  --section-gradient-alt: linear-gradient(180deg, #e8f0e5 0%, #f7f7f0 100%);
 
   --green: #5b8c51;
   --green-bright: #2ac00b;
@@ -212,15 +215,17 @@ button {
 }
 
 
+/* Main green button, the same on every page */
 .btn--green {
-  background: var(--green);
+  background: var(--btn-primary);
   color: var(--white);
-  box-shadow: var(--shadow-card);
+  box-shadow: none;
 }
 
 .btn--green:hover,
-.btn--green:focus-visible {
-  background: #4a7741;
+.btn--green:focus-visible,
+.btn--green:active {
+  background: var(--btn-primary-hover);
 }
 
 /* Initials shown when a farmer has no profile photo yet */

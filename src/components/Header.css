@@ -192,14 +192,14 @@
   height: 40px;
   padding: 0 16px;
   border-radius: 10px;
-  background: var(--brand-700);
+  background: var(--btn-primary);
   color: var(--white);
   font-weight: 600;
 }
 
 .site-header__search-go:hover {
   transform: none;
-  background: var(--brand-900);
+  background: var(--btn-primary-hover);
 }
 
 /* Number of items in the cart */

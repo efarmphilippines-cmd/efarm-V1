@@ -79,7 +79,7 @@
   font-size: clamp(26px, 2.6vw, 34px);
   font-weight: 700;
   line-height: 1.2;
-  color: var(--brand-900);
+  color: var(--text);
 }
 
 .why-plain__cards {
@@ -121,7 +121,7 @@
   font-family: var(--font-body);
   font-size: 17px;
   font-weight: 600;
-  color: var(--brand-900);
+  color: var(--text);
 }
 
 .why-plain__card p {

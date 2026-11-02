@@ -8,7 +8,7 @@ import { useWeather, useHarvest, CurrentWeather, AdvisoryList, WeatherCredit } f
 import './Home.css'
 
 // Home page. Figma frame: Home (node 161:1669), refreshed for the UI update.
-// Sections alternate on purpose: photo (hero + categories), yellow, photo, yellow, photo, yellow.
+// Sections alternate on purpose: photo (hero + categories), sage, photo, sage, photo, sage.
 // Removed on purpose (decisions F3, F4): customer testimonials, star ratings, newsletter form.
 export default function Home() {
   const weather = useWeather()
@@ -28,7 +28,7 @@ export default function Home() {
               Direct to the Farm
             </h1>
             <p>Buy palay, mais, monggo, and mani directly from farmers in Sitio Gardunio, San Fabian.</p>
-            <Link to="/products" className="btn home-btn home-btn--gold">
+            <Link to="/products" className="btn home-btn home-btn--primary">
               <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" className="home-btn__icon">
                 <circle cx="9" cy="20" r="1.4" />
                 <circle cx="18" cy="20" r="1.4" />
@@ -56,15 +56,15 @@ export default function Home() {
                 </li>
               ))}
             </ul>
-            <Link to="/products" className="btn home-btn home-btn--gold home-categories__all">
+            <Link to="/products" className="btn home-btn home-btn--secondary home-categories__all">
               View All Products <span aria-hidden="true">→</span>
             </Link>
           </div>
         </div>
       </section>
 
-      {/* 2. YELLOW: Harvest Season Tracker + Advisory Alert */}
-      <section className="home-band home-band--gold home-tracker">
+      {/* 2. SAGE: Harvest Season Tracker + Advisory Alert */}
+      <section className="home-band home-band--sage home-tracker">
         <div className="home-wrap home-tracker__grid">
           <article className="tracker-card">
             <header className="tracker-card__head">
@@ -152,8 +152,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 4. YELLOW: Meet Our Trusted Farmers */}
-      <section className="home-band home-band--gold-alt home-farmers">
+      {/* 4. SAGE: Meet Our Trusted Farmers */}
+      <section className="home-band home-band--sage-alt home-farmers">
         <div className="home-wrap">
           <div className="home-head home-head--center">
             <h2>Meet Our Trusted Farmers</h2>
@@ -200,8 +200,8 @@ export default function Home() {
         <img src="/images/home/farmers-banner.jpg" alt="Farmers preparing rice, corn and peanuts for market" />
       </div>
 
-      {/* 6. YELLOW: Why choose eFarm? + Ready to shop (newsletter form replaced by a button, decision F4) */}
-      <section className="home-band home-band--gold home-why">
+      {/* 6. SAGE: Why choose eFarm? + Ready to shop (newsletter form replaced by a button, decision F4) */}
+      <section className="home-band home-band--sage home-why">
         <div className="home-wrap">
           <WhyChoose title="Why choose eFarm?" plain />
           <div className="home-cta">
@@ -209,7 +209,7 @@ export default function Home() {
               <h2>Ready to shop fresh products?</h2>
               <p>Add your favorites to the cart and support local farmers today!</p>
             </div>
-            <Link to="/products" className="btn home-btn home-btn--green">
+            <Link to="/products" className="btn home-btn home-btn--primary">
               Shop Now <span aria-hidden="true">→</span>
             </Link>
           </div>

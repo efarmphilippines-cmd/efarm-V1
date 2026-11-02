@@ -1,4 +1,4 @@
-/* Figma: 150 x 39 yellow button, 220 x 97 white dropdown (x 0.72) */
+/* Account button (fresh green, same as the main buttons) and its white dropdown */
 .account-menu {
   position: relative;
 }
@@ -11,19 +11,19 @@
   padding: 0 16px;
   border: none;
   border-radius: 999px;
-  background: var(--yellow-card);
-  color: var(--brand-900);
+  background: var(--btn-primary);
+  color: var(--white);
   font-family: var(--font-body);
   font-size: 14px;
   font-weight: 600;
-  box-shadow: 0 1px 2px rgba(31, 42, 28, 0.12);
+  box-shadow: none;
   transition: background 0.15s ease;
 }
 
 .account-menu__button:hover,
 .account-menu__button:focus-visible,
 .account-menu__button[aria-expanded='true'] {
-  background: var(--yellow-button);
+  background: var(--btn-primary-hover);
 }
 
 .account-menu__dropdown {
@@ -52,7 +52,7 @@
 .account-menu__dropdown a:focus-visible,
 .account-menu__dropdown button:hover,
 .account-menu__dropdown button:focus-visible {
-  background: var(--cream);
+  background: var(--brand-100);
 }
 
 

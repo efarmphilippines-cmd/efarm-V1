@@ -15,17 +15,17 @@
   margin-inline: auto;
 }
 
-/* Yellow gradient sections */
+/* Sage-to-cream gradient sections */
 .home-band {
   padding-block: var(--section-space);
 }
 
-.home-band--gold {
-  background: var(--harvest-gradient);
+.home-band--sage {
+  background: var(--section-gradient);
 }
 
-.home-band--gold-alt {
-  background: var(--harvest-gradient-alt);
+.home-band--sage-alt {
+  background: var(--section-gradient-alt);
 }
 
 /* Section heading + one short line under it */
@@ -39,7 +39,7 @@
   font-size: clamp(26px, 2.6vw, 34px);
   font-weight: 700;
   line-height: 1.2;
-  color: var(--brand-900);
+  color: var(--text);
 }
 
 .home-head p {
@@ -52,7 +52,9 @@
   text-align: center;
 }
 
-/* Home buttons: gold on photos, green on yellow sections */
+/* Home buttons
+   Primary: fresh green with white text (the same as .btn--green on every page).
+   Secondary: white and quieter. */
 .home-btn {
   height: 48px;
   padding: 0 26px;
@@ -61,24 +63,31 @@
   box-shadow: none;
 }
 
-.home-btn--gold {
-  background: var(--gold-500);
-  color: var(--brand-900);
-}
-
-.home-btn--gold:hover,
-.home-btn--gold:focus-visible {
-  background: var(--gold-300);
-}
-
-.home-btn--green {
-  background: var(--brand-700);
+.home-btn--primary {
+  background: var(--btn-primary);
   color: var(--white);
 }
 
-.home-btn--green:hover,
-.home-btn--green:focus-visible {
-  background: var(--brand-900);
+.home-btn--primary:hover,
+.home-btn--primary:focus-visible,
+.home-btn--primary:active {
+  background: var(--btn-primary-hover);
+}
+
+/* On the hero photo, a thin light outline keeps the green button from blending into the green field */
+.home-hero .home-btn--primary {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.45), 0 8px 22px rgba(0, 0, 0, 0.28);
+}
+
+.home-btn--secondary {
+  background: var(--white);
+  color: var(--brand-700);
+  border-color: var(--line);
+}
+
+.home-btn--secondary:hover,
+.home-btn--secondary:focus-visible {
+  background: var(--brand-100);
 }
 
 /* ---------- 1. PHOTO: full-screen hero + Shop by Categories (right) ---------- */
@@ -212,8 +221,9 @@
   margin-bottom: 8px;
   overflow: hidden;
   border-radius: 14px;
-  border: 2px solid rgba(242, 210, 122, 0.85);
-  background: var(--gold-100);
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  background: var(--brand-100);
+  transition: border-color 0.18s ease;
 }
 
 .category-card__photo img {
@@ -224,6 +234,11 @@
   transform: scale(1.08);
   transform-origin: center 30%;
   transition: transform 0.3s ease;
+}
+
+.category-card:hover .category-card__photo,
+.category-card:focus-visible .category-card__photo {
+  border-color: var(--gold-500); /* small harvest-yellow highlight */
 }
 
 .category-card:hover .category-card__photo img {
@@ -243,6 +258,7 @@
 
 .home-categories__all {
   height: 42px;
+  border: none;
 }
 
 /* ---------- 3. PHOTO: Buy Fresh, Direct from Farmers ---------- */
@@ -325,7 +341,7 @@
   font-size: 16px;
   font-weight: 600;
   line-height: 1.3;
-  color: var(--brand-900);
+  color: var(--text);
 }
 
 .fresh-tile p {
@@ -612,13 +628,13 @@
 .home .tracker-card__head h2 {
   font-size: 22px;
   font-weight: 700;
-  color: var(--brand-900);
+  color: var(--text);
 }
 
 .home .tracker-card h3 {
   font-size: 16px;
   font-weight: 600;
-  color: var(--brand-900);
+  color: var(--text);
   margin-bottom: 12px;
 }
 
@@ -734,7 +750,7 @@
   font-family: var(--font-body);
   font-size: 18px;
   font-weight: 600;
-  color: var(--brand-900);
+  color: var(--text);
 }
 
 .farmer-card__photo {
@@ -743,7 +759,7 @@
   height: 112px;
   object-fit: cover;
   border-radius: 50%;
-  border: 4px solid var(--gold-100);
+  border: 4px solid var(--brand-100);
 }
 
 .farmer-card__badges {
@@ -812,7 +828,7 @@
   padding: 3px 10px;
   border-radius: 999px;
   background: var(--gold-100);
-  color: var(--brand-900);
+  color: var(--text);
   font-family: var(--font-body);
   font-size: 12px;
 }
@@ -849,7 +865,7 @@
   font-family: var(--font-body);
   font-size: clamp(20px, 2vw, 24px);
   font-weight: 700;
-  color: var(--brand-900);
+  color: var(--text);
 }
 
 .home-cta p {
