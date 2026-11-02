@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { peso } from '../lib/pricing'
 import { orderNumber, formatDateTime, setGcashReference, DELIVERY_LABEL } from '../lib/orders'
-import { mapLink } from '../lib/geocode'
+import { mapLink } from '../lib/mapbox'
 
 // One order, as the BUYER sees it (used by Order Confirmation and My Orders).
 // farmer: { farm_name, full_name, contact_number, farm_location } of the farm that received the order.
@@ -64,7 +64,7 @@ export default function OrderCard({ order, farmer, onChanged, children }) {
               <dt>Deliver to</dt>
               <dd>
                 {order.delivery_address}
-                {order.delivery_lat != null && <> · <a href={mapLink(order.delivery_lat, order.delivery_lng)} target="_blank" rel="noreferrer">View pin on map ↗</a></>}
+                {order.delivery_lat != null && <> · <a href={mapLink(order.delivery_lat, order.delivery_lng)} target="_blank" rel="noreferrer">Open pin in Google Maps ↗</a></>}
               </dd>
             </div>
           )}

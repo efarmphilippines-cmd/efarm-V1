@@ -1,0 +1,193 @@
+/* "Are you sure?" confirmation window (eFarm style) */
+.confirm-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  font-family: var(--font-body);
+  color: var(--text);
+}
+
+.confirm-dialog__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(29, 45, 30, 0.45);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  animation: confirm-fade 0.18s ease both;
+}
+
+.confirm-dialog__box {
+  position: relative;
+  width: min(100%, 460px);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  padding: 28px clamp(20px, 4vw, 32px) 24px;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 22px;
+  background:
+    radial-gradient(420px 200px at 100% 0%, rgba(232, 189, 74, 0.16), transparent 60%),
+    linear-gradient(160deg, #ffffff 0%, var(--linen) 100%);
+  box-shadow: 0 24px 60px rgba(20, 36, 20, 0.3);
+  text-align: center;
+  animation: confirm-pop 0.2s ease both;
+}
+
+.confirm-dialog.is-closing .confirm-dialog__backdrop {
+  animation: confirm-fade 0.16s ease reverse both;
+}
+
+.confirm-dialog.is-closing .confirm-dialog__box {
+  animation: confirm-pop-out 0.16s ease both;
+}
+
+@keyframes confirm-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes confirm-pop {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes confirm-pop-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(6px) scale(0.98); }
+}
+
+.confirm-dialog__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  background: var(--brand-100);
+  color: var(--btn-primary);
+  box-shadow: 0 0 0 8px rgba(232, 240, 229, 0.6);
+}
+
+.confirm-dialog__box h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.confirm-dialog__text {
+  margin: 8px auto 0;
+  max-width: 36ch;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text-soft);
+}
+
+/* Short order summary inside the window */
+.confirm-dialog__summary {
+  display: grid;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.85);
+  text-align: left;
+}
+
+.confirm-dialog__summary div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.confirm-dialog__summary dt {
+  flex-shrink: 0;
+  white-space: nowrap;
+  color: var(--text-soft);
+}
+
+.confirm-dialog__summary dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.confirm-dialog__summary .confirm-dialog__total {
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+  font-size: 16px;
+}
+
+.confirm-dialog__summary .confirm-dialog__total dd {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--brand-700);
+}
+
+.confirm-dialog__error {
+  margin: 16px 0 0;
+  padding: 10px 12px;
+  border: 1px solid #efc2bb;
+  border-radius: 12px;
+  background: #fdf1ef;
+  color: #9b2c20;
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.confirm-dialog__actions {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.confirm-dialog__actions .cf-btn {
+  width: 100%;
+  min-height: 50px;
+}
+
+.confirm-dialog__spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  border-top-color: var(--white);
+  border-radius: 50%;
+  animation: confirm-spin 0.8s linear infinite;
+}
+
+@keyframes confirm-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 420px) {
+  .confirm-dialog {
+    align-items: end;
+    padding: 12px;
+  }
+  .confirm-dialog__actions {
+    grid-template-columns: 1fr;
+  }
+  .confirm-dialog__actions .cf-btn:last-child {
+    order: -1; /* the main button on top, easy to reach with a thumb */
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confirm-dialog__backdrop,
+  .confirm-dialog__box,
+  .confirm-dialog.is-closing .confirm-dialog__backdrop,
+  .confirm-dialog.is-closing .confirm-dialog__box {
+    animation: none;
+  }
+  .confirm-dialog__spinner {
+    animation-duration: 2s;
+  }
+}

@@ -1,7 +1,10 @@
 /* Site footer (UI refresh): rolling farm hills on top, dark forest-green gradient, compact columns.
    The hills are transparent above their curves, so the page section above shows through them. */
+:root {
+  --hills: clamp(56px, 7.5vw, 112px); /* height of the hills (also used by the page canvas above the footer) */
+}
+
 .site-footer {
-  --hills: clamp(56px, 7.5vw, 112px); /* height of the hills */
   --footer-top: #2f5d3b; /* colour of the front hill = top of the footer gradient */
   position: relative;
   z-index: 2;
@@ -16,7 +19,8 @@ main:has(> .farmers-page) + .site-footer,
 main:has(> .about-page) + .site-footer,
 main:has(> .contact-page) + .site-footer,
 main:has(> .cart-page) + .site-footer,
-main:has(> .harvest-page) + .site-footer {
+main:has(> .harvest-page) + .site-footer,
+.site-main--canvas + .site-footer {
   margin-top: calc(-1 * var(--hills));
 }
 

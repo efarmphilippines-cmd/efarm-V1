@@ -11,7 +11,7 @@ import {
   formatDateTime,
   ORDER_FILTERS,
 } from '../lib/orders'
-import { mapLink } from '../lib/geocode'
+import { mapLink } from '../lib/mapbox'
 import { peso } from '../lib/pricing'
 import './Checkout.css'
 import './Dashboard.css'
@@ -120,7 +120,7 @@ export default function FarmerOrders() {
               {order.delivery_option === 'Farmer delivery' && (
                 <p>
                   Deliver to: {order.delivery_address || buyer?.address || 'No address on file. Please contact the buyer.'}
-                  {order.delivery_lat != null && <> · <a href={mapLink(order.delivery_lat, order.delivery_lng)} target="_blank" rel="noreferrer">Buyer’s map pin ↗</a></>}
+                  {order.delivery_lat != null && <> · <a href={mapLink(order.delivery_lat, order.delivery_lng)} target="_blank" rel="noreferrer">Buyer’s pin in Google Maps ↗</a></>}
                 </p>
               )}
               {order.delivery_instructions && <p>Delivery instructions: “{order.delivery_instructions}”</p>}

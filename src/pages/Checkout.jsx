@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
@@ -11,6 +11,7 @@ import { checkName, checkPhone, checkEmail } from '../lib/validate'
 import { addressFromProfile, addressToColumns, checkAddress, composeAddress, hasSavedAddress, legacyAddress, sameAddress } from '../lib/address'
 import AddressFields, { FormField } from '../components/AddressFields'
 import LocationCheck from '../components/LocationCheck'
+import ConfirmDialog from '../components/ConfirmDialog'
 import '../components/ConsumerForms.css'
 import './DeliveryPayment.css'
 
@@ -50,6 +51,8 @@ export default function Checkout() {
   const [errors, setErrors] = useState({})
   const [submitError, setSubmitError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [confirmOpen, setConfirmOpen] = useState(false) // the "Are you sure?" window
+  const sendingRef = useRef(false) // blocks a second order while the first one is being saved
 
   const doorToDoor = delivery === DOOR_TO_DOOR
   const contactChanged = contact.name.trim() !== savedContact.name.trim() || contact.number.replace(/[\s-]/g, '') !== savedContact.number
@@ -57,8 +60,9 @@ export default function Checkout() {
   const oldLine = legacyAddress(profile)
 
   // Re-check the cart against the database
-  async function refresh(cartItems) {
-    setState('loading')
+  // quiet = re-check without hiding the form (after a failed order, so nothing typed is lost)
+  async function refresh(cartItems, quiet = false) {
+    if (!quiet) setState('loading')
     try {
       const fresh = await fetchProductsByIds(cartItems.map((item) => item.id))
       const notes = []
@@ -84,6 +88,7 @@ export default function Checkout() {
       replaceItems(next)
       setState('ready')
     } catch (error) {
+      if (quiet) return
       setSubmitError(error.message)
       setState('error')
     }
@@ -138,7 +143,8 @@ export default function Checkout() {
     return found
   }
 
-  async function handleSubmit(event) {
+  // Place Order: check the form first, then ask "Are you sure?" (nothing is sent yet)
+  function handleSubmit(event) {
     event.preventDefault()
     const found = validate()
     setErrors(found)
@@ -150,8 +156,20 @@ export default function Checkout() {
       setSubmitError('Please complete the highlighted fields before placing your order.')
       return
     }
+    setConfirmOpen(true)
+  }
 
+  const cancelConfirm = useCallback(() => {
+    if (sendingRef.current) return
+    setConfirmOpen(false)
+  }, [])
+
+  // "Yes, Place Order": saves the order ONCE with the existing database function
+  async function placeNow() {
+    if (sendingRef.current) return
+    sendingRef.current = true
     setBusy(true)
+    setSubmitError('')
     let orderIds
     try {
       orderIds = await placeOrder({
@@ -162,10 +180,12 @@ export default function Checkout() {
         contact: { name: contact.name.trim(), number: contact.number.replace(/[\s-]/g, ''), email: contact.email.trim() },
         delivery: { address: composeAddress(address), pin, instructions: instructions.trim() },
       })
+      if (!Array.isArray(orderIds) || orderIds.length === 0) throw new Error('The order was not saved. Please try again.')
     } catch (error) {
+      sendingRef.current = false
       setBusy(false)
-      setSubmitError(error.message || 'The order could not be placed. Please try again.')
-      refresh(lines) // stock or prices may have changed
+      setSubmitError(`Your order was not placed. ${error.message || 'Please try again.'}`)
+      refresh(lines, true) // stock or prices may have changed; the form stays as it is
       return
     }
 
@@ -378,15 +398,35 @@ export default function Checkout() {
                 <div><dt>Delivery</dt><dd>{doorToDoor ? 'Door-to-Door Delivery' : 'Pick Up at the Farm'}</dd></div>
                 {doorToDoor && <div><dt>Map pin</dt><dd className="dp-rows__soft">{pin ? 'Confirmed' : 'Not confirmed'}</dd></div>}
               </dl>
-              {submitError && <p className="cf-note cf-note--error" role="alert">{submitError}</p>}
+              {submitError && !confirmOpen && <p className="cf-note cf-note--error" role="alert">{submitError}</p>}
               <button type="submit" className="cf-btn cf-btn--primary dp-place" disabled={busy}>
-                {busy ? 'Placing order…' : `Place Order${farms.length > 1 ? 's' : ''} · ${peso(subtotal)}`}
+                {`Place Order${farms.length > 1 ? 's' : ''} · ${peso(subtotal)}`}
               </button>
               <p className="cf-hint dp-fine">Final prices are confirmed by the database when you place the order. Your payment is marked as paid only after the farmer checks it.</p>
             </section>
           </aside>
         </form>
       </section>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        busy={busy}
+        title="Are you sure?"
+        text="Please review your order details before confirming. Once you proceed, your order will be submitted."
+        confirmLabel={farms.length > 1 ? 'Yes, Place Orders' : 'Yes, Place Order'}
+        busyLabel="Placing your order…"
+        error={submitError}
+        onConfirm={placeNow}
+        onCancel={cancelConfirm}
+      >
+        <dl className="confirm-dialog__summary">
+          <div><dt>Delivery</dt><dd>{doorToDoor ? 'Door-to-Door Delivery' : 'Pick Up at the Farm'}</dd></div>
+          {doorToDoor && <div><dt>Deliver to</dt><dd>{composeAddress(address)}</dd></div>}
+          <div><dt>Payment</dt><dd>{payment === 'COD' ? (doorToDoor ? 'Cash on Delivery' : 'Cash on Pickup') : 'GCash'}</dd></div>
+          <div><dt>Items</dt><dd>{itemCount} from {farms.length} {farms.length === 1 ? 'farm' : 'farms'}{farms.length > 1 ? ` (${farms.length} orders)` : ''}</dd></div>
+          <div className="confirm-dialog__total"><dt>Total to pay</dt><dd>{peso(subtotal)}</dd></div>
+        </dl>
+      </ConfirmDialog>
     </div>
   )
 }

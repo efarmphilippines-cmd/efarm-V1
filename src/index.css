@@ -577,3 +577,16 @@ button {
     animation: none;
   }
 }
+
+/* ======================================================================
+   PAGE CANVAS (pages without a photo hero: Delivery and Payment, Profile Setup,
+   My Account, My Orders, Order confirmation, product details, dashboards, …)
+   One sage gradient + the farm pattern for the WHOLE page. The footer hills overlap
+   its bottom (Footer.css), so the gradient and pattern run on behind them: no white
+   strip and no hard edge before the footer, whatever the page height.
+   ====================================================================== */
+.site-main--canvas {
+  min-height: 100vh;
+  padding-bottom: calc(var(--hills) + 28px); /* room for the hills, so they never cover content */
+  background: var(--section-gradient);
+}

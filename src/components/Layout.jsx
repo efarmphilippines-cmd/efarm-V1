@@ -10,10 +10,16 @@ import { useScrollReveal } from '../lib/useScrollReveal'
 // Pages whose first section is a full-width photo hero let that photo run under the header;
 // every other page gets top padding, so its content starts below the header.
 const HERO_PAGES = ['/', '/products', '/farmers', '/about', '/contact', '/harvest']
+// Pages that paint their own full-width sections (they already run into the footer hills)
+const OWN_BACKGROUND_PAGES = ['/cart']
 
 export default function Layout() {
   const { pathname } = useLocation()
   const heroUnderHeader = HERO_PAGES.includes(pathname)
+  // Every other page sits on ONE continuous "canvas": the approved sage gradient plus the farm pattern,
+  // from under the header all the way down behind the footer hills (no white gap, no hard edge).
+  const canvas = !heroUnderHeader && !OWN_BACKGROUND_PAGES.includes(pathname)
+  const mainClass = heroUnderHeader ? 'site-main' : canvas ? 'site-main site-main--offset site-main--canvas ag-pattern' : 'site-main site-main--offset'
 
   // Content fades up gently as it scrolls into view (turned off for reduced motion)
   useScrollReveal(pathname)
@@ -26,7 +32,7 @@ export default function Layout() {
   return (
     <>
       <Header />
-      <main className={heroUnderHeader ? 'site-main' : 'site-main site-main--offset'}>
+      <main className={mainClass}>
         <Outlet />
       </main>
       <Footer />
