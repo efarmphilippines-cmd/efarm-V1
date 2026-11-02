@@ -11,7 +11,7 @@
 }
 
 .home-wrap {
-  width: min(100% - 32px, 1240px);
+  width: var(--content-box);
   margin-inline: auto;
 }
 
@@ -119,7 +119,7 @@
 }
 
 .home-hero__inner {
-  width: min(100% - 32px, 1240px);
+  width: var(--content-box);
   padding-block: 120px 72px; /* room for the header on top */
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 500px);
