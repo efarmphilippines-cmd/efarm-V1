@@ -18,6 +18,15 @@ import './Products.css'
 // The farmer and "in stock" filters and the sort order live on this page only.
 const PAGE_SIZE = 12
 
+// Photo tiles for "shop by crop" (pictures already in /public/images/products)
+const CROP_TILES = [
+  { slug: 'all', name: 'All Products', local: '', photo: '/images/products/hero-basket.jpg' },
+  { slug: 'palay', name: 'Rice', local: 'Palay', photo: '/images/products/rice.jpg' },
+  { slug: 'mais', name: 'Corn', local: 'Mais', photo: '/images/products/corn.jpg' },
+  { slug: 'monggo', name: 'Mung Beans', local: 'Monggo', photo: '/images/products/mungbeans.jpg' },
+  { slug: 'mani', name: 'Peanuts', local: 'Mani', photo: '/images/products/peanuts.jpg' },
+]
+
 export default function Products() {
   const [searchParams, setSearchParams] = useSearchParams()
   const category = searchParams.get('category') || 'all'
@@ -222,6 +231,37 @@ export default function Products() {
             </div>
           </div>
 
+          {/* Shop by crop: photo tiles (the crop filter; the selected crop has a green frame and a check) */}
+          <nav className="crop-tiles" aria-label="Filter by crop">
+            {CROP_TILES.map((tile) => {
+              const active = category === tile.slug
+              const count = cropCount(tile.slug)
+              return (
+                <button
+                  key={tile.slug}
+                  type="button"
+                  className={active ? 'crop-tile is-active' : 'crop-tile'}
+                  aria-pressed={active}
+                  onClick={() => chooseCategory(tile.slug)}
+                >
+                  <img src={tile.photo} alt="" className="crop-tile__photo" loading="lazy" />
+                  <span className="crop-tile__shade" aria-hidden="true" />
+                  {active && (
+                    <span className="crop-tile__check" aria-hidden="true">
+                      <svg width="14" height="14" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                    </span>
+                  )}
+                  <span className="crop-tile__text">
+                    <span className="crop-tile__name">{tile.name}</span>
+                    <span className="crop-tile__sub">
+                      {tile.local ? `${tile.local} · ` : ''}{status === 'ready' ? `${count} ${count === 1 ? 'product' : 'products'}` : 'Fresh from local farms'}
+                    </span>
+                  </span>
+                </button>
+              )
+            })}
+          </nav>
+
           <div className="shop">
             {/* Filters: a sidebar on large screens; a panel that slides in on phones and tablets */}
             <div className={filtersOpen ? 'shop-filters-backdrop is-open' : 'shop-filters-backdrop'} onClick={() => setFiltersOpen(false)} aria-hidden="true" />
@@ -246,30 +286,6 @@ export default function Products() {
                 />
                 <button type="submit" className="products-search__go">Go</button>
               </form>
-
-              <fieldset className="filter-group">
-                <legend>Crop</legend>
-                <nav className="category-pills" aria-label="Filter by crop">
-                  <button type="button" className={category === 'all' ? 'pill is-active' : 'pill'} aria-pressed={category === 'all'} onClick={() => chooseCategory('all')}>
-                    <img src="/images/products/pill-all.png" alt="" />
-                    <span className="pill__label">All Products</span>
-                    <span className="pill__count">{cropCount('all')}</span>
-                  </button>
-                  {CROPS.map((crop) => (
-                    <button
-                      key={crop.slug}
-                      type="button"
-                      className={category === crop.slug ? 'pill is-active' : 'pill'}
-                      aria-pressed={category === crop.slug}
-                      onClick={() => chooseCategory(crop.slug)}
-                    >
-                      <img src={crop.icon} alt="" />
-                      <span className="pill__label">{crop.name}</span>
-                      <span className="pill__count">{cropCount(crop.slug)}</span>
-                    </button>
-                  ))}
-                </nav>
-              </fieldset>
 
               <fieldset className="filter-group">
                 <legend>Availability</legend>

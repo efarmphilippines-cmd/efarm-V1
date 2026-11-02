@@ -226,44 +226,6 @@
   color: var(--text-soft);
 }
 
-/* Crop options: a tidy vertical list in the sidebar */
-.category-pills {
-  clear: both;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.pill {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 40px;
-  padding: 6px 10px;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  background: transparent;
-  font-family: var(--font-body);
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--text);
-  text-align: left;
-  transition: background 0.15s ease, border-color 0.15s ease;
-}
-
-.pill img {
-  width: 22px;
-  height: 22px;
-  object-fit: contain;
-  flex-shrink: 0;
-}
-
-.pill__label {
-  flex: 1;
-}
-
-.pill__count,
 .filter-check__count {
   min-width: 26px;
   padding: 1px 8px;
@@ -275,21 +237,157 @@
   text-align: center;
 }
 
-.pill:hover,
-.pill:focus-visible {
-  background: var(--brand-100);
+/* ---------- Shop by crop: photo tiles above the listing ---------- */
+.crop-tiles {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0 0 28px;
 }
 
-.pill.is-active {
-  background: var(--brand-100);
-  border-color: var(--brand-500);
-  color: var(--brand-700);
-  font-weight: 600;
+.crop-tile {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  min-height: 132px;
+  padding: 0;
+  overflow: hidden;
+  border: 3px solid rgba(255, 255, 255, 0.9);
+  border-radius: 18px;
+  background: var(--sage-150, #e3ecdb);
+  box-shadow: 0 8px 22px rgba(31, 42, 28, 0.14);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, translate 0.2s ease;
 }
 
-.pill.is-active .pill__count {
-  background: var(--brand-700);
+.crop-tile__photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+/* Dark fade at the bottom so the white text is always readable */
+.crop-tile__shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(14, 26, 14, 0) 38%, rgba(14, 26, 14, 0.5) 66%, rgba(14, 26, 14, 0.86) 100%);
+}
+
+.crop-tile__text {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   color: var(--white);
+}
+
+.crop-tile__name {
+  font-family: var(--font-heading, inherit);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+
+.crop-tile__sub {
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.crop-tile__check {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--btn-primary);
+  box-shadow: 0 0 0 3px var(--white), 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+
+.crop-tile__check svg {
+  fill: none;
+  stroke: var(--white);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.crop-tile:hover,
+.crop-tile:focus-visible {
+  translate: 0 -3px;
+  box-shadow: 0 14px 28px rgba(31, 42, 28, 0.2);
+}
+
+.crop-tile:hover .crop-tile__photo,
+.crop-tile:focus-visible .crop-tile__photo {
+  transform: scale(1.05);
+}
+
+.crop-tile:focus-visible {
+  outline: 3px solid var(--gold-500);
+  outline-offset: 3px;
+}
+
+.crop-tile.is-active {
+  border-color: var(--btn-primary);
+  box-shadow: 0 0 0 3px rgba(51, 135, 58, 0.25), 0 12px 26px rgba(31, 42, 28, 0.18);
+}
+
+@media (max-width: 1100px) {
+  .crop-tiles {
+    gap: 12px;
+  }
+  .crop-tile__name {
+    font-size: 16px;
+  }
+}
+
+/* Tablets and phones: one swipeable row */
+@media (max-width: 860px) {
+  .crop-tiles {
+    display: flex;
+    gap: 12px;
+    margin-inline: -16px;
+    padding: 6px 16px 10px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .crop-tiles::-webkit-scrollbar {
+    display: none;
+  }
+  .crop-tile {
+    flex: 0 0 min(46vw, 200px);
+    min-height: 120px;
+    scroll-snap-align: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crop-tile,
+  .crop-tile__photo {
+    transition: none;
+  }
+  .crop-tile:hover,
+  .crop-tile:focus-visible {
+    translate: none;
+  }
+  .crop-tile:hover .crop-tile__photo {
+    transform: none;
+  }
 }
 
 /* Checkbox rows (availability, farmer) */
