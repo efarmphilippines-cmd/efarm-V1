@@ -1,190 +1,179 @@
-/* About Us page. Figma values x 0.72 (see index.css). */
+/* About Us page (UI refresh): light photo hero, sage "who we are" + mission/vision/values,
+   photo impact strip, sage farm-to-table journey.
+   Shared pieces (.page-hero, .page-band, .page-head, .page-btn) live in index.css. */
 
 .text-green {
-  color: var(--green);
+  color: var(--btn-primary);
 }
 
-/* ---------- 1. Hero ---------- */
+/* ---------- 1. PHOTO: hero ----------
+   This photo already has a soft light area on the left, so the text is dark here
+   (no dark shading needed). */
 .about-hero {
-  margin-top: 46px;
+  background-image: url('/images/about/hero.jpg');
+  background-position: 70% 35%;
 }
 
-.about-hero__photo {
-  position: relative;
-  width: 100%; /* never wider than the page */
-  height: clamp(420px, 33vw, 600px); /* Figma 2520 x 827 */
-  background: url('/images/about/hero.jpg') right center / cover no-repeat;
-  display: flex;
-  align-items: center;
+.page-hero--light::before {
+  background: linear-gradient(90deg, rgba(247, 247, 240, 0.7) 0%, rgba(247, 247, 240, 0.35) 38%, rgba(247, 247, 240, 0) 60%);
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
-.about-hero__text {
-  margin-left: clamp(24px, 5.5vw, 104px);
-  max-width: 560px;
+.page-hero--light::after {
+  display: none;
 }
 
-.about-hero__text h1 {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(34px, 3.4vw, 58px);
-  line-height: 1.12;
-  margin: 0;
-  padding-bottom: 18px;
-  border-bottom: 1px solid #888;
+.page-hero--light .page-hero__text {
+  color: var(--text);
+  text-shadow: none;
 }
 
-.about-hero__text h1 span {
-  color: var(--green-bright);
+.page-hero--light .page-hero__text h1 span {
+  color: var(--btn-primary);
 }
 
-.about-hero__lead {
-  font-size: 14px;
-  margin: 16px 0 26px 16px;
-  max-width: 400px;
+.page-hero--light .page-hero__text p {
+  color: var(--text-soft);
 }
 
-.about-hero__points {
+.page-hero--light .page-btn--primary {
+  box-shadow: none;
+}
+
+@media (max-width: 860px) {
+  .about-hero {
+    background-position: 78% 35%;
+  }
+  .page-hero--light::before {
+    background: linear-gradient(180deg, rgba(247, 247, 240, 0.55) 0%, rgba(247, 247, 240, 0.82) 55%, rgba(247, 247, 240, 0.9) 100%);
+  }
+}
+
+/* ---------- 2. SAGE: who we are + mission, vision & values ---------- */
+.about-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: start;
+  margin-bottom: clamp(44px, 6vw, 72px);
+}
+
+.about-points {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px 34px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
 }
 
-.about-hero__points li {
+.about-points li {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  max-width: 260px;
+  gap: 14px;
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
 }
 
-.about-hero__icon {
+.about-points h3,
+.purpose__cards h3 {
+  margin: 0 0 4px;
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.about-points p,
+.purpose__cards p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-soft);
+}
+
+/* Round icon holder used across this page */
+.about-icon {
   flex-shrink: 0;
-  width: 86px; /* Figma 140 x 119 */
-  height: 70px;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
-  background: #f3e08f;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  background: var(--gold-100);
 }
 
-.about-hero__icon img {
-  width: 40px;
-  height: 40px;
+.about-icon img {
+  width: 32px;
+  height: 32px;
   object-fit: contain;
 }
 
-.about-hero__points h2 {
-  font-size: 14px;
-  font-weight: 600;
-  margin: 0 0 2px;
+.about-icon--big {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 14px;
 }
 
-.about-hero__points p {
-  font-size: 13px;
-  font-weight: 300;
-  margin: 0;
+.about-icon--big img {
+  width: 44px;
+  height: 44px;
 }
 
-/* "Our Promise" box (Frame 1000011715) */
+/* Our Promise card */
 .promise {
-  position: absolute;
-  left: max(45%, 670px); /* stays clear of the hero text on smaller laptops */
-  bottom: 9%;
-  width: 230px;
-  padding: 14px 16px;
-  background: rgba(255, 255, 255, 0.55);
-  border: 1px solid #999;
-  border-radius: 10px;
-  backdrop-filter: blur(2px);
+  padding: 22px 24px;
+  background: var(--brand-700);
+  border-radius: 18px;
+  color: var(--white);
 }
 
-.promise h2 {
+.promise h3 {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  margin: 0 0 8px;
+  gap: 10px;
+  margin: 0 0 14px;
+  font-family: var(--font-body);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.promise h3 img {
+  filter: brightness(0) invert(1);
 }
 
 .promise ul {
   list-style: none;
   margin: 0;
   padding: 0;
+  display: grid;
+  gap: 10px;
 }
 
 .promise li {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  margin: 5px 0;
-}
-
-.promise li img {
-  width: 20px;
-  height: 12px;
-  object-fit: contain;
-}
-
-/* ---------- Shared headings ---------- */
-.about-kicker {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   gap: 10px;
-  font-family: var(--font-body);
-  font-weight: 600;
-  font-size: 22px;
-  margin: 0;
+  font-size: 15px;
 }
 
-.about-kicker img {
-  width: 40px;
-  height: 40px;
-  object-fit: contain;
-}
-
-.about-heading {
-  text-align: center;
-  font-family: var(--font-body);
-  font-weight: 500;
-  font-size: 29px;
-  margin: 6px 0 30px;
-}
-
-.about-oval {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 160px; /* Figma 280 x 190, drawn a bit smaller */
-  height: 108px;
+.promise__check {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
   border-radius: 50%;
-  background: #f3e08f;
+  background: var(--gold-500);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
 }
 
-.about-oval img {
-  width: 76px;
-  height: 76px;
-  object-fit: contain;
-}
-
-.about-oval--big {
-  width: 150px;
-  height: 124px;
-}
-
-.about-oval--big img {
-  width: 82px;
-  height: 82px;
-}
-
-/* ---------- 2. Our Purpose ---------- */
-.purpose {
-  margin-top: 40px;
+.about-mvv-head {
+  margin-bottom: 22px;
 }
 
 .purpose__cards {
@@ -193,220 +182,232 @@
   padding: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 46px;
+  gap: 18px;
 }
 
 .purpose__cards li {
-  background: #f5efca;
-  border-radius: var(--radius-card);
-  padding: 46px 40px 40px;
-  min-height: 330px;
+  padding: 28px 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow-soft);
   text-align: center;
 }
 
 .purpose__cards h3 {
-  font-family: var(--font-body);
-  font-weight: 600;
-  font-size: 24px;
-  margin: 18px 0 14px;
+  font-size: 18px;
+  margin-bottom: 8px;
 }
 
 .purpose__cards p {
-  font-weight: 300;
-  font-size: 14px;
-  margin: 0 auto;
-  max-width: 420px;
+  max-width: 34ch;
+  margin-inline: auto;
 }
 
-/* ---------- 3. Making an Impact ---------- */
+/* ---------- 3. PHOTO: Making an Impact ---------- */
 .about-impact {
-  margin-top: 36px;
+  padding-block: clamp(56px, 7vw, 96px);
+  background:
+    linear-gradient(180deg, rgba(20, 30, 16, 0.66) 0%, rgba(20, 30, 16, 0.58) 100%),
+    url('/images/home/buy-fresh-bg.jpg') center 70% / cover no-repeat;
 }
 
-.about-impact__intro {
+.about-impact__head {
+  max-width: 640px;
+  margin: 0 auto 28px;
   text-align: center;
-  font-weight: 300;
-  font-size: 15px;
-  max-width: 700px;
-  margin: 12px auto 30px;
+  color: var(--white);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+.about-impact__head h2 {
+  margin: 0 0 8px;
+  font-family: var(--font-body);
+  font-size: clamp(26px, 2.8vw, 38px);
+  font-weight: 700;
+}
+
+.about-impact__head p {
+  margin: 0;
+  font-size: 16.5px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.92);
 }
 
 .about-impact__box {
   list-style: none;
   margin: 0;
-  padding: 50px 6%;
+  padding: 0;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 24px;
-  background: #f5efca;
-  border: 2px solid #8fb685;
-  border-radius: 14px;
+  gap: 14px;
 }
 
 .about-impact__box li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 22px 12px;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 16px;
   text-align: center;
+}
+
+.about-impact__box .about-icon {
+  margin-bottom: 10px;
 }
 
 .about-impact__value {
-  font-weight: 600;
-  font-size: 30px;
-  margin: 18px 0 0;
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--brand-700);
 }
 
 .about-impact__label {
-  font-weight: 300;
-  font-size: 15px;
   margin: 2px 0 0;
-}
-
-/* ---------- 4. Farm-to-Table Journey ---------- */
-.journey {
-  margin-top: 56px;
-  background: var(--yellow-soft);
-  padding: 34px 0 60px;
-}
-
-.journey__intro {
-  text-align: center;
   font-size: 14px;
-  margin: 8px 0 34px;
+  font-weight: 500;
+  color: var(--text);
 }
 
+/* ---------- 4. SAGE: Farm-to-Table Journey ---------- */
 .journey__steps {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 56px;
+  gap: 16px;
+  counter-reset: none;
 }
 
 .journey__steps li {
-  position: relative;
-  text-align: center;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow-soft);
 }
 
-/* Arrow between two photos */
+/* Same 4:3 frame for every step photo (cropped neatly, never stretched) */
 .journey__media {
   position: relative;
-}
-
-.journey__steps li:not(:last-child) .journey__media::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  right: -48px;
-  width: 38px;
-  height: 2px;
-  background: #222;
-}
-
-.journey__steps li:not(:last-child) .journey__media::before {
-  content: '';
-  position: absolute;
-  top: calc(50% - 5px);
-  right: -47px;
-  width: 9px;
-  height: 9px;
-  border-top: 2.5px solid #222;
-  border-right: 2.5px solid #222;
-  transform: rotate(45deg);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--brand-100);
 }
 
 .journey__photo {
   width: 100%;
-  aspect-ratio: 406 / 252;
-  height: auto;
+  height: 100%;
   object-fit: cover;
-  border: 1px solid rgba(0, 0, 0, 0.25);
-  background: var(--white);
+  transform: scale(1.04); /* hides the thin frame some of these photos have */
 }
 
 .journey__photo--missing {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(255, 255, 255, 0.6);
-  border-style: dashed;
+  display: grid;
+  place-items: center;
 }
 
 .journey__photo--missing img {
-  width: 30%;
+  width: 48px;
+  height: 48px;
   opacity: 0.6;
 }
 
-.journey__steps h3 {
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: 15px;
-  margin: 26px 0 8px;
-}
-
-.journey__steps p {
-  font-weight: 300;
+.journey__number {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--brand-700);
+  color: var(--white);
   font-size: 14px;
-  margin: 0 auto;
-  max-width: 190px;
+  font-weight: 700;
 }
 
-/* ---------- Tablet ---------- */
+.journey__text {
+  padding: 14px 16px 18px;
+}
+
+.journey__text h3 {
+  margin: 0 0 4px;
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.journey__text p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+/* ---------- Responsive ---------- */
 @media (max-width: 1100px) {
-  .about-hero__photo {
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    gap: 18px;
-    height: auto;
-    min-height: 520px;
-    padding: 30px 0;
-  }
-  .about-hero__text {
-    background: rgba(255, 255, 255, 0.7);
-    padding: 18px;
-    border-radius: 12px;
-  }
-  .promise {
-    position: static;
-    margin-left: clamp(24px, 5.5vw, 104px);
-    background: rgba(255, 255, 255, 0.8);
-  }
-  .purpose__cards {
+  .about-intro {
     grid-template-columns: 1fr;
-    gap: 20px;
-  }
-  .purpose__cards li {
-    min-height: 0;
   }
   .about-impact__box {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .journey__steps {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 34px;
-  }
-  .journey__steps .journey__media::before,
-  .journey__steps .journey__media::after {
-    display: none;
   }
 }
 
-/* ---------- Phone ---------- */
-@media (max-width: 640px) {
-  .about-hero__photo {
-    background-position: 70% center;
+@media (max-width: 760px) {
+  .purpose__cards {
+    grid-template-columns: 1fr;
+    gap: 12px;
   }
-  .about-hero__text,
-  .promise {
-    margin-left: 14px;
-    margin-right: 14px;
+  /* phones: icon on the left, text on the right, so the three cards stay short */
+  .purpose__cards li {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 4px 14px;
+    padding: 18px;
+    text-align: left;
+  }
+  .purpose__cards .about-icon--big {
+    grid-row: span 2;
+    width: 56px;
+    height: 56px;
+    margin: 0;
+  }
+  .purpose__cards .about-icon--big img {
+    width: 34px;
+    height: 34px;
+  }
+  .purpose__cards h3 {
+    margin: 0;
+    align-self: end;
+  }
+  .purpose__cards p {
+    margin: 0;
+  }
+  .about-points {
+    grid-template-columns: 1fr;
+  }
+  .journey__steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
   }
   .about-impact__box {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: 30px 16px;
+    gap: 10px;
   }
-  .journey__steps {
-    grid-template-columns: 1fr;
-    max-width: 320px;
-    margin-inline: auto;
+  .about-impact__box li:last-child {
+    grid-column: 1 / -1; /* five tiles: the last one spans the row */
   }
 }

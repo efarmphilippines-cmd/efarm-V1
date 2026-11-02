@@ -89,7 +89,12 @@
   padding: 14px 16px 16px;
 }
 
+/* Names take at most two lines; the price block sits at the bottom, so prices line up across a row */
 .product-card__body h3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
   margin: 0 0 2px;
   font-family: var(--font-body);
   font-size: 16px;
@@ -106,12 +111,15 @@
 
 .product-card__farm {
   margin: 0 0 10px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   font-size: 13px;
   color: var(--text-soft);
 }
 
 .product-card__price {
-  margin: 0;
+  margin: auto 0 0;
   font-size: 14px;
   color: var(--text-soft);
 }
@@ -160,9 +168,9 @@
 
 /* Same green button as the rest of the site */
 .product-card__button {
-  margin-top: auto;
+  margin-top: 0;
   width: 100%;
-  height: 42px;
+  height: 40px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -197,10 +205,15 @@
   cursor: not-allowed;
 }
 
+/* "In cart" note sits on the photo, so it never changes the card height */
 .product-card__incart {
-  margin: 8px 0 0;
-  text-align: center;
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--brand-700);
+  color: var(--white);
   font-size: 12px;
-  font-weight: 500;
-  color: var(--brand-700);
+  font-weight: 600;
 }

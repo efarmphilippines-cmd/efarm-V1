@@ -1,103 +1,21 @@
-/* Farmers page. Figma values x 0.72 (see index.css). */
+/* Farmers page (UI refresh): photo hero, sage farmer cards, photo "why" section, sage impact + practices.
+   Shared pieces (.page-hero, .page-band, .page-head, .page-btn) live in index.css. */
 
-.text-green {
-  color: var(--green);
-}
-
-/* ---------- 1. Hero ---------- */
+/* ---------- 1. PHOTO: hero ---------- */
 .farmers-hero {
-  margin-top: 46px;
+  background-image: url('/images/farmers/hero.jpg');
+  background-position: 62% 30%; /* keeps the farmer's face and basket in view */
 }
 
-.farmers-hero__photo {
-  width: 100%; /* never wider than the page */
-  height: clamp(380px, 33vw, 600px); /* Figma 2502 x 833, scales with the screen */
-  background: url('/images/farmers/hero.jpg') center / cover no-repeat;
-  display: flex;
-  align-items: center;
+@media (max-width: 860px) {
+  .farmers-hero {
+    background-position: 70% 30%;
+  }
 }
 
-.farmers-hero__text {
-  margin-left: clamp(24px, 8vw, 130px);
-  max-width: 620px;
-}
-
-.farmers-hero__text h1 {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(36px, 3.5vw, 58px);
-  line-height: 1.12;
-  margin: 0;
-  padding-bottom: 18px;
-  border-bottom: 1px solid #555;
-}
-
-.farmers-hero__text h1 span {
-  color: var(--green-bright);
-}
-
-.farmers-hero__text p {
-  font-size: 15px;
-  margin: 16px 0 22px;
-  max-width: 400px;
-}
-
-.farmers-hero__buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-}
-
-.farmers-hero__buttons .btn {
-  height: 36px;
-}
-
-.farmers-hero__learn {
-  background: var(--yellow-button);
-}
-
-.invert {
-  filter: invert(1);
-}
-
-/* Green strip under the hero photo (Rectangle 199) */
-.farmers-hero__band {
-  height: 40px;
-  margin: 0 3%;
-  background: var(--green);
-  border-radius: 0 0 16px 16px;
-}
-
-/* ---------- 2. Featured Farmers ---------- */
+/* ---------- 2. SAGE: farmer profile cards ---------- */
 .featured {
-  margin-top: 56px;
-  background: var(--cream);
-  padding: 30px clamp(20px, 4vw, 70px) 40px;
-}
-
-.featured__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-}
-
-.featured__title {
-  color: var(--green);
-  font-family: var(--font-display);
-  font-weight: 600;
-  margin-bottom: 24px;
-}
-
-.featured__next {
-  border: none;
-  background: none;
-  padding: 4px;
-  border-radius: 50%;
-}
-
-.featured__next:hover {
-  background: rgba(0, 0, 0, 0.06);
+  scroll-margin-top: calc(var(--header-height) + 16px);
 }
 
 .featured__cards {
@@ -105,98 +23,180 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 40px;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+@media (min-width: 1300px) {
+  .featured__cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .featured-card {
-  background: var(--white);
-  border: 3px solid var(--green);
-  padding: 40px 20px 34px;
-  text-align: center;
   display: flex;
   flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow-soft);
+}
+
+.featured-card__top {
+  display: flex;
   align-items: center;
+  gap: 16px;
 }
 
-.featured-card h3 {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 23px;
-  margin: 0 0 18px;
-}
-
-.featured-card__ring {
-  width: 172px;
-  height: 152px;
+/* Every photo is the same round size and cropped neatly (never stretched) */
+.featured-card__photo {
+  flex-shrink: 0;
+  width: 88px;
+  height: 88px;
   border-radius: 50%;
-  background: #d9d9d9;
-  padding: 10px;
-  margin-bottom: 18px;
-}
-
-.featured-card__ring img {
-  width: 100%;
-  height: 100%;
   object-fit: cover;
-  border-radius: 50%;
+  border: 3px solid var(--brand-100);
 }
 
-.featured-card__role {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 300;
+.featured-card__photo.avatar-initials {
+  font-size: 30px;
+}
+
+.featured-card__who {
+  min-width: 0;
+}
+
+.featured-card__who h3 {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.featured-card__place {
+  margin: 2px 0 8px;
   font-size: 14px;
-  margin: 0 0 4px;
+  color: var(--text-soft);
+}
+
+.featured-card__badges {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.farmer-badge {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--gold-100);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.farmer-badge--verified {
+  background: var(--brand-700);
+  color: var(--white);
 }
 
 .featured-card__line {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--font-display);
+  margin: 0;
   font-size: 14px;
-  margin: 2px 0;
+  font-weight: 500;
+  color: var(--text);
 }
 
-.featured-card__contact:hover {
-  color: var(--green);
+.featured-card__line img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+/* Bio: at most four lines, so cards stay tidy */
+.featured-card__bio {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-soft);
+}
+
+.featured-card__actions {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.featured-card__contact {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--brand-700);
+}
+
+.featured-card__contact img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+
+.featured-card__contact:hover,
+.featured-card__contact:focus-visible {
   text-decoration: underline;
 }
 
-.featured__page {
-  text-align: center;
-  font-size: 13px;
-  margin: 18px 0 0;
-  color: #555;
-}
-
-/* ---------- Shared two-column layout for Why Buy and Our Impact ---------- */
-.farmers-split {
-  display: grid;
-  grid-template-columns: 300px minmax(0, 1fr);
-  gap: 40px;
-  align-items: start;
-}
-
-.farmers-split__intro .section-title {
-  align-items: flex-start;
-  margin-bottom: 30px;
-}
-
-.farmers-split__intro p {
-  font-weight: 300;
-  font-size: 23px;
-  line-height: 1.15;
-  margin: 0;
-}
-
-/* ---------- 3. Why Buy from Our Farmers? ---------- */
+/* ---------- 3. PHOTO: Why buy from our farmers ---------- */
 .farmers-why {
-  margin-top: 56px;
-  background: var(--yellow-soft);
-  border-block: 1px solid #999;
-  padding: 44px 0;
+  padding-block: clamp(56px, 7vw, 96px);
+  background:
+    linear-gradient(90deg, rgba(20, 30, 16, 0.74) 0%, rgba(20, 30, 16, 0.55) 45%, rgba(20, 30, 16, 0.4) 100%),
+    url('/images/home/farmers-banner.jpg') center 40% / cover no-repeat;
+}
+
+.farmers-why__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 2fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 56px);
+}
+
+.farmers-why__intro {
+  color: var(--white);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+.farmers-why__intro h2 {
+  margin: 0 0 10px;
+  font-family: var(--font-body);
+  font-size: clamp(26px, 2.8vw, 38px);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.farmers-why__intro p {
+  margin: 0;
+  font-size: 16.5px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.92);
 }
 
 .farmers-why__cards {
@@ -209,100 +209,86 @@
 }
 
 .farmers-why__cards li {
-  background: rgba(192, 180, 81, 0.35);
-  border: 1px solid rgba(0, 0, 0, 0.2);
-  border-radius: var(--radius-card);
-  padding: 30px 18px;
+  padding: 20px 16px;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 16px;
   text-align: center;
-  min-height: 262px;
 }
 
-.farmers-why__cards img {
-  width: 78px;
-  height: 78px;
-  object-fit: contain;
+.farmers-why__icon,
+.farmers-impact__icon,
+.practices__icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
   margin: 0 auto 12px;
+  border-radius: 50%;
+  background: var(--gold-100);
+}
+
+.farmers-why__icon img,
+.farmers-impact__icon img,
+.practices__icon img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
 }
 
 .farmers-why__cards h3 {
+  margin: 0 0 6px;
   font-family: var(--font-body);
+  font-size: 15.5px;
   font-weight: 600;
-  font-size: 16px;
-  margin: 0 0 18px;
+  color: var(--text);
 }
 
 .farmers-why__cards p {
-  font-weight: 300;
-  font-size: 13px;
   margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-soft);
 }
 
-/* ---------- 4. Our Impact ---------- */
-.farmers-impact {
-  margin-top: 32px; /* white gap between Why Buy and Our Impact, as in Figma */
-  background: var(--cream);
-  border-top: 1px solid #999;
-  border-bottom: 1px solid #999;
-  padding: 40px 0 48px;
-}
-
+/* ---------- 4. SAGE: Our Impact + Our Farming Practices ---------- */
 .farmers-impact__cards {
   list-style: none;
-  margin: 0;
+  margin: 0 0 clamp(40px, 5vw, 64px);
   padding: 0;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
+  gap: 16px;
 }
 
 .farmers-impact__cards li {
-  background: #faf6e3;
-  border: 1px solid #aaa;
-  border-radius: 8px;
-  padding: 36px 18px;
+  padding: 22px 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
   text-align: center;
-  min-height: 274px;
-}
-
-.farmers-impact__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 94px;
-  height: 62px;
-  border-radius: 50%;
-  background: #f2e18a;
-  margin-bottom: 14px;
-}
-
-.farmers-impact__icon img {
-  width: 48px;
-  height: 48px;
-  object-fit: contain;
 }
 
 .farmers-impact__value {
-  font-weight: 600;
-  font-size: 30px;
   margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--brand-700);
 }
 
 .farmers-impact__cards h3 {
+  margin: 4px 0 6px;
   font-family: var(--font-body);
-  font-weight: 700;
-  font-size: 15px;
-  margin: 4px 0 12px;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--text);
 }
 
 .farmers-impact__text {
-  font-weight: 300;
-  font-size: 13px;
   margin: 0;
-}
-
-/* ---------- 5. Our Farming Practices ---------- */
-.practices {
-  margin-top: 44px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-soft);
 }
 
 .practices__cards {
@@ -310,86 +296,95 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 30px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
 }
 
 .practices__cards li {
   display: flex;
   align-items: center;
-  gap: 18px;
-  background: #fdfdfd;
-  border: 1px solid #aaa;
-  border-radius: var(--radius-card);
-  padding: 26px 22px;
-  min-height: 150px;
+  gap: 16px;
+  padding: 18px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
 }
 
-.practices__cards img {
-  width: 64px;
-  height: 80px;
-  object-fit: contain;
+.practices__icon {
   flex-shrink: 0;
-}
-
-.practices__cards h3 {
-  font-family: var(--font-body);
-  font-weight: 600;
-  font-size: 15px;
-  margin: 0 0 8px;
-}
-
-.practices__cards p {
-  font-weight: 300;
-  font-size: 13px;
   margin: 0;
 }
 
-/* ---------- Tablet ---------- */
-@media (max-width: 1100px) {
-  .farmers-split {
-    grid-template-columns: 1fr;
-  }
-  .farmers-why__cards,
-  .farmers-impact__cards,
-  .practices__cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .featured__cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.practices__cards h3 {
+  margin: 0 0 4px;
+  font-family: var(--font-body);
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--text);
 }
 
-/* ---------- Phone ---------- */
-@media (max-width: 640px) {
-  .farmers-hero__photo {
-    height: auto;
-    min-height: 460px;
-    background-position: 70% center;
-  }
-  .farmers-hero__text {
-    margin: 0 18px;
-    background: rgba(255, 255, 255, 0.75);
-    padding: 16px;
-    border-radius: 12px;
-  }
-  .featured__cards,
-  .farmers-why__cards,
-  .farmers-impact__cards,
-  .practices__cards {
-    grid-template-columns: 1fr;
-  }
-}
-
-.featured-card__ring .avatar-initials {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-}
-
-.featured-card__bio {
+.practices__cards p {
+  margin: 0;
   font-size: 14px;
-  font-weight: 300;
-  margin: 6px 0;
-  max-width: 320px;
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1100px) {
+  .farmers-why__inner {
+    grid-template-columns: 1fr;
+  }
+  .farmers-why__cards,
+  .farmers-impact__cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .featured__cards {
+    grid-template-columns: 1fr;
+  }
+  .practices__cards {
+    grid-template-columns: 1fr;
+  }
+  .farmers-why {
+    background:
+      linear-gradient(180deg, rgba(20, 30, 16, 0.7) 0%, rgba(20, 30, 16, 0.6) 100%),
+      url('/images/home/farmers-banner.jpg') center / cover no-repeat;
+  }
+}
+
+/* Phones keep two small cards per row so the page stays short */
+@media (max-width: 640px) {
+  .farmers-why__cards,
+  .farmers-impact__cards {
+    gap: 10px;
+  }
+  .farmers-why__cards li,
+  .farmers-impact__cards li {
+    padding: 16px 10px;
+  }
+  .farmers-why__icon,
+  .farmers-impact__icon {
+    width: 46px;
+    height: 46px;
+    margin-bottom: 8px;
+  }
+  .farmers-why__icon img,
+  .farmers-impact__icon img {
+    width: 28px;
+    height: 28px;
+  }
+  .farmers-why__cards h3,
+  .farmers-impact__cards h3 {
+    font-size: 14px;
+  }
+  .farmers-why__cards p,
+  .farmers-impact__text {
+    font-size: 12.5px;
+  }
+  .farmers-impact__value {
+    font-size: 24px;
+  }
 }

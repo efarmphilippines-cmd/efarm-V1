@@ -32,6 +32,7 @@ export default function ProductCard({ product }) {
         )}
         {isUgly && <span className="product-card__tag">-{product.discount}%</span>}
         {soldOut && <span className="product-card__tag product-card__tag--out">Sold out</span>}
+        {inCart > 0 && <span className="product-card__incart">✓ {inCart} in cart</span>}
       </Link>
       <div className="product-card__body">
         <h3><Link to={`/product?id=${product.id}`}>{product.name}</Link></h3>
@@ -57,7 +58,6 @@ export default function ProductCard({ product }) {
           </svg>
           {soldOut ? 'Sold Out' : reachedStock ? 'All in Cart' : 'Add to Cart'}
         </button>
-        {inCart > 0 && <p className="product-card__incart">{inCart} in cart</p>}
       </div>
     </article>
   )

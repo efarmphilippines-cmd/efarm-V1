@@ -153,86 +153,177 @@
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.45), 0 8px 22px rgba(0, 0, 0, 0.25);
 }
 
-/* ---------- 2. SAGE: Our Products ---------- */
+/* ---------- 2. SAGE: Our Products ----------
+   Layout: a compact filter sidebar on the left (large screens) and the product grid on the right.
+   On tablets and phones the sidebar becomes a panel that slides in from the left ("Filters" button). */
 .our-products,
 .ugly-products,
 #price-chart {
-  scroll-margin-top: 90px; /* stays below the sticky header when jumped to */
+  scroll-margin-top: calc(var(--header-height) + 16px); /* stays below the header when jumped to */
 }
 
-.products-toolbar {
+.shop {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+/* ----- Filter sidebar ----- */
+.shop-filters {
+  position: sticky;
+  top: calc(var(--header-height) + 16px);
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  min-width: 0;
-  gap: 14px 24px;
-  margin-bottom: 26px;
-  padding: 12px;
-  background: rgba(255, 255, 255, 0.75);
+  flex-direction: column;
+  gap: 18px;
+  padding: 18px;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 18px;
 }
 
-/* Crop filter chips */
+.shop-filters__top {
+  display: none; /* only shown in the phone panel */
+}
+
+.shop-filters__top h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.shop-filters__close {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--text);
+  font-size: 15px;
+}
+
+.shop-filters-backdrop {
+  display: none;
+}
+
+.filter-group {
+  margin: 0;
+  padding: 16px 0 0;
+  border: none;
+  border-top: 1px solid var(--line);
+  min-width: 0;
+}
+
+.filter-group legend {
+  float: left; /* lets the legend sit inside the padding like a normal heading */
+  width: 100%;
+  margin: 0 0 10px;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+/* Crop options: a tidy vertical list in the sidebar */
 .category-pills {
+  clear: both;
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .pill {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 14px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--white);
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
   font-family: var(--font-body);
   font-size: 14px;
   font-weight: 500;
   color: var(--text);
-  white-space: nowrap;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  text-align: left;
+  transition: background 0.15s ease, border-color 0.15s ease;
 }
 
 .pill img {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   object-fit: contain;
+  flex-shrink: 0;
+}
+
+.pill__label {
+  flex: 1;
+}
+
+.pill__count,
+.filter-check__count {
+  min-width: 26px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--brand-100);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-soft);
+  text-align: center;
 }
 
 .pill:hover,
 .pill:focus-visible {
-  border-color: var(--brand-500);
   background: var(--brand-100);
 }
 
 .pill.is-active {
-  background: var(--brand-700);
-  border-color: var(--brand-700);
-  color: var(--white);
+  background: var(--brand-100);
+  border-color: var(--brand-500);
+  color: var(--brand-700);
   font-weight: 600;
 }
 
-.products-toolbar__tools {
+.pill.is-active .pill__count {
+  background: var(--brand-700);
+  color: var(--white);
+}
+
+/* Checkbox rows (availability, farmer) */
+.filter-check {
+  clear: both;
   display: flex;
   align-items: center;
   gap: 10px;
-  flex-wrap: wrap;
+  padding: 7px 4px;
+  font-size: 14px;
+  color: var(--text);
+  cursor: pointer;
 }
 
+.filter-check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--brand-700);
+  flex-shrink: 0;
+}
+
+.filter-check span:first-of-type {
+  flex: 1;
+}
+
+/* Search box inside the sidebar */
 .products-search {
   display: flex;
   align-items: center;
   gap: 8px;
-  width: 280px;
-  max-width: 100%;
   height: 42px;
-  padding: 0 4px 0 14px;
-  background: var(--white);
+  padding: 0 4px 0 12px;
+  background: var(--cream-50);
   border: 1px solid var(--line);
   border-radius: 999px;
   color: var(--text-soft);
@@ -241,6 +332,7 @@
 .products-search:focus-within {
   border-color: var(--brand-500);
   box-shadow: 0 0 0 3px rgba(91, 140, 81, 0.18);
+  background: var(--white);
 }
 
 .products-search svg {
@@ -278,12 +370,68 @@
   background: var(--btn-primary-hover);
 }
 
+.shop-filters__footer {
+  display: flex;
+  gap: 8px;
+}
+
+.shop-filters__footer .btn {
+  flex: 1;
+  height: 40px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+
+.shop-filters__done {
+  display: none !important; /* only in the phone panel */
+}
+
+/* ----- Toolbar above the grid: Filters button (phones), product count, sort ----- */
+.shop-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  margin-bottom: 14px;
+}
+
+.shop-toolbar__filters {
+  display: none; /* only below 1100 px */
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--white);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.shop-toolbar__filters svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.shop-toolbar__count {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
 .products-sort {
+  margin-left: auto;
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 14px;
   color: var(--text-soft);
+  white-space: nowrap;
 }
 
 .products-sort select {
@@ -304,25 +452,88 @@
   outline-offset: 1px;
 }
 
-/* Product grid: as many 230 px+ columns as fit (up to 5 on wide screens) */
+/* ----- Active filters: removable chips + Clear all ----- */
+.active-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.active-filters__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--brand-500);
+  border-radius: 999px;
+  background: var(--white);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--brand-700);
+}
+
+.active-filters__chip span {
+  font-size: 11px;
+}
+
+.active-filters__chip:hover,
+.active-filters__chip:focus-visible {
+  background: var(--brand-100);
+}
+
+.active-filters__clear {
+  border: none;
+  background: none;
+  padding: 0 4px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-soft);
+  text-decoration: underline;
+}
+
+/* ----- Product grid: 3–4 columns on large screens, 2 on phones ----- */
 .product-grid {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 20px;
 }
 
 @media (min-width: 1500px) {
-  .product-grid {
+  .our-products .product-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* The Ugly Produce list has no sidebar, so it can use the full width */
+.ugly-products .product-grid {
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+}
+
+@media (min-width: 1500px) {
+  .ugly-products .product-grid {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 
-.search-status {
-  margin: -10px 0 18px;
-  font-size: 15px;
+.shop-more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.shop-more p {
+  margin: 0;
+  font-size: 13px;
   color: var(--text-soft);
 }
 
@@ -349,6 +560,93 @@
 
 .empty-state--light {
   background: rgba(255, 255, 255, 0.85);
+}
+
+/* ----- Tablets and phones: the sidebar becomes a slide-in panel ----- */
+@media (max-width: 1100px) {
+  .shop {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shop-toolbar__filters {
+    display: inline-flex;
+  }
+  .shop-filters {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 70; /* above the header */
+    width: min(360px, 88vw);
+    overflow-y: auto;
+    border: none;
+    border-radius: 0 18px 18px 0;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    transform: translateX(-105%);
+    visibility: hidden;
+    transition: transform 0.25s ease, visibility 0.25s;
+  }
+  .shop-filters.is-open {
+    transform: translateX(0);
+    visibility: visible;
+  }
+  .shop-filters__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .shop-filters__footer {
+    position: sticky;
+    bottom: -18px;
+    margin: auto -18px -18px;
+    padding: 14px 18px 18px;
+    background: var(--white);
+    border-top: 1px solid var(--line);
+  }
+  .shop-filters__done {
+    display: inline-flex !important;
+  }
+  .shop-filters-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 65;
+    background: rgba(20, 28, 18, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  .shop-filters-backdrop.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .shop-toolbar {
+    flex-wrap: wrap;
+  }
+  .shop-toolbar__count {
+    order: 3;
+    width: 100%;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-soft);
+  }
+  .products-sort span {
+    display: none;
+  }
+  .our-products .product-grid,
+  .ugly-products .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+@media (max-width: 360px) {
+  .our-products .product-grid,
+  .ugly-products .product-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* ---------- 3. PHOTO: Ugly Produce banner (full width) ---------- */
@@ -656,18 +954,6 @@ main:has(> .products-page) + .site-footer {
 
 /* ---------- Laptop ---------- */
 @media (max-width: 1200px) {
-  .products-toolbar {
-    flex-direction: column;
-    flex-wrap: nowrap; /* a wrapping column would grow as wide as the crop chips */
-    align-items: stretch;
-  }
-  .products-toolbar__tools {
-    justify-content: space-between;
-  }
-  .products-search {
-    flex: 1;
-    width: auto;
-  }
   .benefits {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -702,32 +988,6 @@ main:has(> .products-page) + .site-footer {
 
 /* ---------- Phone ---------- */
 @media (max-width: 640px) {
-  /* Crop chips scroll sideways instead of stacking into many rows */
-  .category-pills {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    margin: -4px -12px;
-    padding: 4px 12px;
-    scrollbar-width: none;
-  }
-  .category-pills::-webkit-scrollbar {
-    display: none;
-  }
-  .pill {
-    flex-shrink: 0;
-  }
-  .products-toolbar__tools {
-    flex-direction: column;
-    flex-wrap: nowrap;
-    align-items: stretch;
-  }
-  .products-sort select {
-    flex: 1;
-  }
-  .product-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
   .pricing__panel {
     grid-template-columns: 1fr;
     padding: 16px;
@@ -744,8 +1004,3 @@ main:has(> .products-page) + .site-footer {
   }
 }
 
-@media (max-width: 380px) {
-  .product-grid {
-    grid-template-columns: 1fr;
-  }
-}

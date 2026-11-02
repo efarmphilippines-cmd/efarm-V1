@@ -5,6 +5,7 @@ import PriceChart from '../components/PriceChart'
 import WhyChoose from '../components/WhyChoose'
 import { CROPS, BENEFITS } from '../data/products'
 import { fetchMarketplaceProducts } from '../lib/products'
+import { useFarmers } from '../lib/useFarmers'
 import { fetchMarketPrices, latestFor, suggestionFrom, chartPoints } from '../lib/marketPrices'
 import { formatDate } from '../lib/orders'
 import { isSupabaseConfigured } from '../lib/supabase'
@@ -14,6 +15,9 @@ import './Products.css'
 // Products page. Figma frame: Products (node 128:277), refreshed for the UI update.
 // Full-width sections alternate: photo, sage, photo, sage, photo, sage.
 // Reads ?category=palay and ?q=word from the address bar, so links from Home and the header search work.
+// The farmer and "in stock" filters and the sort order live on this page only.
+const PAGE_SIZE = 12
+
 export default function Products() {
   const [searchParams, setSearchParams] = useSearchParams()
   const category = searchParams.get('category') || 'all'
@@ -21,6 +25,20 @@ export default function Products() {
   const [period, setPeriod] = useState('weekly')
   const [sort, setSort] = useState('newest')
   const [searchText, setSearchText] = useState(searchParams.get('q') || '')
+  const [farmerIds, setFarmerIds] = useState([]) // chosen farmers (empty = all farmers)
+  const [inStockOnly, setInStockOnly] = useState(false)
+  const [shown, setShown] = useState(PAGE_SIZE) // "Load more" shows PAGE_SIZE more each time
+  const [filtersOpen, setFiltersOpen] = useState(false) // phone/tablet filter panel
+  const { farmers: directory } = useFarmers() // approved farmers, for the Farmer filter names
+
+  // "View Products" on the Farmers page opens /products?farmer=<id>: pick that farmer and jump to the list
+  const urlFarmer = searchParams.get('farmer') || ''
+  useEffect(() => {
+    if (!urlFarmer) return
+    setFarmerIds([urlFarmer])
+    const timer = setTimeout(() => document.getElementById('our-products')?.scrollIntoView(), 50)
+    return () => clearTimeout(timer)
+  }, [urlFarmer])
 
   // Keep the page's search box in step with the address bar (e.g. after a header search)
   const urlQuery = searchParams.get('q') || ''
@@ -94,12 +112,13 @@ export default function Products() {
     setSearchParams(next)
   }
 
-  // Keep only the products that match the chosen crop and the search word
-  const visible = products.filter(
-    (p) =>
-      (category === 'all' || p.crop === category) &&
-      (!query || `${p.name} ${p.cropName} ${p.farmName}`.toLowerCase().includes(query)),
-  )
+  // ---------- Filtering (all in the browser; the database query is unchanged) ----------
+  const matchesSearch = (p) => !query || `${p.name} ${p.cropName} ${p.farmName}`.toLowerCase().includes(query)
+  const matchesFarmer = (p) => farmerIds.length === 0 || farmerIds.includes(p.farmerId)
+  const matchesStock = (p) => !inStockOnly || p.stock > 0
+  const matchesCrop = (p) => category === 'all' || p.crop === category
+
+  const visible = products.filter((p) => matchesCrop(p) && matchesSearch(p) && matchesFarmer(p) && matchesStock(p))
   // Sorting happens on this page only; "Newest" is the order the database returns
   const sorted = [...visible]
   if (sort === 'price-low') sorted.sort((a, b) => a.finalPrice - b.finalPrice)
@@ -107,6 +126,62 @@ export default function Products() {
   if (sort === 'name') sorted.sort((a, b) => a.name.localeCompare(b.name))
   const normal = sorted.filter((p) => p.condition === 'Normal')
   const ugly = sorted.filter((p) => p.condition === 'Ugly')
+  const normalShown = normal.slice(0, shown)
+
+  // Numbers next to each filter option: how many regular products it would show
+  const regular = products.filter((p) => p.condition === 'Normal')
+  const cropCount = (slug) => regular.filter((p) => (slug === 'all' || p.crop === slug) && matchesSearch(p) && matchesFarmer(p) && matchesStock(p)).length
+  // Farmer list: every approved farmer (from the farmer directory), plus anyone found on a product
+  const farmerNames = new Map(directory.map((f) => [f.user_id, f.farm_name || f.full_name]))
+  products.forEach((p) => !farmerNames.has(p.farmerId) && farmerNames.set(p.farmerId, p.farmName || 'Farmer'))
+  const farmers = [...farmerNames.entries()]
+    .map(([id, name]) => ({ id, name }))
+    .sort((a, b) => a.name.localeCompare(b.name))
+  const farmerCount = (id) => regular.filter((p) => p.farmerId === id && matchesCrop(p) && matchesSearch(p) && matchesStock(p)).length
+  const inStockCount = regular.filter((p) => p.stock > 0 && matchesCrop(p) && matchesSearch(p) && matchesFarmer(p)).length
+
+  // Show the first page again whenever a filter or the sort order changes
+  const filterKey = `${category}|${query}|${farmerIds.join(',')}|${inStockOnly}|${sort}`
+  useEffect(() => {
+    setShown(PAGE_SIZE)
+  }, [filterKey])
+
+  // Phone filter panel: Escape closes it, and the page behind it does not scroll
+  useEffect(() => {
+    if (!filtersOpen) return
+    const before = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    function onKey(event) {
+      if (event.key === 'Escape') setFiltersOpen(false)
+    }
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = before
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [filtersOpen])
+
+  function toggleFarmer(id) {
+    setFarmerIds((current) => (current.includes(id) ? current.filter((x) => x !== id) : [...current, id]))
+  }
+
+  function clearAll() {
+    const next = new URLSearchParams(searchParams)
+    next.delete('category')
+    next.delete('q')
+    next.delete('farmer')
+    setSearchParams(next)
+    setFarmerIds([])
+    setInStockOnly(false)
+  }
+
+  // The chips above the grid: every active filter, each with its own ✕
+  const activeFilters = [
+    category !== 'all' && { key: 'crop', label: CROPS.find((c) => c.slug === category)?.name ?? category, remove: () => chooseCategory('all') },
+    query && { key: 'q', label: `“${searchParams.get('q')}”`, remove: clearSearch },
+    ...farmerIds.map((id) => ({ key: `f-${id}`, label: farmers.find((f) => f.id === id)?.name ?? 'Farmer', remove: () => toggleFarmer(id) })),
+    inStockOnly && { key: 'stock', label: 'In stock', remove: () => setInStockOnly(false) },
+  ].filter(Boolean)
 
   // Pricing Advisor uses the chosen crop (Rice when "All Products" is selected)
   const chartCrop = category === 'all' ? 'palay' : category
@@ -137,42 +212,26 @@ export default function Products() {
         </div>
       </section>
 
-      {/* 2. SAGE: Our Products with crop filter, search and sorting */}
+      {/* 2. SAGE: Our Products — filter sidebar (a slide-in panel on phones) + toolbar + product grid */}
       <section className="products-band products-band--sage our-products" id="our-products">
         <div className="products-wrap">
           <div className="products-head">
             <div>
               <h2>Our Products</h2>
-              <p>
-                {status === 'ready'
-                  ? `${normal.length} ${normal.length === 1 ? 'product' : 'products'} from local farmers`
-                  : 'Fresh harvest from local farmers'}
-              </p>
+              <p>Fresh palay, mais, monggo and mani from local farmers.</p>
             </div>
           </div>
 
-          <div className="products-toolbar">
-            <nav className="category-pills" aria-label="Filter by crop">
-              <button type="button" className={category === 'all' ? 'pill is-active' : 'pill'} aria-pressed={category === 'all'} onClick={() => chooseCategory('all')}>
-                <img src="/images/products/pill-all.png" alt="" />
-                All Products
-              </button>
-              {CROPS.map((crop) => (
-                <button
-                  key={crop.slug}
-                  type="button"
-                  className={category === crop.slug ? 'pill is-active' : 'pill'}
-                  aria-pressed={category === crop.slug}
-                  onClick={() => chooseCategory(crop.slug)}
-                >
-                  <img src={crop.icon} alt="" />
-                  {crop.name}
-                </button>
-              ))}
-            </nav>
+          <div className="shop">
+            {/* Filters: a sidebar on large screens; a panel that slides in on phones and tablets */}
+            <div className={filtersOpen ? 'shop-filters-backdrop is-open' : 'shop-filters-backdrop'} onClick={() => setFiltersOpen(false)} aria-hidden="true" />
+            <aside className={filtersOpen ? 'shop-filters is-open' : 'shop-filters'} id="shop-filters" aria-label="Product filters">
+              <div className="shop-filters__top">
+                <h3>Filters</h3>
+                <button type="button" className="shop-filters__close" onClick={() => setFiltersOpen(false)} aria-label="Close filters">✕</button>
+              </div>
 
-            <div className="products-toolbar__tools">
-              <form className="products-search" role="search" onSubmit={submitSearch}>
+              <form className="products-search" role="search" onSubmit={(event) => { submitSearch(event); setFiltersOpen(false) }}>
                 <label htmlFor="products-search" className="sr-only">Search products, crops or farms</label>
                 <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
                   <circle cx="11" cy="11" r="7" />
@@ -181,45 +240,140 @@ export default function Products() {
                 <input
                   id="products-search"
                   type="search"
-                  placeholder="Search products"
+                  placeholder="Search products or farms"
                   value={searchText}
                   onChange={(event) => setSearchText(event.target.value)}
                 />
-                <button type="submit" className="products-search__go">Search</button>
+                <button type="submit" className="products-search__go">Go</button>
               </form>
-              <label className="products-sort">
-                <span className="sr-only">Sort products</span>
-                <select value={sort} onChange={(event) => setSort(event.target.value)}>
-                  <option value="newest">Newest</option>
-                  <option value="price-low">Price: low to high</option>
-                  <option value="price-high">Price: high to low</option>
-                  <option value="name">Name: A to Z</option>
-                </select>
-              </label>
+
+              <fieldset className="filter-group">
+                <legend>Crop</legend>
+                <nav className="category-pills" aria-label="Filter by crop">
+                  <button type="button" className={category === 'all' ? 'pill is-active' : 'pill'} aria-pressed={category === 'all'} onClick={() => chooseCategory('all')}>
+                    <img src="/images/products/pill-all.png" alt="" />
+                    <span className="pill__label">All Products</span>
+                    <span className="pill__count">{cropCount('all')}</span>
+                  </button>
+                  {CROPS.map((crop) => (
+                    <button
+                      key={crop.slug}
+                      type="button"
+                      className={category === crop.slug ? 'pill is-active' : 'pill'}
+                      aria-pressed={category === crop.slug}
+                      onClick={() => chooseCategory(crop.slug)}
+                    >
+                      <img src={crop.icon} alt="" />
+                      <span className="pill__label">{crop.name}</span>
+                      <span className="pill__count">{cropCount(crop.slug)}</span>
+                    </button>
+                  ))}
+                </nav>
+              </fieldset>
+
+              <fieldset className="filter-group">
+                <legend>Availability</legend>
+                <label className="filter-check">
+                  <input type="checkbox" checked={inStockOnly} onChange={(event) => setInStockOnly(event.target.checked)} />
+                  <span>In stock only</span>
+                  <span className="filter-check__count">{inStockCount}</span>
+                </label>
+              </fieldset>
+
+              {farmers.length > 0 && (
+                <fieldset className="filter-group">
+                  <legend>Farmer</legend>
+                  {farmers.map((farmer) => (
+                    <label key={farmer.id} className="filter-check">
+                      <input type="checkbox" checked={farmerIds.includes(farmer.id)} onChange={() => toggleFarmer(farmer.id)} />
+                      <span>{farmer.name}</span>
+                      <span className="filter-check__count">{farmerCount(farmer.id)}</span>
+                    </label>
+                  ))}
+                </fieldset>
+              )}
+
+              <div className="shop-filters__footer">
+                {activeFilters.length > 0 && (
+                  <button type="button" className="btn products-btn products-btn--secondary" onClick={clearAll}>Clear all</button>
+                )}
+                <button type="button" className="btn products-btn products-btn--primary shop-filters__done" onClick={() => setFiltersOpen(false)}>
+                  Show {normal.length} {normal.length === 1 ? 'product' : 'products'}
+                </button>
+              </div>
+            </aside>
+
+            <div className="shop-main">
+              <div className="shop-toolbar">
+                <button
+                  type="button"
+                  className="shop-toolbar__filters"
+                  onClick={() => setFiltersOpen(true)}
+                  aria-expanded={filtersOpen}
+                  aria-controls="shop-filters"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 6h16M7 12h10M10 18h4" />
+                  </svg>
+                  Filters{activeFilters.length > 0 ? ` (${activeFilters.length})` : ''}
+                </button>
+                <p className="shop-toolbar__count" aria-live="polite">
+                  {status === 'ready'
+                    ? `${normal.length} ${normal.length === 1 ? 'product' : 'products'}`
+                    : status === 'loading' ? 'Loading…' : ''}
+                </p>
+                <label className="products-sort">
+                  <span>Sort by</span>
+                  <select value={sort} onChange={(event) => setSort(event.target.value)}>
+                    <option value="newest">Newest</option>
+                    <option value="price-low">Price: low to high</option>
+                    <option value="price-high">Price: high to low</option>
+                    <option value="name">Name: A to Z</option>
+                  </select>
+                </label>
+              </div>
+
+              {activeFilters.length > 0 && (
+                <div className="active-filters" aria-label="Active filters">
+                  {activeFilters.map((filter) => (
+                    <button key={filter.key} type="button" className="active-filters__chip" onClick={filter.remove} aria-label={`Remove filter ${filter.label}`}>
+                      {filter.label} <span aria-hidden="true">✕</span>
+                    </button>
+                  ))}
+                  <button type="button" className="active-filters__clear" onClick={clearAll}>Clear all</button>
+                </div>
+              )}
+
+              {status === 'loading' && <p className="empty-state">Loading products…</p>}
+              {status === 'error' && <p className="empty-state">Products could not be loaded right now. Please refresh the page. ({loadError})</p>}
+              {status === 'ready' && (normal.length > 0 ? (
+                <>
+                  <ul className="product-grid">
+                    {normalShown.map((product) => (
+                      <li key={product.id}><ProductCard product={product} /></li>
+                    ))}
+                  </ul>
+                  <div className="shop-more">
+                    <p>Showing {normalShown.length} of {normal.length}</p>
+                    {normalShown.length < normal.length && (
+                      <button type="button" className="btn products-btn products-btn--secondary" onClick={() => setShown((n) => n + PAGE_SIZE)}>
+                        Load more products
+                      </button>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <p className="empty-state">
+                  {products.length === 0
+                    ? 'No products are listed yet. Approved farmers will add their harvest here soon.'
+                    : 'No products match your filter. Try “All Products”.'}
+                  {products.length > 0 && activeFilters.length > 0 && (
+                    <button type="button" onClick={clearAll}>Clear all filters</button>
+                  )}
+                </p>
+              ))}
             </div>
           </div>
-
-          {query && (
-            <p className="search-status">
-              Showing results for “{searchParams.get('q')}”{' '}
-              <button type="button" onClick={clearSearch}>Clear search</button>
-            </p>
-          )}
-          {status === 'loading' && <p className="empty-state">Loading products…</p>}
-          {status === 'error' && <p className="empty-state">Products could not be loaded right now. Please refresh the page. ({loadError})</p>}
-          {status === 'ready' && (normal.length > 0 ? (
-            <ul className="product-grid">
-              {normal.map((product) => (
-                <li key={product.id}><ProductCard product={product} /></li>
-              ))}
-            </ul>
-          ) : (
-            <p className="empty-state">
-              {products.length === 0
-                ? 'No products are listed yet. Approved farmers will add their harvest here soon.'
-                : 'No products match your filter. Try “All Products”.'}
-            </p>
-          ))}
         </div>
       </section>
 

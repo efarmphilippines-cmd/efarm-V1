@@ -245,3 +245,214 @@ button {
   font-size: 44px;
   letter-spacing: 1px;
 }
+
+/* ======================================================================
+   Shared page building blocks (UI refresh) for Farmers, About, Contact, Cart.
+   Same look as the Home and Products sections, so every page matches.
+   ====================================================================== */
+.page-wrap {
+  width: min(100% - 2 * clamp(16px, 3.5vw, 56px), 1400px);
+  margin-inline: auto;
+}
+
+.page-band {
+  padding-block: clamp(48px, 6vw, 88px);
+}
+
+.page-band--sage {
+  background: var(--section-gradient);
+}
+
+.page-band--sage-alt {
+  background: var(--section-gradient-alt);
+}
+
+.page-head {
+  margin-bottom: 26px;
+}
+
+.page-head h2 {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: clamp(24px, 2.4vw, 32px);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+.page-head p {
+  max-width: 62ch;
+  margin: 6px 0 0;
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: var(--text-soft);
+}
+
+.page-head--center {
+  text-align: center;
+}
+
+.page-head--center p {
+  margin-inline: auto;
+}
+
+/* Full-width photo hero used by Farmers, About and Contact.
+   The photo is set per page; "cover" keeps its proportions (cropped, never stretched).
+   It runs under the transparent shared header (see Layout.jsx). */
+.page-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: calc(clamp(380px, 36vw, 540px) + var(--header-height));
+  background-color: #4f5a3a;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.page-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgba(20, 30, 16, 0.7) 0%, rgba(20, 30, 16, 0.42) 42%, rgba(20, 30, 16, 0) 70%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 calc(var(--header-height) + 40px));
+  mask-image: linear-gradient(180deg, transparent 0, #000 calc(var(--header-height) + 40px));
+}
+
+/* light band at the top so the header text stays readable over the photo */
+.page-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: -1;
+  height: calc(var(--header-height) + 40px);
+  background: linear-gradient(180deg, rgba(247, 247, 240, 0.72) 0%, rgba(247, 247, 240, 0) 100%);
+}
+
+.page-hero__text {
+  padding-block: calc(48px + var(--header-height)) 56px;
+  color: var(--white);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+}
+
+.page-hero__text h1 {
+  max-width: 640px;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: clamp(34px, 3.8vw, 56px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}
+
+.page-hero__text h1 span {
+  color: var(--gold-300);
+}
+
+.page-hero__text p {
+  max-width: 44ch;
+  margin: 16px 0 28px;
+  font-size: clamp(16px, 1.3vw, 18px);
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.page-hero__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  text-shadow: none;
+}
+
+@media (max-width: 860px) {
+  .page-hero::before {
+    background: linear-gradient(180deg, rgba(20, 30, 16, 0.25) 0%, rgba(20, 30, 16, 0.6) 50%, rgba(20, 30, 16, 0.75) 100%);
+  }
+  .page-hero__text {
+    padding-block: calc(36px + var(--header-height)) 40px;
+  }
+}
+
+/* Buttons: same as Home and Products */
+.page-btn {
+  height: 46px;
+  padding: 0 24px;
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.page-btn--small {
+  height: 40px;
+  padding: 0 18px;
+  font-size: 14px;
+}
+
+.page-btn--primary {
+  background: var(--btn-primary);
+  color: var(--white);
+}
+
+.page-btn--primary:hover,
+.page-btn--primary:focus-visible,
+.page-btn--primary:active {
+  background: var(--btn-primary-hover);
+}
+
+.page-hero .page-btn--primary {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.45), 0 8px 22px rgba(0, 0, 0, 0.25);
+}
+
+.page-btn--secondary {
+  background: var(--white);
+  color: var(--brand-700);
+  border-color: var(--line);
+}
+
+.page-btn--secondary:hover,
+.page-btn--secondary:focus-visible {
+  background: var(--brand-100);
+}
+
+.page-btn__icon {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+}
+
+.page-btn:disabled {
+  background: #e4e8e1;
+  color: #6f7a6e;
+  border-color: transparent;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Empty / loading messages */
+.page-empty {
+  margin: 0;
+  padding: 36px 24px;
+  text-align: center;
+  background: var(--white);
+  border: 1px dashed var(--sage-200);
+  border-radius: 16px;
+  color: var(--text-soft);
+}
+
+/* Simple white card */
+.page-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow-soft);
+}
+
+/* The footer touches the last colored section on the refreshed pages (no white gap) */
+main:has(> .farmers-page) + .site-footer,
+main:has(> .about-page) + .site-footer,
+main:has(> .contact-page) + .site-footer,
+main:has(> .cart-page) + .site-footer {
+  margin-top: 0;
+}
