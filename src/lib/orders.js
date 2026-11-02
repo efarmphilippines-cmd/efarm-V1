@@ -5,17 +5,32 @@ import { supabase } from './supabase'
 const ORDER_COLUMNS =
   'order_id, order_date, total_amount, payment_method, payment_status, gcash_reference, delivery_option, ' +
   'order_status, notes, buyer_id, farmer_id, ' +
+  'contact_name, contact_number, contact_email, delivery_address, delivery_lat, delivery_lng, delivery_instructions, ' +
   'order_items ( order_item_id, product_id, quantity, unit_price, subtotal, products ( product_name, unit, image_url ) )'
+
+// How each delivery option is shown. The database keeps the stored value 'Farmer delivery'
+// (older orders and reports use it); people see "Door-to-Door Delivery".
+export const DELIVERY_LABEL = { Pickup: 'Pick Up at the Farm', 'Farmer delivery': 'Door-to-Door Delivery' }
+export const DOOR_TO_DOOR = 'Farmer delivery'
 
 // Sends the cart to the database. Returns the new order numbers (one per farm).
 // Only product ids and quantities are sent: prices are taken from the database.
-export async function placeOrder({ items, paymentMethod, deliveryOption, notes }) {
+// contact / delivery: the details used for THIS order (needs supabase/07_consumer_delivery.sql).
+export async function placeOrder({ items, paymentMethod, deliveryOption, notes, contact = {}, delivery = {} }) {
+  const doorToDoor = deliveryOption === DOOR_TO_DOOR
   const { data, error } = await supabase.rpc('place_order', {
     p_items: items.map((item) => ({ product_id: item.id, quantity: item.quantity })),
     p_payment_method: paymentMethod,
     p_delivery_option: deliveryOption,
     p_gcash_reference: null,
     p_notes: notes || null,
+    p_contact_name: contact.name || null,
+    p_contact_number: contact.number || null,
+    p_contact_email: contact.email || null,
+    p_delivery_address: doorToDoor ? delivery.address || null : null,
+    p_delivery_lat: doorToDoor && delivery.pin ? Number(delivery.pin.lat.toFixed(6)) : null,
+    p_delivery_lng: doorToDoor && delivery.pin ? Number(delivery.pin.lng.toFixed(6)) : null,
+    p_delivery_instructions: doorToDoor ? delivery.instructions || null : null,
   })
   if (error) throw error
   // A function that returns a list of numbers comes back as [12, 13] (or [{place_order: 12}] in some versions)

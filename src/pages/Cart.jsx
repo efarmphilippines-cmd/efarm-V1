@@ -146,7 +146,7 @@ export default function Cart() {
               </p>
               <Link to="/checkout" className="btn page-btn page-btn--primary cart__checkout">Proceed to Checkout</Link>
               <ul className="cart__notes">
-                <li>Choose pickup or farmer delivery, and Cash on Delivery or GCash, at checkout.</li>
+                <li>Choose Pick Up at the Farm or Door-to-Door Delivery, and Cash or GCash, on the Delivery and Payment page.</li>
                 {farms.length > 1 && <li>Each farm receives its own order.</li>}
                 <li>You will log in (or create a buyer account) before placing the order. Prices and stock are checked again at checkout.</li>
               </ul>

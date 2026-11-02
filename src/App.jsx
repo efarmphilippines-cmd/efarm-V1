@@ -12,6 +12,7 @@ import Cart from './pages/Cart'
 import Harvest from './pages/Harvest'
 import Login from './pages/Login'
 import AdminLogin from './pages/AdminLogin'
+import ProfileSetup from './pages/ProfileSetup'
 import Register from './pages/Register'
 import NotFound from './pages/NotFound'
 import ConnectionCheck from './pages/ConnectionCheck'
@@ -60,6 +61,7 @@ export default function App() {
               <Route path="/harvest" element={<Harvest />} />
               {/* Logged-in pages: RequireRole sends visitors to Login and blocks the wrong role */}
               <Route path="/account" element={<RequireRole><Account /></RequireRole>} />
+              <Route path="/account/setup" element={<RequireRole roles={['buyer']}><ProfileSetup /></RequireRole>} />
               <Route path="/farmer" element={<RequireRole roles={['farmer']}><FarmerDashboard /></RequireRole>} />
               <Route path="/farmer/orders" element={<RequireRole roles={['farmer']}><FarmerOrders /></RequireRole>} />
               <Route path="/farmer/products" element={<RequireRole roles={['farmer']}><FarmerProducts /></RequireRole>} />

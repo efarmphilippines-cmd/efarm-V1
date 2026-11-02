@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 import AccountMenu from './AccountMenu'
 import CartDrawer from './CartDrawer'
+import NotificationBell from './NotificationBell'
+import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
 import './Header.css'
 
@@ -35,6 +37,8 @@ export default function Header() {
   const navigate = useNavigate()
   const { pathname, search } = useLocation()
   const { count } = useCart()
+  const { profile } = useAuth()
+  const isConsumer = profile?.user_role === 'buyer'
   const cartLabel = count > 0 ? `Shopping cart, ${count} items` : 'Shopping cart'
 
   // Which kind of background is behind the bar right now? (checked while scrolling, at most once per frame)
@@ -185,6 +189,9 @@ export default function Header() {
               </form>
             )}
           </div>
+
+          {/* Consumers: order and payment notifications */}
+          {isConsumer && <NotificationBell />}
 
           <AccountMenu />
 

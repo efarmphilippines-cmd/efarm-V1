@@ -3,31 +3,58 @@ import { Link, useNavigate } from 'react-router'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
+import { useFarmers } from '../lib/useFarmers'
 import { fetchProductsByIds } from '../lib/products'
-import { placeOrder } from '../lib/orders'
+import { placeOrder, DOOR_TO_DOOR } from '../lib/orders'
 import { peso } from '../lib/pricing'
-import './Checkout.css'
+import { checkName, checkPhone, checkEmail } from '../lib/validate'
+import { addressFromProfile, addressToColumns, checkAddress, composeAddress, hasSavedAddress, legacyAddress, sameAddress } from '../lib/address'
+import AddressFields, { FormField } from '../components/AddressFields'
+import LocationCheck from '../components/LocationCheck'
+import '../components/ConsumerForms.css'
+import './DeliveryPayment.css'
 
-// Checkout (buyers only; a screen not in Figma, designed in the eFarm style — decision D9).
+// Delivery and Payment (route /checkout, buyers only).
 // 1. Re-checks every cart item against the database (price, stock, still available).
-// 2. The buyer chooses Pickup or Farmer delivery, and Cash on Delivery or GCash.
-// 3. place_order() in the database saves one order per farm, using DATABASE prices.
+// 2. Delivery method: Pick Up at the Farm, or Door-to-Door Delivery (stored as 'Farmer delivery').
+// 3. Contact Information and Delivery Address are filled in from the profile and can be changed
+//    for THIS order only; they are saved to the profile only if the buyer ticks the box.
+// 4. place_order() in the database saves one order per farm, using DATABASE prices,
+//    together with the contact, address, confirmed map pin and delivery instructions.
 // eFarm only records payments. It does not connect to GCash or move any money.
+// There is no delivery fee in eFarm: any delivery charge is agreed with the farmer.
+const PICKUP = 'Pickup'
+const MAX_NOTE = 500
+
 export default function Checkout() {
-  const { profile, refreshProfile } = useAuth()
+  const { profile, user, refreshProfile } = useAuth()
   const { items, replaceItems, clearCart } = useCart()
   const navigate = useNavigate()
+  const { farmers: directory } = useFarmers()
 
   const [lines, setLines] = useState([])
   const [state, setState] = useState('loading')
   const [changes, setChanges] = useState([])
-  const [delivery, setDelivery] = useState('Pickup')
-  const [address, setAddress] = useState(profile.address ?? '')
+
+  const savedContact = { name: profile.full_name ?? '', number: profile.contact_number ?? '', email: profile.email || user?.email || '' }
+  const savedAddress = addressFromProfile(profile)
+  const [delivery, setDelivery] = useState(PICKUP)
+  const [contact, setContact] = useState(savedContact)
+  const [saveContact, setSaveContact] = useState(false)
+  const [address, setAddress] = useState(savedAddress)
+  const [saveAddress, setSaveAddress] = useState(false)
+  const [pin, setPin] = useState(null)
+  const [instructions, setInstructions] = useState('')
+  const [pickupNote, setPickupNote] = useState('')
   const [payment, setPayment] = useState('COD')
-  const [notes, setNotes] = useState('')
   const [errors, setErrors] = useState({})
   const [submitError, setSubmitError] = useState('')
   const [busy, setBusy] = useState(false)
+
+  const doorToDoor = delivery === DOOR_TO_DOOR
+  const contactChanged = contact.name.trim() !== savedContact.name.trim() || contact.number.replace(/[\s-]/g, '') !== savedContact.number
+  const addressChanged = !sameAddress(address, savedAddress)
+  const oldLine = legacyAddress(profile)
 
   // Re-check the cart against the database
   async function refresh(cartItems) {
@@ -73,140 +100,346 @@ export default function Checkout() {
   for (const line of lines) {
     let farm = farms.find((f) => f.farmerId === line.farmerId)
     if (!farm) {
-      farm = { farmerId: line.farmerId, farmName: line.farmName, lines: [], total: 0 }
+      const info = directory.find((f) => f.user_id === line.farmerId)
+      farm = { farmerId: line.farmerId, farmName: line.farmName, location: info?.farm_location || '', lines: [], total: 0 }
       farms.push(farm)
     }
     const subtotal = Math.round(line.finalPrice * line.quantity * 100) / 100
     farm.lines.push({ ...line, subtotal })
     farm.total = Math.round((farm.total + subtotal) * 100) / 100
   }
-  const grandTotal = farms.reduce((sum, farm) => Math.round((sum + farm.total) * 100) / 100, 0)
+  const subtotal = farms.reduce((sum, farm) => Math.round((sum + farm.total) * 100) / 100, 0)
+  const itemCount = lines.reduce((sum, line) => sum + line.quantity, 0)
+
+  function updateContact(field) {
+    return (event) => {
+      setContact({ ...contact, [field]: event.target.value })
+      if (errors[`contact-${field}`]) setErrors({ ...errors, [`contact-${field}`]: '' })
+    }
+  }
+
+  function changeAddress(next) {
+    setAddress(next)
+    const cleared = { ...errors }
+    for (const key of Object.keys(next)) if (next[key] !== address[key]) delete cleared[key]
+    setErrors(cleared)
+  }
+
+  function validate() {
+    const found = {
+      'contact-name': checkName(contact.name),
+      'contact-number': checkPhone(contact.number),
+      'contact-email': checkEmail(contact.email),
+    }
+    if (doorToDoor) Object.assign(found, checkAddress(address))
+    if (doorToDoor && instructions.length > MAX_NOTE) found.instructions = `Keep the instructions under ${MAX_NOTE} characters.`
+    if (!doorToDoor && pickupNote.length > MAX_NOTE) found.pickupNote = `Keep the note under ${MAX_NOTE} characters.`
+    Object.keys(found).forEach((k) => !found[k] && delete found[k])
+    return found
+  }
 
   async function handleSubmit(event) {
     event.preventDefault()
-    const found = {}
-    if (delivery === 'Farmer delivery' && address.trim().length < 8) found.address = 'Enter your complete delivery address (sitio, barangay, town).'
-    if (notes.length > 500) found.notes = 'Keep the note under 500 characters.'
+    const found = validate()
     setErrors(found)
     setSubmitError('')
-    if (Object.keys(found).length > 0) return
+    if (Object.keys(found).length > 0) {
+      const first = Object.keys(found)[0]
+      const id = first.startsWith('contact-') ? `co-${first}` : first === 'instructions' ? 'co-instructions' : first === 'pickupNote' ? 'co-pickup-note' : `co-addr-${first}`
+      document.getElementById(id)?.focus()
+      setSubmitError('Please complete the highlighted fields before placing your order.')
+      return
+    }
 
     setBusy(true)
+    let orderIds
     try {
-      // Save the delivery address to the buyer's profile so the farmer can see it
-      if (delivery === 'Farmer delivery' && address.trim() !== (profile.address ?? '')) {
-        const { error } = await supabase.from('profiles').update({ address: address.trim() }).eq('user_id', profile.user_id)
-        if (error) throw error
-        await refreshProfile()
-      }
-      const orderIds = await placeOrder({ items: lines, paymentMethod: payment, deliveryOption: delivery, notes: notes.trim() })
-      clearCart()
-      navigate(`/orders/confirmation?ids=${orderIds.join(',')}`, { replace: true })
+      orderIds = await placeOrder({
+        items: lines,
+        paymentMethod: payment,
+        deliveryOption: delivery,
+        notes: doorToDoor ? '' : pickupNote.trim(),
+        contact: { name: contact.name.trim(), number: contact.number.replace(/[\s-]/g, ''), email: contact.email.trim() },
+        delivery: { address: composeAddress(address), pin, instructions: instructions.trim() },
+      })
     } catch (error) {
       setBusy(false)
       setSubmitError(error.message || 'The order could not be placed. Please try again.')
       refresh(lines) // stock or prices may have changed
+      return
     }
+
+    // The order is saved. Only now, and only if the buyer asked, update the saved profile.
+    const profileChanges = {}
+    if (saveContact && contactChanged) Object.assign(profileChanges, { full_name: contact.name.trim(), contact_number: contact.number.replace(/[\s-]/g, '') })
+    if (doorToDoor && saveAddress && addressChanged) Object.assign(profileChanges, addressToColumns(address))
+    let profileNote = ''
+    if (Object.keys(profileChanges).length > 0) {
+      const { error } = await supabase.from('profiles').update(profileChanges).eq('user_id', profile.user_id)
+      if (error) profileNote = 'Your order was placed, but your profile could not be updated. You can update it in My Account.'
+      else await refreshProfile()
+    }
+    clearCart()
+    navigate(`/orders/confirmation?ids=${orderIds.join(',')}`, { replace: true, state: profileNote ? { profileNote } : undefined })
   }
 
-  if (state === 'loading') return <p className="page-message">Checking your cart…</p>
-  if (state === 'error') return <p className="page-message">Your cart could not be checked right now. Please refresh the page. ({submitError})</p>
+  if (state === 'loading') return <div className="cf-page"><p className="page-message">Checking your cart…</p></div>
+  if (state === 'error') return <div className="cf-page"><p className="page-message">Your cart could not be checked right now. Please refresh the page. ({submitError})</p></div>
 
   if (lines.length === 0) {
     return (
-      <section className="checkout container">
-        <h1 className="checkout__title">Checkout</h1>
-        {changes.length > 0 && <ul className="checkout__changes">{changes.map((c) => <li key={c}>{c}</li>)}</ul>}
-        <p>Your cart is empty.</p>
-        <Link to="/products" className="btn btn--yellow">Browse Products</Link>
-      </section>
+      <div className="cf-page">
+        <section className="page-wrap">
+          <header className="cf-page__head"><h1>Delivery and Payment</h1></header>
+          {changes.length > 0 && <ul className="cf-note">{changes.map((c) => <li key={c}>{c}</li>)}</ul>}
+          <div className="cf-card dp-empty">
+            <p>Your cart is empty.</p>
+            <Link to="/products" className="cf-btn cf-btn--primary">Browse Products</Link>
+          </div>
+        </section>
+      </div>
     )
   }
 
+  let step = 0
+  const nextStep = () => (step += 1)
+
   return (
-    <section className="checkout container">
-      <h1 className="checkout__title">Checkout</h1>
+    <div className="cf-page">
+      <section className="page-wrap dp">
+        <header className="cf-page__head dp__head">
+          <Link to="/cart" className="dp__back">← Back to cart</Link>
+          <h1>Delivery and Payment</h1>
+          <p>Choose how you’ll get your order, check your details, and review the total before placing your order.</p>
+        </header>
 
-      {changes.length > 0 && (
-        <div className="checkout__changes" role="status">
-          <strong>We updated your cart:</strong>
-          <ul>{changes.map((c) => <li key={c}>{c}</li>)}</ul>
-        </div>
-      )}
+        {changes.length > 0 && (
+          <div className="cf-note" role="status">
+            <strong>We updated your cart:</strong>
+            <ul>{changes.map((c) => <li key={c}>{c}</li>)}</ul>
+          </div>
+        )}
 
-      <form className="checkout__grid" onSubmit={handleSubmit} noValidate>
-        <div>
-          <fieldset className="checkout__box">
-            <legend>1. How will you get your order?</legend>
-            <label className={delivery === 'Pickup' ? 'choice is-on' : 'choice'}>
-              <input type="radio" name="delivery" value="Pickup" checked={delivery === 'Pickup'} onChange={() => setDelivery('Pickup')} />
-              <span><strong>Pick up at the farm</strong><small>The farmer will tell you when it is ready.</small></span>
-            </label>
-            <label className={delivery === 'Farmer delivery' ? 'choice is-on' : 'choice'}>
-              <input type="radio" name="delivery" value="Farmer delivery" checked={delivery === 'Farmer delivery'} onChange={() => setDelivery('Farmer delivery')} />
-              <span><strong>Farmer delivery</strong><small>The farmer arranges delivery to your address.</small></span>
-            </label>
-            {delivery === 'Farmer delivery' && (
-              <div className="dash-field">
-                <label htmlFor="co-address">Delivery address</label>
-                <textarea id="co-address" rows="2" value={address} onChange={(e) => setAddress(e.target.value)}
-                  placeholder="Sitio, Barangay, Town" aria-invalid={Boolean(errors.address)} />
-                {errors.address && <p className="dash-field__error">{errors.address}</p>}
-                <p className="dash-help">This is saved to My Account and shared only with the farmers you order from.</p>
+        <form className="dp__grid" onSubmit={handleSubmit} noValidate>
+          <div className="dp__main">
+            {/* ---------- Delivery method ---------- */}
+            <section className="cf-card" aria-labelledby="dp-method">
+              <CardHead n={nextStep()} id="dp-method" title="Delivery Method" text="How would you like to get your order?" />
+              <div className="dp-options" role="radiogroup" aria-labelledby="dp-method">
+                <OptionCard name="delivery" value={PICKUP} checked={!doorToDoor} onChange={setDelivery} icon={<BarnIcon />}
+                  title="Pick Up at the Farm" text="Collect your order directly from the farm. No delivery address needed." />
+                <OptionCard name="delivery" value={DOOR_TO_DOOR} checked={doorToDoor} onChange={setDelivery} icon={<TruckIcon />}
+                  title="Door-to-Door Delivery" text="The farmer brings your order to your address." />
               </div>
+
+              {!doorToDoor && (
+                <div className="dp-pickup">
+                  <h3>Pickup location{farms.length > 1 ? 's' : ''}</h3>
+                  <ul>
+                    {farms.map((farm) => (
+                      <li key={farm.farmerId}>
+                        <span className="dp-pickup__icon" aria-hidden="true"><PinIcon /></span>
+                        <div>
+                          <strong>{farm.farmName || 'Farm'}</strong>
+                          {farm.location
+                            ? <span>{farm.location}</span>
+                            : <span className="dp-muted">This farmer hasn’t added a farm location yet. They will contact you with pickup details.</span>}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="cf-hint">The farmer will tell you when your order is ready for pickup.</p>
+                  <div className="cf-field dp-pickup__note">
+                    <label htmlFor="co-pickup-note">Note to the farmer <span className="cf-opt">(optional)</span></label>
+                    <textarea id="co-pickup-note" className="cf-textarea" rows="2" maxLength={MAX_NOTE} value={pickupNote}
+                      onChange={(e) => setPickupNote(e.target.value)} placeholder="e.g. I can pick up on Saturday morning." />
+                    {errors.pickupNote && <p className="cf-error">{errors.pickupNote}</p>}
+                  </div>
+                </div>
+              )}
+            </section>
+
+            {/* ---------- Contact information ---------- */}
+            <section className="cf-card" aria-labelledby="dp-contact">
+              <CardHead n={nextStep()} id="dp-contact" title="Contact Information"
+                text="Filled in from your profile. Changes here apply to this order only." />
+              <div className="cf-grid">
+                <FormField id="co-contact-name" label="Full Name" value={contact.name} onChange={updateContact('name')}
+                  autoComplete="name" error={errors['contact-name']} />
+                <FormField id="co-contact-number" label="Contact Number" value={contact.number} onChange={updateContact('number')}
+                  type="tel" inputMode="tel" autoComplete="tel" placeholder="09171234567" error={errors['contact-number']} />
+                <div className="cf-field--wide">
+                  <FormField id="co-contact-email" label="Email Address" value={contact.email} onChange={updateContact('email')}
+                    type="email" autoComplete="email" error={errors['contact-email']}
+                    hint={contact.email.trim() !== savedContact.email ? 'This email is used for this order only. Your account email stays the same.' : undefined} />
+                </div>
+              </div>
+              {contactChanged && (
+                <label className="cf-check">
+                  <input type="checkbox" checked={saveContact} onChange={(e) => setSaveContact(e.target.checked)} />
+                  <span>Save this name and contact number to my profile</span>
+                </label>
+              )}
+            </section>
+
+            {doorToDoor && (
+              <>
+                {/* ---------- Delivery address ---------- */}
+                <section className="cf-card" aria-labelledby="dp-address">
+                  <CardHead n={nextStep()} id="dp-address" title="Delivery Address" text="Where should the farmer deliver? Fields marked * are required." />
+                  <div className="dp-address__status">
+                    {hasSavedAddress(profile) ? (
+                      addressChanged ? (
+                        <>
+                          <span className="dp-badge dp-badge--edit">Edited for this order</span>
+                          <button type="button" className="cf-link" onClick={() => { setAddress(savedAddress); setSaveAddress(false) }}>
+                            Use my saved address
+                          </button>
+                        </>
+                      ) : (
+                        <span className="dp-badge">Using your saved address</span>
+                      )
+                    ) : (
+                      <span className="dp-badge dp-badge--edit">No saved address yet</span>
+                    )}
+                  </div>
+                  {oldLine && <p className="cf-note">Previously saved address: <strong>{oldLine}</strong>. Please enter it in the boxes below.</p>}
+                  <AddressFields idPrefix="co-addr" value={address} onChange={changeAddress} errors={errors} />
+                  {addressChanged && (
+                    <label className="cf-check">
+                      <input type="checkbox" checked={saveAddress} onChange={(e) => setSaveAddress(e.target.checked)} />
+                      <span>{hasSavedAddress(profile) ? 'Also update my saved address with this one' : 'Save this address to my profile for next time'}</span>
+                    </label>
+                  )}
+                  <LocationCheck parts={address} pin={pin} onPin={setPin} />
+                </section>
+
+                {/* ---------- Delivery instructions ---------- */}
+                <section className="cf-card" aria-labelledby="dp-instructions">
+                  <CardHead n={nextStep()} id="dp-instructions" title="Delivery Instructions (Optional)" text="Anything the farmer should know when delivering." />
+                  <label htmlFor="co-instructions" className="sr-only">Delivery instructions</label>
+                  <textarea id="co-instructions" className="cf-textarea" rows="3" maxLength={MAX_NOTE} value={instructions}
+                    onChange={(e) => setInstructions(e.target.value)} aria-invalid={Boolean(errors.instructions)}
+                    placeholder="Example: Please leave the order with the guard, call before arriving, or use the side entrance." />
+                  <span className="cf-count">{instructions.length} / {MAX_NOTE}</span>
+                  {errors.instructions && <p className="cf-error">{errors.instructions}</p>}
+                </section>
+              </>
             )}
-          </fieldset>
 
-          <fieldset className="checkout__box">
-            <legend>2. How will you pay?</legend>
-            <label className={payment === 'COD' ? 'choice is-on' : 'choice'}>
-              <input type="radio" name="payment" value="COD" checked={payment === 'COD'} onChange={() => setPayment('COD')} />
-              <span><strong>Cash on Delivery / Pickup</strong><small>Pay the farmer in cash when you receive your order.</small></span>
-            </label>
-            <label className={payment === 'GCash' ? 'choice is-on' : 'choice'}>
-              <input type="radio" name="payment" value="GCash" checked={payment === 'GCash'} onChange={() => setPayment('GCash')} />
-              <span>
-                <strong>GCash</strong>
-                <small>After placing the order, you will see the farmer’s GCash number. Pay in your own GCash app, then type the reference number so the farmer can check it.</small>
-              </span>
-            </label>
-            <p className="dash-help">eFarm records your payment choice only. It does not process GCash payments or hold any money.</p>
-          </fieldset>
+            {/* ---------- Payment method ---------- */}
+            <section className="cf-card" aria-labelledby="dp-payment">
+              <CardHead n={nextStep()} id="dp-payment" title="Payment Method" text="eFarm records your payment choice only. It does not process GCash payments or hold any money." />
+              <div className="dp-options" role="radiogroup" aria-labelledby="dp-payment">
+                <OptionCard name="payment" value="COD" checked={payment === 'COD'} onChange={setPayment} icon={<CashIcon />}
+                  title={doorToDoor ? 'Cash on Delivery' : 'Cash on Pickup'} text="Pay the farmer in cash when you receive your order." />
+                <OptionCard name="payment" value="GCash" checked={payment === 'GCash'} onChange={setPayment} icon={<PhoneIcon />}
+                  title="GCash" text="After placing the order, you’ll see the farmer’s GCash number. Pay in your own GCash app, then enter the reference number so the farmer can check it." />
+              </div>
+            </section>
+          </div>
 
-          <fieldset className="checkout__box">
-            <legend>3. Note to the farmer (optional)</legend>
-            <textarea className="checkout__notes" rows="2" maxLength={500} value={notes} onChange={(e) => setNotes(e.target.value)}
-              placeholder="e.g. Please call before delivering." aria-label="Note to the farmer" />
-            {errors.notes && <p className="dash-field__error">{errors.notes}</p>}
-          </fieldset>
-        </div>
+          {/* ---------- Summaries ---------- */}
+          <aside className="dp__side">
+            <section className="cf-card dp-summary" aria-labelledby="dp-order-summary">
+              <h2 id="dp-order-summary">Order Summary</h2>
+              <p className="dp-muted">{itemCount} {itemCount === 1 ? 'item' : 'items'} from {farms.length} {farms.length === 1 ? 'farm' : 'farms'}</p>
+              {farms.length > 1 && <p className="cf-hint">Each farm receives its own order.</p>}
+              {farms.map((farm) => (
+                <div key={farm.farmerId} className="dp-farm">
+                  <h3>{farm.farmName || 'Farm'}</h3>
+                  <ul className="dp-items">
+                    {farm.lines.map((line) => (
+                      <li key={line.id}>
+                        {line.image ? <img src={line.image} alt="" /> : <span className="dp-items__noimg" aria-hidden="true" />}
+                        <div className="dp-items__text">
+                          <strong>{line.name}</strong>
+                          <span>{line.quantity} {line.unit} × {peso(line.finalPrice)}</span>
+                        </div>
+                        <span className="dp-items__sub">{peso(line.subtotal)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </section>
 
-        <aside className="checkout__summary">
-          <h2>Order summary</h2>
-          {farms.length > 1 && <p className="dash-help">Your cart has products from {farms.length} farms, so it becomes {farms.length} orders (one per farm).</p>}
-          {farms.map((farm) => (
-            <div key={farm.farmerId} className="checkout__farm">
-              <h3>{farm.farmName}</h3>
-              <ul>
-                {farm.lines.map((line) => (
-                  <li key={line.id}>
-                    <span>{line.name} × {line.quantity} {line.unit}</span>
-                    <span>{peso(line.subtotal)}</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="checkout__farm-total"><span>Subtotal</span><span>{peso(farm.total)}</span></p>
-            </div>
-          ))}
-          <p className="checkout__total"><span>Total</span><strong>{peso(grandTotal)}</strong></p>
-          <p className="dash-help">Final prices are confirmed by the database when you place the order.</p>
-          {submitError && <p className="dash-notice dash-notice--error" role="alert">{submitError}</p>}
-          <button type="submit" className="btn btn--green checkout__place" disabled={busy}>
-            {busy ? 'Placing order…' : `Place order${farms.length > 1 ? 's' : ''}`}
-          </button>
-          <Link to="/cart" className="checkout__back">← Back to cart</Link>
-        </aside>
-      </form>
-    </section>
+            <section className="cf-card dp-summary dp-pay" aria-labelledby="dp-payment-summary">
+              <h2 id="dp-payment-summary">Payment Summary</h2>
+              <dl className="dp-rows">
+                <div><dt>Order Subtotal</dt><dd>{peso(subtotal)}</dd></div>
+                <div>
+                  <dt>Delivery Fee</dt>
+                  <dd className="dp-rows__soft">{doorToDoor ? 'Arranged with farmer' : 'None (pick up)'}</dd>
+                </div>
+                {doorToDoor && <p className="dp-rows__note">eFarm does not add a delivery fee. Any delivery charge is agreed directly with the farmer and is not included in this total.</p>}
+                <div className="dp-rows__total"><dt>Total Amount to Pay</dt><dd>{peso(subtotal)}</dd></div>
+                <div><dt>Payment Method</dt><dd>{payment === 'COD' ? (doorToDoor ? 'Cash on Delivery' : 'Cash on Pickup') : 'GCash'}</dd></div>
+                <div><dt>Delivery</dt><dd>{doorToDoor ? 'Door-to-Door Delivery' : 'Pick Up at the Farm'}</dd></div>
+                {doorToDoor && <div><dt>Map pin</dt><dd className="dp-rows__soft">{pin ? 'Confirmed' : 'Not confirmed'}</dd></div>}
+              </dl>
+              {submitError && <p className="cf-note cf-note--error" role="alert">{submitError}</p>}
+              <button type="submit" className="cf-btn cf-btn--primary dp-place" disabled={busy}>
+                {busy ? 'Placing order…' : `Place Order${farms.length > 1 ? 's' : ''} · ${peso(subtotal)}`}
+              </button>
+              <p className="cf-hint dp-fine">Final prices are confirmed by the database when you place the order. Your payment is marked as paid only after the farmer checks it.</p>
+            </section>
+          </aside>
+        </form>
+      </section>
+    </div>
   )
+}
+
+function CardHead({ n, id, title, text }) {
+  return (
+    <div className="cf-card__head">
+      <span className="cf-card__num" aria-hidden="true">{n}</span>
+      <div>
+        <h2 id={id}>{title}</h2>
+        {text && <p>{text}</p>}
+      </div>
+    </div>
+  )
+}
+
+// A big clickable choice card (a real radio button inside, for keyboards and screen readers)
+function OptionCard({ name, value, checked, onChange, icon, title, text }) {
+  return (
+    <label className={checked ? 'dp-option is-selected' : 'dp-option'}>
+      <input type="radio" name={name} value={value} checked={checked} onChange={() => onChange(value)} className="dp-option__input" />
+      <span className="dp-option__check" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="13" height="13"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+      </span>
+      <span className="dp-option__icon">{icon}</span>
+      <span className="dp-option__text">
+        <strong>{title}</strong>
+        <span>{text}</span>
+      </span>
+    </label>
+  )
+}
+
+// Icons from the free Lucide set (ISC licence)
+function Svg({ children }) {
+  return (
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {children}
+    </svg>
+  )
+}
+function BarnIcon() {
+  return <Svg><path d="M3 21V9l9-6 9 6v12" /><path d="M9 21v-7h6v7" /><path d="M3 21h18" /></Svg>
+}
+function TruckIcon() {
+  return <Svg><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" /><path d="M15 18H9" /><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14" /><circle cx="17" cy="18" r="2" /><circle cx="7" cy="18" r="2" /></Svg>
+}
+function CashIcon() {
+  return <Svg><rect width="20" height="12" x="2" y="6" rx="2" /><circle cx="12" cy="12" r="2" /><path d="M6 12h.01M18 12h.01" /></Svg>
+}
+function PhoneIcon() {
+  return <Svg><rect width="14" height="20" x="5" y="2" rx="2" /><path d="M12 18h.01" /></Svg>
+}
+function PinIcon() {
+  return <Svg><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></Svg>
 }

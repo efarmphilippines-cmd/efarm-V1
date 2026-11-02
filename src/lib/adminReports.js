@@ -43,7 +43,7 @@ export function inRange(value, from, to) {
 export async function fetchAdminData() {
   const [orders, products, categories, profiles] = await Promise.all([
     supabase.from('orders')
-      .select('order_id, order_date, total_amount, payment_method, payment_status, gcash_reference, delivery_option, order_status, notes, buyer_id, farmer_id, order_items ( order_item_id, product_id, quantity, unit_price, subtotal, products ( product_name, unit, image_url ) )')
+      .select('order_id, order_date, total_amount, payment_method, payment_status, gcash_reference, delivery_option, order_status, notes, buyer_id, farmer_id, contact_name, contact_number, delivery_address, delivery_instructions, order_items ( order_item_id, product_id, quantity, unit_price, subtotal, products ( product_name, unit, image_url ) )')
       .order('order_date', { ascending: false }),
     supabase.from('products').select('product_id, user_id, category_id, product_name, unit, stock, is_active, price, produce_condition, discount_percentage, image_url, created_at, created_by'),
     supabase.from('categories').select('category_id, category_name, slug').order('category_id'),

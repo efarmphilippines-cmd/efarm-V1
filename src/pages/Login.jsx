@@ -4,6 +4,7 @@ import AuthScreen, { AuthField } from '../components/AuthScreen'
 import { checkEmail, checkLoginPassword } from '../lib/validate'
 import { supabase, setRememberMe } from '../lib/supabase'
 import { useAuth, homeFor, friendlyAuthError } from '../context/AuthContext'
+import { afterSignIn } from '../lib/profileSetup'
 
 // Sign In page for Farmers and Consumers (one form for both).
 // Nobody picks "Farmer" or "Consumer" here: after Supabase checks the email and password,
@@ -77,7 +78,8 @@ export default function Login() {
       return
     }
 
-    navigate(next || homeFor(userProfile), { replace: true })
+    // Consumers with no contact number / address yet are invited to complete their profile first
+    navigate(afterSignIn(userProfile, next, homeFor(userProfile)), { replace: true })
   }
 
   return (

@@ -342,3 +342,45 @@
 .buyer-box p {
   margin: 2px 0;
 }
+
+/* My Orders: the order opened from a notification is briefly highlighted */
+.order-card.is-highlighted {
+  box-shadow: 0 0 0 3px rgba(51, 135, 58, 0.45), 0 10px 24px rgba(31, 42, 28, 0.12);
+  transition: box-shadow 0.3s ease;
+}
+
+/* Contact and delivery details saved with the order */
+.order-card__delivery {
+  display: grid;
+  gap: 4px;
+  margin: 10px 0 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #f6f9f3;
+  font-size: 14px;
+}
+
+.order-card__delivery div {
+  display: flex;
+  gap: 8px;
+}
+
+.order-card__delivery dt {
+  flex-shrink: 0;
+  min-width: 90px;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+.order-card__delivery dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 520px) {
+  .order-card__delivery div {
+    flex-direction: column;
+    gap: 0;
+  }
+}

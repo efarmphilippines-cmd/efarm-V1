@@ -5,6 +5,9 @@ import FarmerAvatar from '../components/FarmerAvatar'
 import { shrinkImage, PROFILE_PHOTO } from '../lib/shrinkImage'
 import { useAuth } from '../context/AuthContext'
 import { checkName, checkPhone } from '../lib/validate'
+import { Link } from 'react-router'
+import AddressFields from '../components/AddressFields'
+import { addressFromProfile, addressToColumns, checkAddress, legacyAddress, EMPTY_ADDRESS, sameAddress } from '../lib/address'
 import './Dashboard.css'
 import './FarmerProducts.css'
 
@@ -17,6 +20,10 @@ export const STATUS_LABEL = { active: 'Active', pending: 'Waiting for approval',
 export default function Account() {
   const { profile, refreshProfile } = useAuth()
   const isFarmer = profile.user_role === 'farmer'
+  const isBuyer = profile.user_role === 'buyer'
+  // Consumers: delivery address in parts (used to fill in Delivery and Payment)
+  const [addressParts, setAddressParts] = useState(addressFromProfile(profile))
+  const oldLine = legacyAddress(profile)
   const [form, setForm] = useState({
     full_name: profile.full_name ?? '',
     contact_number: profile.contact_number ?? '',
@@ -66,6 +73,8 @@ export default function Account() {
     if (isFarmer && form.years_farming !== '' && !(/^\d+$/.test(form.years_farming) && Number(form.years_farming) <= 80)) {
       found.years_farming = 'Enter a whole number from 0 to 80.'
     }
+    // Consumers: the address boxes are checked when any of them is filled in (all empty = no address yet)
+    if (isBuyer && !sameAddress(addressParts, EMPTY_ADDRESS)) Object.assign(found, checkAddress(addressParts))
     if (photoFile) found.photo = checkAvatar(photoFile)
     // Keep showing a message about a refused photo (the other details can still be saved)
     setErrors({ ...found, photo: found.photo || errors.photo })
@@ -75,7 +84,13 @@ export default function Account() {
     const changes = {
       full_name: form.full_name.trim(),
       contact_number: phone || null,
-      address: form.address.trim() || null,
+    }
+    if (isBuyer) {
+      // Only touch the address when the consumer actually filled in the boxes (an older one-line address is kept otherwise)
+      if (!sameAddress(addressParts, EMPTY_ADDRESS) || !oldLine) Object.assign(changes, addressToColumns(addressParts))
+      if (sameAddress(addressParts, EMPTY_ADDRESS) && oldLine) delete changes.address
+    } else {
+      changes.address = form.address.trim() || null
     }
     if (isFarmer) {
       changes.farm_name = form.farm_name.trim() || null
@@ -108,6 +123,9 @@ export default function Account() {
   return (
     <section className="dash container">
       <h1 className="dash__title">My Account</h1>
+      {isBuyer && (!profile.contact_number || !profile.address_barangay) && (
+        <p className="cf-note">Add your contact number and delivery address to make checkout faster. <Link to="/account/setup?next=/account">Complete your profile</Link></p>
+      )}
 
       <dl className="dash__facts">
         <div><dt>Email</dt><dd>{profile.email}</dd></div>
@@ -120,8 +138,17 @@ export default function Account() {
         <Field id="acc-name" label="Full name" value={form.full_name} onChange={update('full_name')} error={errors.full_name} autoComplete="name" />
         <Field id="acc-phone" label="Contact number" value={form.contact_number} onChange={update('contact_number')} error={errors.contact_number}
           placeholder="09171234567" autoComplete="tel" type="tel" />
-        <Field id="acc-address" label={isFarmer ? 'Address' : 'Delivery address'} value={form.address} onChange={update('address')}
-          placeholder="Sitio, Barangay, Town" autoComplete="street-address" />
+        {isBuyer ? (
+          <fieldset className="account-address">
+            <legend>Delivery address</legend>
+            <p className="dash-help">Filled in automatically on Delivery and Payment. You can still change it for a single order there.</p>
+            {oldLine && <p className="cf-note">Previously saved address: <strong>{oldLine}</strong>. Enter it in the boxes below to use it at checkout.</p>}
+            <AddressFields idPrefix="acc-addr" value={addressParts} onChange={setAddressParts} errors={errors} />
+          </fieldset>
+        ) : (
+          <Field id="acc-address" label="Address" value={form.address} onChange={update('address')}
+            placeholder="Sitio, Barangay, Town" autoComplete="street-address" />
+        )}
         {isFarmer && (
           <>
             <div className="dash-field">

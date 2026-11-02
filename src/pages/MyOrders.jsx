@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import OrderCard from '../components/OrderCard'
 import { useAuth } from '../context/AuthContext'
 import { fetchMyOrders, fetchPeople, updateOrderStatus, orderNumber, ORDER_FILTERS } from '../lib/orders'
@@ -15,6 +15,9 @@ export default function MyOrders() {
   const [filter, setFilter] = useState('All')
   const [notice, setNotice] = useState(null)
   const [busyId, setBusyId] = useState(null)
+  // /orders?order=12 (from a notification): show that order and briefly highlight it
+  const [searchParams] = useSearchParams()
+  const focusId = Number(searchParams.get('order')) || null
 
   const load = useCallback(async () => {
     try {
@@ -30,6 +33,19 @@ export default function MyOrders() {
   useEffect(() => {
     load()
   }, [load])
+
+  useEffect(() => {
+    if (state !== 'ready' || !focusId) return
+    setFilter('All')
+    const timer = setTimeout(() => {
+      const card = document.getElementById(`order-${focusId}`)
+      if (!card) return
+      card.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+      card.classList.add('is-highlighted')
+      setTimeout(() => card.classList.remove('is-highlighted'), 2600)
+    }, 60)
+    return () => clearTimeout(timer)
+  }, [state, focusId])
 
   async function cancel(order) {
     if (!window.confirm(`Cancel order ${orderNumber(order.order_id)}?`)) return

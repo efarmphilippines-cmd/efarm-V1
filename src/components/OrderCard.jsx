@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { peso } from '../lib/pricing'
-import { orderNumber, formatDateTime, setGcashReference } from '../lib/orders'
+import { orderNumber, formatDateTime, setGcashReference, DELIVERY_LABEL } from '../lib/orders'
+import { mapLink } from '../lib/geocode'
 
 // One order, as the BUYER sees it (used by Order Confirmation and My Orders).
 // farmer: { farm_name, full_name, contact_number, farm_location } of the farm that received the order.
@@ -33,14 +34,14 @@ export default function OrderCard({ order, farmer, onChanged, children }) {
   }
 
   return (
-    <article className="order-card">
+    <article className="order-card" id={`order-${order.order_id}`}>
       <div className="order-card__head">
         <h2>Order {orderNumber(order.order_id)} · {farmName}</h2>
         <span className={`status status--${ORDER_STATUS_CLASS[order.order_status]}`}>{order.order_status}</span>
       </div>
       <p className="order-card__meta">
         <span>Placed {formatDateTime(order.order_date)}</span>
-        <span>{order.delivery_option === 'Pickup' ? 'Pick up at the farm' : 'Farmer delivery'}</span>
+        <span>{DELIVERY_LABEL[order.delivery_option] ?? order.delivery_option}</span>
         <span>{order.payment_method === 'COD' ? 'Cash on Delivery / Pickup' : 'GCash'} · {order.payment_status}</span>
         {farmer?.farm_location && <span>Farm: {farmer.farm_location}</span>}
       </p>
@@ -55,6 +56,21 @@ export default function OrderCard({ order, farmer, onChanged, children }) {
           </li>
         ))}
       </ul>
+      {(order.contact_name || order.delivery_address || order.delivery_instructions) && (
+        <dl className="order-card__delivery">
+          {order.contact_name && <div><dt>Contact</dt><dd>{order.contact_name} · {order.contact_number}{order.contact_email ? ` · ${order.contact_email}` : ''}</dd></div>}
+          {order.delivery_address && (
+            <div>
+              <dt>Deliver to</dt>
+              <dd>
+                {order.delivery_address}
+                {order.delivery_lat != null && <> · <a href={mapLink(order.delivery_lat, order.delivery_lng)} target="_blank" rel="noreferrer">View pin on map ↗</a></>}
+              </dd>
+            </div>
+          )}
+          {order.delivery_instructions && <div><dt>Instructions</dt><dd>{order.delivery_instructions}</dd></div>}
+        </dl>
+      )}
       {order.notes && <p className="dash-help">Your note: {order.notes}</p>}
       <p className="order-card__total">Total: <strong>{peso(order.total_amount)}</strong></p>
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useLocation, useSearchParams } from 'react-router'
 import OrderCard from '../components/OrderCard'
 import { fetchOrdersByIds, fetchPeople, orderNumber } from '../lib/orders'
 import './Checkout.css'
@@ -9,6 +9,8 @@ import './Dashboard.css'
 // The database only returns orders that belong to the logged-in buyer.
 export default function OrderConfirmation() {
   const [searchParams] = useSearchParams()
+  const location = useLocation()
+  const profileNote = location.state?.profileNote
   const ids = (searchParams.get('ids') || '').split(',').map(Number).filter((n) => Number.isInteger(n) && n > 0)
   const idsKey = ids.join(',')
 
@@ -61,6 +63,8 @@ export default function OrderConfirmation() {
           {hasGcash ? ' To pay with GCash, follow the steps in the blue box below.' : ''}
         </p>
       </div>
+
+      {profileNote && <p className="dash-notice dash-notice--error" role="status">{profileNote}</p>}
 
       {orders.map((order) => (
         <OrderCard key={order.order_id} order={order} farmer={farmers[order.farmer_id]} onChanged={load} />

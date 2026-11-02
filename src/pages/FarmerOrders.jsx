@@ -11,6 +11,7 @@ import {
   formatDateTime,
   ORDER_FILTERS,
 } from '../lib/orders'
+import { mapLink } from '../lib/geocode'
 import { peso } from '../lib/pricing'
 import './Checkout.css'
 import './Dashboard.css'
@@ -106,7 +107,7 @@ export default function FarmerOrders() {
             </div>
             <p className="order-card__meta">
               <span>Placed {formatDateTime(order.order_date)}</span>
-              <span>{order.delivery_option === 'Pickup' ? 'Buyer will pick up' : 'You deliver'}</span>
+              <span>{order.delivery_option === 'Pickup' ? 'Buyer will pick up' : 'Door-to-Door Delivery (you deliver)'}</span>
               <span>
                 {order.payment_method === 'COD' ? 'Cash' : 'GCash'} ·{' '}
                 <span className={`status status--${order.payment_status === 'Paid' ? 'active' : 'pending'}`}>{order.payment_status}</span>
@@ -114,8 +115,15 @@ export default function FarmerOrders() {
             </p>
 
             <div className="buyer-box">
-              <p><strong>{buyer?.full_name ?? 'Buyer'}</strong>{buyer?.contact_number ? ` · ${buyer.contact_number}` : ''}</p>
-              {order.delivery_option === 'Farmer delivery' && <p>Deliver to: {buyer?.address || 'No address on file. Please contact the buyer.'}</p>}
+              {/* Contact and address saved WITH the order (newer orders); older orders fall back to the buyer's profile */}
+              <p><strong>{order.contact_name || buyer?.full_name || 'Buyer'}</strong>{(order.contact_number || buyer?.contact_number) ? ` · ${order.contact_number || buyer.contact_number}` : ''}{order.contact_email ? ` · ${order.contact_email}` : ''}</p>
+              {order.delivery_option === 'Farmer delivery' && (
+                <p>
+                  Deliver to: {order.delivery_address || buyer?.address || 'No address on file. Please contact the buyer.'}
+                  {order.delivery_lat != null && <> · <a href={mapLink(order.delivery_lat, order.delivery_lng)} target="_blank" rel="noreferrer">Buyer’s map pin ↗</a></>}
+                </p>
+              )}
+              {order.delivery_instructions && <p>Delivery instructions: “{order.delivery_instructions}”</p>}
               {order.notes && <p>Note: “{order.notes}”</p>}
             </div>
 

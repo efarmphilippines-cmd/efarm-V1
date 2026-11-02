@@ -4,6 +4,7 @@ import AuthScreen, { AuthField, TractorIcon, BasketIcon, ArrowLeft, PasswordChec
 import { checkName, checkEmail, checkPhone, checkShopName, checkNewPassword, checkConfirm } from '../lib/validate'
 import { supabase } from '../lib/supabase'
 import { useAuth, homeFor, friendlyAuthError } from '../context/AuthContext'
+import { afterSignIn } from '../lib/profileSetup'
 
 // Register page, in two steps:
 //   Step 1  /register                      → choose Farmer or Consumer (two cards), then Continue
@@ -39,7 +40,8 @@ export default function Register() {
 
   // Already logged in? No need to register again.
   if (!loading && session && profile) {
-    return <Navigate to={homeFor(profile)} replace />
+    // (a new consumer is taken to Profile Setup first)
+    return <Navigate to={afterSignIn(profile, '', homeFor(profile))} replace />
   }
 
   if (!onForm) {
@@ -185,7 +187,7 @@ function RegisterForm({ role, onBack }) {
 
     // Email confirmation OFF: Supabase logs the new user in straight away
     if (data.session) {
-      navigate(isFarmer ? '/farmer' : '/products', { replace: true })
+      navigate(isFarmer ? '/farmer' : '/account/setup', { replace: true }) // consumers: complete the profile next
       return
     }
 

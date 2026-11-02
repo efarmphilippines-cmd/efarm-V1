@@ -207,7 +207,9 @@ export default function AdminOrders() {
                                 <p>Placed: {formatDateTime(o.order_date)}</p>
                                 <p>Buyer: {buyer?.full_name ?? '—'}{buyer?.contact_number ? ` · ${buyer.contact_number}` : ''}</p>
                                 <p>Farmer contact: {people[o.farmer_id]?.contact_number || '—'}</p>
-                                <p>{o.delivery_option === 'Pickup' ? 'Buyer picks up' : `Farmer delivers to: ${buyer?.address || 'no address on file'}`}</p>
+                                <p>{o.delivery_option === 'Pickup' ? 'Buyer picks up' : `Door-to-Door, deliver to: ${o.delivery_address || buyer?.address || 'no address on file'}`}</p>
+                                {o.contact_name && <p>Order contact: {o.contact_name} · {o.contact_number}</p>}
+                                {o.delivery_instructions && <p>Delivery instructions: “{o.delivery_instructions}”</p>}
                                 {o.payment_method === 'GCash' && <p>GCash reference: {o.gcash_reference || 'not entered yet'}</p>}
                                 {o.notes && <p>Note: “{o.notes}”</p>}
                               </div>
