@@ -3,6 +3,7 @@ import { CATEGORIES, FEATURES } from '../data/demoHome'
 import FarmerAvatar from '../components/FarmerAvatar'
 import { useFarmers } from '../lib/useFarmers'
 import { farmerBadges } from '../lib/profiles'
+import { farmArea } from '../lib/farmer'
 import WhyChoose from '../components/WhyChoose'
 import { useWeather, useHarvest, CurrentWeather, AdvisoryList, Forecast, HarvestTimeline, WeatherCredit } from '../components/WeatherWidgets'
 import { formatDate } from '../lib/orders'
@@ -24,18 +25,17 @@ export default function Home() {
         <div className="home-wrap home-hero__inner">
           <div className="home-hero__text">
             <h1>
-              Quality Trust:
-              <br />
-              Direct to the Farm
+              <span className="home-hero__line">Sariwa mula sa Bukid,</span>{' '}
+              <span className="home-hero__line">Diretso sa Inyo</span>
             </h1>
-            <p>Buy palay, mais, monggo, and mani directly from farmers in Sitio Gardunio, San Fabian.</p>
+            <p>Diretsong bumili sa magsasaka. Mas sariwa para sa iyo, mas patas para sa kanila.</p>
             <Link to="/products" className="btn home-btn home-btn--primary">
               <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" className="home-btn__icon">
                 <circle cx="9" cy="20" r="1.4" />
                 <circle cx="18" cy="20" r="1.4" />
                 <path d="M2.5 3h2.6l2.4 11.4a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.2L21 7H6.1" />
               </svg>
-              Get Started
+              Shop Now
             </Link>
           </div>
 
@@ -172,10 +172,12 @@ export default function Home() {
                       </li>
                     ))}
                   </ul>
-                  <p className="farmer-card__bio">
-                    {farmer.bio || [farmer.farm_name, farmer.farm_location].filter(Boolean).join(' · ') || 'Local farmer from San Fabian.'}
+                  {/* Farm + area, then only the first half of "About me"; the full text is on the farmer's profile page */}
+                  <p className="farmer-card__place">
+                    {[farmer.farm_name, farmArea(farmer) || farmer.farm_location].filter(Boolean).join(' · ') || 'Local farmer from San Fabian.'}
                   </p>
-                  <Link to="/farmers" className="farmer-card__link">
+                  {farmer.bio && <p className="farmer-card__bio">{halfText(farmer.bio)}</p>}
+                  <Link to={`/farmers/view?id=${farmer.user_id}`} className="farmer-card__link" aria-label={`View ${farmer.full_name}'s profile`}>
                     <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
                       <circle cx="8" cy="5" r="3.2" />
                       <path d="M2 15c.6-3.4 3-5 6-5s5.4 1.6 6 5z" />
@@ -211,4 +213,14 @@ export default function Home() {
       </section>
     </div>
   )
+}
+
+// The first half of a farmer's "About me", cut at a whole word and ending with "…".
+// Short texts (90 characters or fewer) are shown in full; the complete text is on the farmer's profile page.
+export function halfText(text, shortEnough = 90) {
+  const clean = text.replace(/\s+/g, ' ').trim()
+  if (clean.length <= shortEnough) return clean
+  const cut = clean.slice(0, Math.max(shortEnough, Math.ceil(clean.length / 2)))
+  const lastSpace = cut.lastIndexOf(' ')
+  return `${(lastSpace > 40 ? cut.slice(0, lastSpace) : cut).replace(/[\s,.;:!?—-]+$/, '')}…`
 }

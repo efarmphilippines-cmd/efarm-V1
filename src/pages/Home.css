@@ -135,10 +135,21 @@
 .home-hero__text h1 {
   margin: 0;
   font-family: var(--font-body);
-  font-size: clamp(38px, 4.8vw, 66px);
+  font-size: clamp(36px, 3.9vw, 56px);
   font-weight: 700;
-  line-height: 1.08;
+  line-height: 1.1;
   letter-spacing: -0.025em;
+}
+
+/* One phrase per line ("Sariwa mula sa Bukid," / "Diretso sa Inyo"); narrow screens wrap normally */
+.home-hero__line {
+  display: block;
+}
+
+@media (min-width: 1200px) {
+  .home-hero__line {
+    white-space: nowrap;
+  }
 }
 
 .home-hero__text p {
@@ -419,6 +430,17 @@
   gap: 6px;
 }
 
+.farmer-card__place {
+  order: 4;
+  max-width: 320px;
+  margin: 0 0 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--brand-700);
+}
+
+/* Half of "About me" (Home.jsx halfText); never more than 3 lines, so the cards stay the same size */
 .farmer-card__bio {
   order: 4;
   max-width: 320px;
@@ -426,6 +448,11 @@
   font-size: 14px;
   line-height: 1.5;
   color: var(--text-soft);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
 }
 
 .farmer-card__link {
