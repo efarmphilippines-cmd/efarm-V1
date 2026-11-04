@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useCart } from '../context/CartContext'
 import { peso } from '../lib/pricing'
-import { setGcashReference, formatDateTime, STATUS_TEXT } from '../lib/orders'
+import { formatDateTime, STATUS_TEXT } from '../lib/orders'
+import { paymentState, PAYMENT_LABEL } from '../lib/payments'
 import { planRepurchase } from '../lib/repurchase'
 import './ConsumerPages.css'
 
@@ -13,65 +14,15 @@ export function StatusBadge({ status }) {
   return <span className={`st st--${(status || '').toLowerCase()}`}>{STATUS_TEXT[status] ?? status}</span>
 }
 
-export function PaymentBadge({ status }) {
-  return <span className={status === 'Paid' ? 'pay pay--paid' : 'pay pay--unpaid'}>{status === 'Paid' ? 'Paid' : 'Unpaid'}</span>
+// Pass the order to also show "For verification" (GCash details sent, not yet checked by the farmer).
+// The stored payment_status stays Unpaid until the farmer marks it Paid.
+export function PaymentBadge({ status, order }) {
+  const state = order ? paymentState(order) : status === 'Paid' ? 'paid' : 'waiting'
+  return <span className={`pay pay--${state === 'paid' ? 'paid' : state === 'verify' ? 'verify' : 'unpaid'}`}>{PAYMENT_LABEL[state]}</span>
 }
 
-// GCash: the buyer pays in their own app, then records the reference number (unchanged workflow).
-// farmer: { farm_name, full_name, contact_number } of the farm that received the order
-export function GcashBox({ order, farmer, onChanged }) {
-  const [reference, setReference] = useState('')
-  const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
-  const farmName = farmer?.farm_name || farmer?.full_name || 'the farm'
-  const needed = order.payment_method === 'GCash' && order.payment_status === 'Unpaid' && order.order_status !== 'Cancelled'
-  if (!needed) return null
-
-  async function save(event) {
-    event.preventDefault()
-    if (!/^[0-9A-Za-z-]{6,30}$/.test(reference.trim())) {
-      setError('Enter the reference number from your GCash receipt (6 to 30 letters or numbers).')
-      return
-    }
-    setBusy(true)
-    setError('')
-    try {
-      await setGcashReference(order.order_id, reference)
-      setReference('')
-      onChanged?.()
-    } catch (err) {
-      setError(err.message)
-    }
-    setBusy(false)
-  }
-
-  if (order.gcash_reference) {
-    return (
-      <div className="gcash-box">
-        <p>GCash reference <strong>{order.gcash_reference}</strong> sent. {farmName} will check it and mark the order as Paid.</p>
-      </div>
-    )
-  }
-  return (
-    <div className="gcash-box">
-      <h3>Pay with GCash</h3>
-      <ol>
-        <li>
-          Send <strong>{peso(order.total_amount)}</strong> to {farmName}
-          {farmer?.contact_number ? <> at <strong>{farmer.contact_number}</strong></> : ' (the farmer will message you their GCash number)'} in your GCash app.
-        </li>
-        <li>Type the reference number from your GCash receipt below.</li>
-      </ol>
-      <form onSubmit={save} noValidate>
-        <label className="sr-only" htmlFor={`ref-${order.order_id}`}>GCash reference number</label>
-        <input id={`ref-${order.order_id}`} value={reference} onChange={(e) => setReference(e.target.value)} placeholder="GCash reference number" inputMode="numeric" />
-        <button type="submit" className="cf-btn cf-btn--primary" disabled={busy}>{busy ? 'Saving…' : 'Submit reference'}</button>
-      </form>
-      {error && <p className="cf-error">{error}</p>}
-      <p className="cf-hint">eFarm only records this number. Always check the name before sending money in GCash.</p>
-    </div>
-  )
-}
+// Pay with GCash (QR code, number with Copy, reference + optional receipt photo): components/PaymentBox.jsx
+export { default as GcashBox } from './PaymentBox'
 
 // Repurchase (completed orders only): adds the same products to the EXISTING cart at today's prices.
 // It never places an order or takes a payment; the buyer reviews the cart and checks out as usual.

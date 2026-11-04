@@ -1,0 +1,431 @@
+/* Pay with GCash (buyers): QR code + number, then the payment details form */
+.pb {
+  display: grid;
+  gap: 14px;
+  margin: 12px 0 4px;
+  padding: 16px;
+  border: 1px solid rgba(42, 94, 120, 0.2);
+  border-radius: 14px;
+  background: rgba(240, 247, 250, 0.82);
+}
+
+.pb__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pb__head h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.pb__head p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--text-soft);
+}
+
+.pb__amount {
+  display: grid;
+  text-align: right;
+}
+
+.pb__amount span {
+  font-size: 12px;
+  color: var(--text-soft);
+}
+
+.pb__amount strong {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--brand-800, #24572a);
+  font-variant-numeric: tabular-nums;
+}
+
+.pb__ways {
+  display: grid;
+  grid-template-columns: 208px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.pb__qr {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+
+.pb__qr-img,
+.pb__qr-none {
+  display: grid;
+  place-items: center;
+  width: 208px;
+  height: 208px;
+  padding: 8px;
+  border: 1px solid rgba(74, 110, 66, 0.18);
+  border-radius: 12px;
+  background: var(--white);
+}
+
+.pb__qr-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.pb__qr-none {
+  padding: 16px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--text-soft);
+  background: rgba(255, 255, 255, 0.7);
+  border-style: dashed;
+}
+
+.pb__caption {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-soft);
+}
+
+.pb__label {
+  margin: 0 0 4px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #4a574c;
+}
+
+.pb__copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.pb__digits {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.pb__copy-btn {
+  min-height: 34px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+.pb__name {
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+
+.pb__steps {
+  margin: 12px 0 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.pb__form {
+  padding: 14px;
+  border: 1px solid rgba(74, 110, 66, 0.16);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.pb__form h4 {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pb__fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+}
+
+.pb__upload-label {
+  display: block;
+  margin: 0 0 5px 1px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #4a574c;
+}
+
+.pb__drop,
+.cf-field label.pb__drop {
+  position: relative;
+  display: grid;
+  place-items: center;
+  gap: 2px;
+  min-height: 72px;
+  padding: 10px;
+  border: 1px dashed rgba(74, 110, 66, 0.35);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.85);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--brand-700);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.pb__drop:hover,
+.pb__drop:focus-within {
+  border-color: var(--btn-primary);
+  background: var(--white);
+}
+
+.pb__drop small {
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--text-soft);
+}
+
+.pb__drop input,
+.pb__file-link input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.pb__chosen {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pb__chosen-actions {
+  display: grid;
+  gap: 4px;
+}
+
+.pb__file-link,
+.cf-field label.pb__file-link {
+  position: relative;
+  display: inline-block;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--brand-700);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.pb__remove {
+  color: #8b4a40;
+}
+
+.pb__thumb {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  object-fit: cover;
+  vertical-align: middle;
+}
+
+.pb__thumb--big {
+  width: 72px;
+  height: 96px;
+  border: 1px solid rgba(74, 110, 66, 0.18);
+  background: var(--white);
+}
+
+.pb__thumb--saved {
+  display: grid;
+  place-items: center;
+  font-size: 11.5px;
+  color: var(--text-soft);
+}
+
+.pb__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.pb__sent {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  padding: 12px 14px;
+  border: 1px solid rgba(214, 167, 50, 0.3);
+  border-radius: 12px;
+  background: rgba(251, 243, 220, 0.75);
+  font-size: 13.5px;
+}
+
+.pb__sent p {
+  margin: 0;
+}
+
+.pb__receipt-line a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--brand-700);
+}
+
+.pb__ref {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.pb__note {
+  margin: 0;
+}
+
+.cf-page .pay--verify,
+.pay--verify {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #fbf1d6;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #87600a;
+}
+
+/* My Orders: one-line version */
+.pb-line {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(240, 247, 250, 0.85);
+  font-size: 13px;
+}
+
+.pb-line--verify {
+  background: rgba(251, 243, 220, 0.75);
+}
+
+.pb-line a {
+  font-weight: 600;
+  color: var(--brand-700);
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .pb {
+    padding: 14px 12px;
+  }
+
+  .pb__head {
+    flex-direction: column;
+  }
+
+  .pb__amount {
+    text-align: left;
+  }
+
+  .pb__ways,
+  .pb__fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pb__qr-img {
+    width: min(240px, 100%);
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  .pb__qr-none {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+  }
+
+  .pb__actions .cf-btn {
+    flex: 1;
+  }
+}
+
+/* Farmer / admin: buyer's payment details and e-receipt state */
+.prv {
+  margin: 4px 0 10px;
+  padding: 10px 12px;
+  border: 1px solid rgba(214, 167, 50, 0.3);
+  border-radius: 12px;
+  background: rgba(251, 243, 220, 0.6);
+}
+
+.prv__title {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.prv__facts {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.prv__facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.prv__facts dt {
+  color: var(--text-soft);
+}
+
+.prv__facts dd {
+  margin: 0;
+  text-align: right;
+}
+
+.prv__receipt {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--brand-700);
+}
+
+.prv__receipt img {
+  width: 44px;
+  height: 58px;
+  border: 1px solid rgba(74, 110, 66, 0.2);
+  border-radius: 6px;
+  object-fit: cover;
+  background: var(--white);
+}
+
+.prv-mail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 12.5px;
+}
+
+.prv-mail--ok { background: #eef6ea; color: #2c5a2f; }
+.prv-mail--info { background: rgba(240, 247, 250, 0.9); color: #2a5e78; }
+.prv-mail--error { background: #fbefed; color: #8b3a30; }
+
+.prv-mail .cf-link {
+  font-size: 12.5px;
+  font-weight: 600;
+}

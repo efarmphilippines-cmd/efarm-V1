@@ -5,6 +5,7 @@ import { formatDate } from '../lib/orders'
 import { peso } from '../lib/pricing'
 import { useCart } from '../context/CartContext'
 import '../components/ConsumerForms.css'
+import { useAddedToast, AddedToast } from '../components/CartExtras'
 import './ProductDetail.css'
 
 // Product details (a screen not in Figma, designed in the eFarm style — decision D9).
@@ -19,6 +20,7 @@ export default function ProductDetail() {
   const [state, setState] = useState('loading')
   const [quantity, setQuantity] = useState(1)
   const [added, setAdded] = useState('')
+  const [toast, showToast] = useAddedToast()
 
   useEffect(() => {
     if (!Number.isInteger(id) || id <= 0) {
@@ -58,8 +60,11 @@ export default function ProductDetail() {
   const qty = Math.min(Math.max(quantity, 1), Math.max(canAdd, 1))
 
   function addToCart(goToCart) {
-    addItem(product, qty)
-    setAdded(`${qty} ${product.unit} added to your cart.`)
+    const really = addItem(product, qty)
+    if (really > 0) {
+      setAdded(`${really} ${product.unit} added to your cart.`)
+      showToast()
+    }
     setQuantity(1)
     if (goToCart) navigate('/cart')
   }
@@ -117,13 +122,18 @@ export default function ProductDetail() {
                   onChange={(e) => setQuantity(Number(e.target.value.replace(/\D/g, '')) || 1)} />
                 <button type="button" aria-label="More" onClick={() => setQuantity(qty + 1)} disabled={qty >= canAdd}>+</button>
               </div>
-              <div className="detail__actions">
+              <div className="detail__actions has-toast">
+                <AddedToast toast={toast} />
                 <button type="button" className="cf-btn cf-btn--primary" onClick={() => addToCart(false)}>Add to Cart</button>
                 <button type="button" className="cf-btn cf-btn--ghost" onClick={() => addToCart(true)}>Buy Now</button>
               </div>
             </div>
           ) : (
-            <p className="detail__note">{product.stock > 0 ? 'All available stock is already in your cart.' : 'This product is sold out for now.'}</p>
+            // (the toast stays visible here when the last units were just added)
+            <div className="has-toast">
+              <AddedToast toast={toast} />
+              <p className="detail__note">{product.stock > 0 ? 'All available stock is already in your cart.' : 'This product is sold out for now.'}</p>
+            </div>
           )}
           {added && <p className="detail__added" role="status">{added} <Link to="/cart">View cart</Link></p>}
           {inCart > 0 && !added && <p className="detail__note">{inCart} {product.unit} already in your cart.</p>}

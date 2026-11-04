@@ -14,6 +14,7 @@ import { FormField } from '../components/AddressFields'
 import FarmerAvatar from '../components/FarmerAvatar'
 import ConfirmDialog from '../components/ConfirmDialog'
 import FarmerNav, { Icon } from '../components/FarmerNav'
+import { checkQrFile, uploadQr, removeFile, signedUrl, QR_BUCKET } from '../lib/payments'
 import { SecuritySection } from './ConsumerAccount'
 import { ROLE_LABEL, STATUS_LABEL } from './Account'
 import '../components/ConsumerForms.css'
@@ -67,6 +68,7 @@ export default function FarmerAccount() {
         )}
 
         <CropsSection />
+        <GcashSection />
       </div>
     </div>
   )
@@ -309,6 +311,139 @@ function ProfileForm({ profile, onDone }) {
 }
 
 // ---------- Crops I Grow ----------
+// ---------- GCash payment details (shown to buyers who order from this farmer) ----------
+// QR images are stored in a PRIVATE folder; only this farmer, their buyers and admins can open them.
+function GcashSection() {
+  const { profile, refreshProfile } = useAuth()
+  const [editing, setEditing] = useState(false)
+  const [number, setNumber] = useState('')
+  const [name, setName] = useState('')
+  const [file, setFile] = useState(null)        // newly chosen QR image
+  const [removeQr, setRemoveQr] = useState(false)
+  const [preview, setPreview] = useState('')
+  const [savedUrl, setSavedUrl] = useState('')
+  const [errors, setErrors] = useState({})
+  const [notice, setNotice] = useState(null)
+  const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    let cancelled = false
+    setSavedUrl('')
+    if (profile.gcash_qr_path) signedUrl(QR_BUCKET, profile.gcash_qr_path).then((url) => !cancelled && setSavedUrl(url)).catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [profile.gcash_qr_path])
+
+  useEffect(() => {
+    if (!file) {
+      setPreview('')
+      return undefined
+    }
+    const url = URL.createObjectURL(file)
+    setPreview(url)
+    return () => URL.revokeObjectURL(url)
+  }, [file])
+
+  function start() {
+    setNumber(profile.gcash_number ?? '')
+    setName(profile.gcash_name ?? '')
+    setFile(null)
+    setRemoveQr(false)
+    setErrors({})
+    setNotice(null)
+    setEditing(true)
+  }
+
+  function pick(event) {
+    const chosen = event.target.files[0]
+    event.target.value = ''
+    if (!chosen) return
+    const problem = checkQrFile(chosen)
+    setErrors((e) => ({ ...e, qr: problem }))
+    if (!problem) {
+      setFile(chosen)
+      setRemoveQr(false)
+    }
+  }
+
+  async function save(event) {
+    event.preventDefault()
+    const digits = number.replace(/[\s-]/g, '')
+    const found = {
+      number: digits ? checkPhone(digits) : '',
+      name: name.trim() && (name.trim().length < 2 || name.trim().length > 80) ? 'Enter the name shown in GCash (2 to 80 characters).' : '',
+    }
+    Object.keys(found).forEach((k) => !found[k] && delete found[k])
+    setErrors(found)
+    if (Object.keys(found).length) return
+    setBusy(true)
+    let newPath = null
+    try {
+      if (file) newPath = await uploadQr(profile.user_id, file)
+      const changes = { gcash_number: digits || null, gcash_name: name.trim() || null }
+      if (newPath) changes.gcash_qr_path = newPath
+      else if (removeQr) changes.gcash_qr_path = null
+      const { error } = await supabase.from('profiles').update(changes).eq('user_id', profile.user_id)
+      if (error) throw error
+      if ((newPath || removeQr) && profile.gcash_qr_path) await removeFile(QR_BUCKET, profile.gcash_qr_path).catch(() => {})
+    } catch (error) {
+      if (newPath) await removeFile(QR_BUCKET, newPath).catch(() => {})
+      setBusy(false)
+      setNotice({ type: 'error', text: `Could not save: ${error.message}` })
+      return
+    }
+    await refreshProfile()
+    setBusy(false)
+    setEditing(false)
+    setNotice({ type: 'ok', text: newPath ? 'Your GCash details and QR code were saved.' : removeQr ? 'Your GCash details were saved and the QR code was removed.' : 'Your GCash details were saved.' })
+  }
+
+  const shownQr = preview || (!removeQr && savedUrl)
+  return (
+    <section className="cf-card acc__card fgc" id="gcash" aria-labelledby="fpf-gcash">
+      <Head id="fpf-gcash" title="GCash payment details" text="Buyers who choose GCash see these after they place an order with you."
+        action={!editing && <button type="button" className="cf-btn cf-btn--ghost acc__edit" onClick={start}>{profile.gcash_qr_path || profile.gcash_number ? 'Edit' : 'Add GCash details'}</button>} />
+      {notice && <p className={`cf-note cf-note--${notice.type}`} role="status">{notice.text}</p>}
+      {editing ? (
+        <form onSubmit={save} noValidate className="fgc__form">
+          <div className="fgc__qr">
+            {shownQr ? <img src={shownQr} alt="GCash QR code preview" className="fgc__img" /> : <span className="fgc__img fgc__img--none">No QR code</span>}
+            <div className="fgc__qr-actions">
+              <label className="cf-btn cf-btn--ghost fpf-photo__btn">
+                {shownQr ? 'Replace QR code' : 'Upload QR code'}
+                <input type="file" accept="image/jpeg,image/png,image/webp" onChange={pick} aria-label="Upload GCash QR code" />
+              </label>
+              {shownQr && <button type="button" className="cf-link fo-link fo-link--danger" onClick={() => { setFile(null); setRemoveQr(true) }}>Remove QR code</button>}
+              <p className="cf-hint">In GCash: Profile › My QR › Download. JPG, PNG or WEBP, up to 2 MB.</p>
+              {errors.qr && <p className="cf-error">{errors.qr}</p>}
+            </div>
+          </div>
+          <div className="cf-grid">
+            <FormField id="gc-number" label="GCash Number" optional value={number} onChange={(e) => setNumber(e.target.value)} type="tel" inputMode="tel"
+              placeholder={profile.contact_number || '09171234567'} error={errors.number} hint={`Empty = buyers see your contact number${profile.contact_number ? ` (${profile.contact_number})` : ''}.`} />
+            <FormField id="gc-name" label="GCash Account Name" optional value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Felisa R." error={errors.name}
+              hint="As shown in GCash, so buyers can check it before sending." />
+          </div>
+          <div className="cf-actions acc__actions">
+            <button type="button" className="cf-btn cf-btn--ghost" onClick={() => setEditing(false)} disabled={busy}>Cancel</button>
+            <button type="submit" className="cf-btn cf-btn--primary" disabled={busy}>{busy ? 'Saving…' : 'Save GCash details'}</button>
+          </div>
+        </form>
+      ) : (
+        <div className="fgc__view">
+          {savedUrl ? <img src={savedUrl} alt="Your GCash QR code" className="fgc__img" /> : <span className="fgc__img fgc__img--none">{profile.gcash_qr_path ? 'Loading…' : 'No QR code yet'}</span>}
+          <dl className="acc-facts">
+            <div><dt>GCash number</dt><dd>{profile.gcash_number || (profile.contact_number ? <>{profile.contact_number} <span className="fpf-vis">contact number</span></> : <span className="acc-missing">Not added yet</span>)}</dd></div>
+            <div><dt>Account name</dt><dd>{profile.gcash_name || <span className="acc-missing">Not added yet</span>}</dd></div>
+            <div><dt>QR code</dt><dd>{profile.gcash_qr_path ? 'Uploaded (private: only your buyers can see it)' : <span className="acc-missing">Not uploaded. Buyers will see only the number.</span>}</dd></div>
+          </dl>
+        </div>
+      )}
+    </section>
+  )
+}
+
 function CropsSection() {
   const [crops, setCrops] = useState([])
   const [state, setState] = useState('loading')

@@ -97,7 +97,7 @@ export default function OrderConfirmation() {
                   <p className="ty-order__items">{names.join(', ')}</p>
                   <dl className="ty-order__facts">
                     <div><dt>Delivery</dt><dd>{DELIVERY_LABEL[order.delivery_option] ?? order.delivery_option}</dd></div>
-                    <div><dt>Payment</dt><dd>{paymentLabel(order)} · <PaymentBadge status={order.payment_status} /></dd></div>
+                    <div><dt>Payment</dt><dd>{paymentLabel(order)} · <PaymentBadge status={order.payment_status} order={order} /></dd></div>
                     <div><dt>Total</dt><dd><strong>{peso(order.total_amount)}</strong></dd></div>
                   </dl>
                   {order.payment_status !== 'Paid' && (

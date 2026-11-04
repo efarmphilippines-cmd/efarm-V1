@@ -99,6 +99,9 @@ export default function OrderDetails() {
 
         <div className="od__grid">
           <div className="od__main">
+            {order.payment_method === 'GCash' && order.payment_status !== 'Paid' && order.order_status !== 'Cancelled' && (
+              <div className="cf-card od-paybox"><GcashBox order={order} farmer={farmer} onChanged={load} /></div>
+            )}
             <section className="cf-card" aria-labelledby="od-items">
               <h2 id="od-items" className="od__title">Items ordered</h2>
               <ul className="od-items">
@@ -171,11 +174,13 @@ export default function OrderDetails() {
                 <div><dt>Subtotal</dt><dd>{peso(subtotal)}</dd></div>
                 <div><dt>Delivery fee</dt><dd className="dp-rows__soft">{doorToDoor ? 'Arranged with farmer' : 'None (pick up)'}</dd></div>
                 <div><dt>Payment method</dt><dd>{paymentLabel(order)}</dd></div>
-                <div><dt>Payment status</dt><dd><PaymentBadge status={order.payment_status} /></dd></div>
+                <div><dt>Payment status</dt><dd><PaymentBadge status={order.payment_status} order={order} /></dd></div>
                 {order.gcash_reference && <div><dt>GCash reference</dt><dd>{order.gcash_reference}</dd></div>}
                 <div className="dp-rows__total"><dt>Total</dt><dd>{peso(order.total_amount)}</dd></div>
               </dl>
-              <GcashBox order={order} farmer={farmer} onChanged={load} />
+              {order.payment_status === 'Paid' && (
+                <Link to={`/orders/receipt?id=${order.order_id}`} className="cf-btn cf-btn--ghost od-receipt-link">View e-receipt{order.receipt_no ? ` (${order.receipt_no})` : ''}</Link>
+              )}
               <div className="od-actions">
                 <RepurchaseButton order={order} />
                 {order.order_status === 'Pending' && (

@@ -123,7 +123,7 @@ export default function FarmerDashboard() {
                         </span>
                         <span className="fm-order__items">{order.order_items.length} {order.order_items.length === 1 ? 'product' : 'products'} · {units} {units === 1 ? 'unit' : 'units'}</span>
                         <span className="fm-order__badges">
-                          <PaymentBadge status={order.payment_status} />
+                          <PaymentBadge status={order.payment_status} order={order} />
                           <StatusBadge status={order.order_status} />
                         </span>
                         <strong className="fm-order__total">{peso(order.total_amount)}</strong>

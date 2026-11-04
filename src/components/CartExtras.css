@@ -1,0 +1,186 @@
+/* "Item added to cart!" message (sits just above the Add to Cart button) */
+.added-toast {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px 7px 8px;
+  border: 1px solid rgba(51, 135, 58, 0.25);
+  border-radius: 999px;
+  background: rgba(255, 254, 250, 0.97);
+  box-shadow: 0 8px 22px -10px rgba(31, 42, 28, 0.35);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--brand-800, #24572a);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: added-toast 2.4s ease both;
+}
+
+.added-toast__icon {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--btn-primary);
+  color: var(--white);
+}
+
+.added-toast__icon svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@keyframes added-toast {
+  0% { opacity: 0; transform: translate(-50%, 6px); }
+  10%, 82% { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, -4px); }
+}
+
+/* the button's wrapper must be the positioning box */
+.has-toast {
+  position: relative;
+}
+
+/* "Your Shopping Bag" */
+.bag {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 10px 10px 12px;
+  border: 1px solid rgba(74, 110, 66, 0.2);
+  border-radius: 16px;
+  background: rgba(255, 253, 246, 0.94);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 14px 34px -14px rgba(31, 42, 28, 0.4);
+  animation: bag-in 0.25s ease both;
+}
+
+.bag.is-bump .bag__icon {
+  animation: bag-bump 0.45s ease;
+}
+
+.bag__icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: rgba(51, 135, 58, 0.1);
+  color: var(--btn-primary);
+}
+
+.bag__icon svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.bag__count {
+  position: absolute;
+  top: -5px;
+  right: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--btn-primary);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  color: var(--white);
+  text-align: center;
+}
+
+.bag__text {
+  display: grid;
+  font-size: 12.5px;
+  color: var(--text-soft);
+}
+
+.bag__text strong {
+  font-size: 13.5px;
+  color: var(--text);
+}
+
+.bag__link {
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--btn-primary);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--white);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.18s ease;
+}
+
+.bag__link:hover,
+.bag__link:focus-visible {
+  background: var(--btn-primary-hover);
+}
+
+.bag__link:focus-visible {
+  outline: 2px solid var(--gold-500, #e8bd4a);
+  outline-offset: 2px;
+}
+
+@keyframes bag-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes bag-bump {
+  0%, 100% { transform: scale(1); }
+  40% { transform: scale(1.12); }
+}
+
+@media (max-width: 640px) {
+  .bag {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+  }
+
+  .bag__text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .bag__text span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .added-toast {
+    animation: added-toast-fade 2.4s linear both;
+  }
+
+  .bag,
+  .bag.is-bump .bag__icon {
+    animation: none;
+  }
+
+  @keyframes added-toast-fade {
+    0%, 85% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+}

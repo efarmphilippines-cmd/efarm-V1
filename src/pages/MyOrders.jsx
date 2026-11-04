@@ -123,13 +123,13 @@ export default function MyOrders() {
                         <p className="oh-card__facts">
                           <span>{itemCount} {itemCount === 1 ? 'unit' : 'units'} · {items.length} {items.length === 1 ? 'product' : 'products'}</span>
                           <span>{DELIVERY_LABEL[order.delivery_option] ?? order.delivery_option}</span>
-                          <span>{paymentLabel(order)} · <PaymentBadge status={order.payment_status} /></span>
+                          <span>{paymentLabel(order)} · <PaymentBadge status={order.payment_status} order={order} /></span>
                         </p>
                       </div>
                       <p className="oh-card__total"><span>Total</span><strong>{peso(order.total_amount)}</strong></p>
                     </div>
 
-                    <GcashBox order={order} farmer={farmer} onChanged={load} />
+                    <GcashBox order={order} farmer={farmer} onChanged={load} compact />
                     {order.order_status === 'Confirmed' && (
                       <p className="cf-hint oh-card__hint">
                         The farmer confirmed your order. To change it now, contact {farmName}{farmer?.contact_number ? ` at ${farmer.contact_number}` : ''}.

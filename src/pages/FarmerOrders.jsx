@@ -121,7 +121,7 @@ export default function FarmerOrders() {
                   </p>
                   <p className="oh-card__facts">
                     <span>{order.delivery_option === 'Pickup' ? 'Buyer picks up' : 'You deliver (door-to-door)'}</span>
-                    <span>{paymentLabel(order)} · <PaymentBadge status={order.payment_status} /></span>
+                    <span>{paymentLabel(order)} · <PaymentBadge status={order.payment_status} order={order} /></span>
                     {order.payment_method === 'GCash' && order.gcash_reference && order.payment_status === 'Unpaid' && <span className="fo-ref">GCash ref {order.gcash_reference}: check it</span>}
                   </p>
                 </div>

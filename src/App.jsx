@@ -14,6 +14,7 @@ import Login from './pages/Login'
 import AdminLogin from './pages/AdminLogin'
 import ProfileSetup from './pages/ProfileSetup'
 import OrderDetails from './pages/OrderDetails'
+import OrderReceipt from './pages/OrderReceipt'
 import Register from './pages/Register'
 import NotFound from './pages/NotFound'
 import ConnectionCheck from './pages/ConnectionCheck'
@@ -67,6 +68,7 @@ export default function App() {
               <Route path="/orders" element={<RequireRole roles={['buyer']}><MyOrders /></RequireRole>} />
               <Route path="/orders/confirmation" element={<RequireRole roles={['buyer']}><OrderConfirmation /></RequireRole>} />
               <Route path="/orders/view" element={<RequireRole roles={['buyer']}><OrderDetails /></RequireRole>} />
+              <Route path="/orders/receipt" element={<RequireRole roles={['buyer']}><OrderReceipt /></RequireRole>} />
               <Route path="/harvest" element={<Harvest />} />
               {/* Logged-in pages: RequireRole sends visitors to Login and blocks the wrong role */}
               <Route path="/account" element={<RequireRole><Account /></RequireRole>} />

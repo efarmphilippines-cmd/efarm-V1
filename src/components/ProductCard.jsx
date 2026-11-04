@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { useCart } from '../context/CartContext'
 import { discountedPrice, peso } from '../lib/pricing'
 import { CROPS } from '../data/products'
+import { useAddedToast, AddedToast } from './CartExtras'
 import './ProductCard.css'
 
 // One product tile (Products page). The photo is the main focus; then name, farm, price and stock.
@@ -10,6 +11,7 @@ const LOW_STOCK = 5
 
 export default function ProductCard({ product }) {
   const { items, addItem } = useCart()
+  const [toast, showToast] = useAddedToast()
   const inCart = items.find((item) => item.id === product.id)?.quantity || 0
   const soldOut = product.stock <= 0
   const lowStock = !soldOut && product.stock <= LOW_STOCK
@@ -45,10 +47,12 @@ export default function ProductCard({ product }) {
           <span className="product-card__dot" aria-hidden="true" />
           {soldOut ? 'Out of stock' : lowStock ? `Only ${product.stock} ${product.unit} left` : `${product.stock} ${product.unit} available`}
         </p>
+        <div className="has-toast product-card__action">
+        <AddedToast toast={toast} />
         <button
           type="button"
           className="product-card__button"
-          onClick={() => addItem(product)}
+          onClick={() => { if (addItem(product) > 0) showToast() }}
           disabled={soldOut || reachedStock}
         >
           <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
@@ -58,6 +62,7 @@ export default function ProductCard({ product }) {
           </svg>
           {soldOut ? 'Sold Out' : reachedStock ? 'All in Cart' : 'Add to Cart'}
         </button>
+        </div>
       </div>
     </article>
   )

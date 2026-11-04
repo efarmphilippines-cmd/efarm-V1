@@ -7,6 +7,7 @@ import { mapLink } from '../lib/mapbox'
 import { StatusBadge, PaymentBadge, OrderTimeline } from '../components/OrderBits'
 import FarmerNav from '../components/FarmerNav'
 import FarmerOrderActions from '../components/FarmerOrderActions'
+import { PaymentReview, ReceiptStatus } from '../components/PaymentReview'
 import '../components/ConsumerForms.css'
 import '../components/ConsumerPages.css'
 import '../components/FarmerPages.css'
@@ -155,15 +156,19 @@ export default function FarmerOrderDetails() {
             <dl className="dp-rows">
               <div><dt>Subtotal</dt><dd>{peso(subtotal)}</dd></div>
               <div><dt>Method</dt><dd>{paymentLabel(order)}</dd></div>
-              <div><dt>Status</dt><dd><PaymentBadge status={order.payment_status} /></dd></div>
+              <div><dt>Status</dt><dd><PaymentBadge status={order.payment_status} order={order} /></dd></div>
               {order.payment_method === 'GCash' && (
                 <div><dt>GCash reference</dt><dd>{order.gcash_reference || <span className="dp-rows__soft">Not sent yet</span>}</dd></div>
               )}
               <div className="dp-rows__total"><dt>Amount to receive</dt><dd>{peso(order.total_amount)}</dd></div>
             </dl>
-            {order.payment_method === 'GCash' && order.gcash_reference && order.payment_status === 'Unpaid' && order.order_status !== 'Cancelled' && (
-              <p className="cf-hint">Check this reference in your own GCash app before marking the order as paid.</p>
+            {order.payment_method === 'GCash' && order.gcash_reference && (
+              <PaymentReview order={order} />
             )}
+            {order.payment_method === 'GCash' && order.gcash_reference && order.payment_status === 'Unpaid' && order.order_status !== 'Cancelled' && (
+              <p className="cf-hint">Check this reference in your own GCash app before marking the order as paid. Sending a reference does not mean the money arrived.</p>
+            )}
+            <ReceiptStatus order={order} onChanged={load} onResult={setNotice} />
             <div className="od-actions fo-actions fo-actions--side">
               <FarmerOrderActions order={order} onResult={setNotice} onChanged={load} />
             </div>

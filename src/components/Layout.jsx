@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import Header from './Header'
 import Footer from './Footer'
+import { ShoppingBag } from './CartExtras'
 import { useScrollReveal } from '../lib/useScrollReveal'
 
 // Wraps every public page: the shared Header on top, the page in the middle, the Footer at the bottom.
@@ -36,6 +37,7 @@ export default function Layout() {
         <Outlet />
       </main>
       <Footer />
+      <ShoppingBag />
     </>
   )
 }

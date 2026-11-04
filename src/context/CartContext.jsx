@@ -85,8 +85,14 @@ export function CartProvider({ children }) {
     setCart((current) => (current.key ? { ...current, items: change(current.items) } : current))
   }
 
-  // Adds some of a product (1 by default), never more than what is in stock
+  // Adds some of a product (1 by default), never more than what is in stock.
+  // Returns how many units were really added (0 = nothing, e.g. all stock already in the cart),
+  // so the "Item added to cart!" message only appears after a real change.
   function addItem(product, amount = 1) {
+    if (!cart.key) return 0
+    const already = items.find((item) => item.id === product.id)?.quantity ?? 0
+    const added = Math.max(0, Math.min(already + amount, product.stock) - already)
+    if (added === 0) return 0
     update((current) => {
       const existing = current.find((item) => item.id === product.id)
       if (existing) {
@@ -95,6 +101,7 @@ export function CartProvider({ children }) {
       }
       return [...current, { ...product, quantity: Math.min(amount, product.stock) }]
     })
+    return added
   }
 
   // Replaces the cart contents with fresh data (used by Checkout after re-checking the database)

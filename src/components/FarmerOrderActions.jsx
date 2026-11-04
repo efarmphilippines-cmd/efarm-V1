@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { updateOrderStatus, setPaymentStatus, orderNumber } from '../lib/orders'
 import { peso } from '../lib/pricing'
 import ConfirmDialog from './ConfirmDialog'
+import { sendReceipt } from '../lib/payments'
 
 // The farmer's order buttons, with the SAME rules as before:
 //   Pending   → Confirm order, Cancel order
@@ -44,7 +45,15 @@ export default function FarmerOrderActions({ order, onResult, onChanged }) {
     setBusy(true)
     try {
       await actions[key].run()
-      onResult?.({ type: 'ok', text: actions[key].done })
+      let text = actions[key].done
+      // Paid → email the buyer's e-receipt (sent at most once; a failed email never undoes the payment)
+      if (key === 'paid') {
+        const mail = await sendReceipt(order.order_id)
+        text += mail.status === 'sent' ? ' The e-receipt was emailed to the buyer.'
+          : mail.status === 'already' ? ''
+          : ` The e-receipt was not emailed yet${mail.message ? `: ${mail.message}` : ''}. You can send it from the order page.`
+      }
+      onResult?.({ type: 'ok', text })
       setAsking(null)
       await onChanged?.()
     } catch (error) {

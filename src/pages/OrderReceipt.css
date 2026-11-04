@@ -1,0 +1,200 @@
+/* e-Receipt page (buyers) */
+.rcpt {
+  max-width: 720px;
+}
+
+.rcpt__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.rcpt__paper {
+  padding: 0 0 22px;
+  overflow: hidden;
+}
+
+.rcpt__brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 24px;
+  background: #33873a;
+  color: #fff;
+}
+
+.rcpt__logo {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.rcpt__tag {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: #e3f1df;
+}
+
+.rcpt__paid {
+  background: #fff;
+}
+
+.rcpt__title {
+  margin: 20px 24px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #33873a;
+}
+
+.rcpt__facts,
+.rcpt__sum {
+  display: grid;
+  gap: 6px;
+  margin: 0 24px;
+}
+
+.rcpt__facts {
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #f4f8f0;
+}
+
+.rcpt__facts > div,
+.rcpt__sum > div {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 10px;
+  font-size: 14px;
+}
+
+.rcpt__facts dt,
+.rcpt__sum dt {
+  color: #5f6b5a;
+}
+
+.rcpt__facts dd,
+.rcpt__sum dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.rcpt__sum > div {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.rcpt__sum dd {
+  text-align: right;
+}
+
+.rcpt__soft {
+  color: #5f6b5a;
+}
+
+.rcpt__mono {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.rcpt__items {
+  width: calc(100% - 48px);
+  margin: 16px 24px 12px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.rcpt__items th {
+  padding: 8px 0;
+  border-bottom: 2px solid #dfe7d8;
+  font-size: 12px;
+  font-weight: 600;
+  color: #5f6b5a;
+  text-align: right;
+}
+
+.rcpt__items td {
+  padding: 10px 0;
+  border-bottom: 1px solid #e6ece1;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.rcpt__items th:first-child,
+.rcpt__items td:first-child {
+  text-align: left;
+}
+
+.rcpt__items th:nth-child(2),
+.rcpt__items td:nth-child(2) {
+  text-align: center;
+}
+
+.rcpt__total {
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 2px solid #dfe7d8;
+}
+
+.rcpt__total dt {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1f2a1c;
+}
+
+.rcpt__total dd {
+  font-size: 20px;
+  font-weight: 700;
+  color: #24572a;
+}
+
+.rcpt__note {
+  margin: 18px 24px 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #7b877a;
+}
+
+@media (max-width: 640px) {
+  .rcpt__brand,
+  .rcpt__title,
+  .rcpt__facts,
+  .rcpt__sum,
+  .rcpt__note {
+    margin-left: 14px;
+    margin-right: 14px;
+  }
+
+  .rcpt__brand {
+    margin: 0;
+    padding: 16px 14px;
+  }
+
+  .rcpt__facts > div {
+    grid-template-columns: 100px minmax(0, 1fr);
+  }
+
+  .rcpt__items {
+    width: calc(100% - 28px);
+    margin: 14px 14px 10px;
+    font-size: 13px;
+  }
+}
+
+@media print {
+  .site-header,
+  .site-footer,
+  .no-print,
+  .bag {
+    display: none !important;
+  }
+
+  .rcpt__paper {
+    box-shadow: none;
+    border: 1px solid #ccc;
+  }
+}

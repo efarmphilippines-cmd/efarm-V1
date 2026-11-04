@@ -7,6 +7,7 @@ const ORDER_COLUMNS =
   'order_status, notes, buyer_id, farmer_id, ' +
   'contact_name, contact_number, contact_email, delivery_address, delivery_lat, delivery_lng, delivery_instructions, ' +
   'confirmed_at, paid_at, completed_at, cancelled_at, ' + // needs supabase/08_profile_pin_order_times.sql
+  'payment_submitted_at, receipt_path, receipt_no, receipt_email_status, receipt_emailed_at, receipt_email_error, ' + // needs 11_gcash_receipts.sql
   'order_items ( order_item_id, product_id, quantity, unit_price, subtotal, products ( product_name, unit, image_url ) )'
 
 // How each delivery option is shown. The database keeps the stored value 'Farmer delivery'
@@ -76,7 +77,7 @@ export async function fetchPeople(userIds) {
   if (userIds.length === 0) return {}
   const { data, error } = await supabase
     .from('profiles')
-    .select('user_id, full_name, farm_name, farm_location, contact_number, address')
+    .select('user_id, full_name, farm_name, farm_location, contact_number, address, gcash_number, gcash_name, gcash_qr_path')
     .in('user_id', userIds)
   if (error) throw error
   return Object.fromEntries(data.map((person) => [person.user_id, person]))

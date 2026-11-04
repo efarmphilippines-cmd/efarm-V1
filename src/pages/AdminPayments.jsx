@@ -5,6 +5,7 @@ import { PageHead, Panel, Pill, Pager, usePages } from '../components/admin/Admi
 import { CardIcon, SearchIcon, PesoIcon, ClockIcon, CartIcon, DownloadIcon } from '../components/admin/AdminIcons'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { setPaymentStatus, orderNumber, formatDateTime } from '../lib/orders'
+import { sendReceipt, signedUrl, RECEIPT_BUCKET } from '../lib/payments'
 import { toCsv, downloadText, todayManila, shortDate } from '../lib/adminReports'
 import { peso } from '../lib/pricing'
 
@@ -53,7 +54,12 @@ export default function AdminPayments() {
     setError('')
     try {
       await setPaymentStatus(asking.order.order_id, asking.to)
-      setNotice({ type: 'ok', text: `${orderNumber(asking.order.order_id)} is now ${asking.to}.` })
+      let text = `${orderNumber(asking.order.order_id)} is now ${asking.to}.`
+      if (asking.to === 'Paid') {
+        const mail = await sendReceipt(asking.order.order_id)
+        text += mail.status === 'sent' ? ' The e-receipt was emailed to the buyer.' : mail.status === 'already' ? '' : ` The e-receipt was not emailed yet${mail.message ? `: ${mail.message}` : ''}.`
+      }
+      setNotice({ type: 'ok', text })
       setAsking(null)
       await reload().catch(() => {})
     } catch (err) {
@@ -118,7 +124,14 @@ export default function AdminPayments() {
                       <td>{o.contact_name || people[o.buyer_id]?.full_name || 'Buyer'}</td>
                       <td>{farm?.farm_name || farm?.full_name || 'Farm'}</td>
                       <td>{o.payment_method === 'COD' ? (o.delivery_option === 'Pickup' ? 'Cash on pickup' : 'Cash on delivery') : 'GCash'}</td>
-                      <td className="admin-mono">{o.payment_method === 'GCash' ? (o.gcash_reference || <span className="admin-muted">Not sent</span>) : '—'}</td>
+                      <td className="admin-mono">
+                        {o.payment_method === 'GCash' ? (o.gcash_reference || <span className="admin-muted">Not sent</span>) : '—'}
+                        {o.receipt_path && (
+                          <button type="button" className="admin-link admin-cell-sub" onClick={async () => { const url = await signedUrl(RECEIPT_BUCKET, o.receipt_path).catch(() => ''); if (url) window.open(url, '_blank', 'noopener') }}>
+                            Receipt photo ↗
+                          </button>
+                        )}
+                      </td>
                       <td>{peso(o.total_amount)}</td>
                       <td><Pill value={o.payment_status} /></td>
                       <td>{tab === 'paid' ? (o.paid_at ? formatDateTime(o.paid_at) : <span className="admin-muted">Time not recorded</span>) : shortDate(o.order_date)}</td>

@@ -866,6 +866,10 @@
   .od__side {
     order: -1; /* on narrow screens: progress + payment first, then the items and details */
   }
+  /* ...except while a GCash payment is due: then "Pay with GCash" comes first */
+  .od__grid:has(.od-paybox) .od__side {
+    order: 0;
+  }
 }
 
 @media (max-width: 640px) {
@@ -925,4 +929,21 @@
   .cf-page .oh-tab {
     transition: none;
   }
+}
+
+/* v25: GCash payment panel on Order Details, e-receipt link */
+.od-paybox {
+  padding: 6px 10px;
+}
+
+.od-paybox .pb {
+  margin: 6px 0;
+  border: 0;
+  background: transparent;
+  padding: 8px 6px;
+}
+
+.od-receipt-link {
+  width: 100%;
+  margin-top: 4px;
 }
