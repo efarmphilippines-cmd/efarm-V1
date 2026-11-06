@@ -100,3 +100,18 @@ export function salesByProduct(orders) {
   }
   return Object.values(map).map((r) => ({ ...r, orders: r.orders.size })).sort((a, b) => b.total - a.total)
 }
+
+// The time span a period view covers (same spans as salesByPeriod): its first day, Manila time
+export function periodStart(period, now = new Date()) {
+  const first = salesByPeriod([], period, now)[0]?.key
+  if (!first) return null
+  if (period === 'month') return `${first}-01`
+  if (period === 'year') return `${first}-01-01`
+  return first
+}
+
+// Sales (completed AND paid) inside that span
+export function salesInPeriod(orders, period, now = new Date()) {
+  const start = periodStart(period, now)
+  return orders.filter((o) => isSale(o) && dayKey(saleDate(o)) >= start)
+}

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router'
 import { useAuth } from '../context/AuthContext'
-import { fetchMyOrders, fetchPeople, cancelOrder, orderNumber, formatDateTime, DELIVERY_LABEL, paymentLabel, ORDER_FILTERS } from '../lib/orders'
+import { fetchMyOrders, fetchPeople, cancelOrder, orderNumber, formatDateTime, DELIVERY_LABEL, paymentLabel, ORDER_FILTERS, tabLabel } from '../lib/orders'
 import { peso } from '../lib/pricing'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { StatusBadge, PaymentBadge, GcashBox, RepurchaseButton } from '../components/OrderBits'
@@ -86,7 +86,7 @@ export default function MyOrders() {
                 return (
                   <button key={name} type="button" role="tab" aria-selected={filter === name}
                     className={filter === name ? 'order-tab oh-tab is-on' : 'order-tab oh-tab'} onClick={() => setFilter(name)}>
-                    {name === 'All' ? 'All Orders' : name === 'Ready' ? 'Ready for pick-up' : name} <span className="oh-tab__count">({count})</span>
+                    {tabLabel(name)} <span className="oh-tab__count">({count})</span>
                   </button>
                 )
               })}
@@ -130,6 +130,11 @@ export default function MyOrders() {
                     </div>
 
                     <GcashBox order={order} farmer={farmer} onChanged={load} compact />
+                    {order.order_status === 'HandedOver' && (
+                      <p className="cf-hint oh-card__hint oh-card__hint--ready">
+                        {order.delivery_option === 'Pickup' ? 'Picked up' : 'Delivered'}. <Link to={`/orders/view?id=${order.order_id}`}>Confirm you received it ›</Link>
+                      </p>
+                    )}
                     {order.order_status === 'Ready' && (
                       <p className="cf-hint oh-card__hint oh-card__hint--ready">
                         Ready for pick-up at {farmName}. Contact the farm{farmer?.contact_number ? ` at ${farmer.contact_number}` : ''} to arrange the time.

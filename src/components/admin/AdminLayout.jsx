@@ -5,7 +5,7 @@ import { fetchAdminData } from '../../lib/adminReports'
 import FarmerAvatar from '../FarmerAvatar'
 import NotificationBell from '../NotificationBell'
 import {
-  HomeIcon, BellIcon, AlertIcon, CartIcon, LeafIcon, TractorIcon, UserIcon, BoxIcon, ChartIcon, ShieldIcon, TagIcon,
+  HomeIcon, BellIcon, AlertIcon, PesoIcon, CartIcon, LeafIcon, TractorIcon, UserIcon, BoxIcon, ChartIcon, ShieldIcon, TagIcon,
   SearchIcon, ChevronDown, GlobeIcon, LogOutIcon, MenuIcon, CardIcon, LockIcon, UsersIcon,
 } from './AdminIcons'
 import './Admin.css'
@@ -38,6 +38,7 @@ const MENU = [
   ] },
   { group: 'Insights', items: [
     { to: '/admin/reports', label: 'Reports', icon: ChartIcon },
+    { to: '/admin/farmer-sales', label: 'Farmer Sales', icon: PesoIcon },
     { to: '/admin/feedback', label: 'Feedback & Reports', icon: AlertIcon },
   ] },
   { group: 'My account', items: [

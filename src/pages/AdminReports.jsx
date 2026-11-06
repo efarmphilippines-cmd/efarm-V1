@@ -103,7 +103,7 @@ export default function AdminReports() {
           </div>
 
           <div className="admin-grid admin-grid--wide-left">
-            <Panel title="Sales Trend" icon={ChartIcon} subtitle={`${monthly ? 'Monthly' : 'Daily'} sales (completed orders) for the selected period`}
+            <Panel title="Sales Trend" icon={ChartIcon} subtitle={`${monthly ? 'Monthly' : 'Daily'} sales (completed & paid orders) for the selected period`}
               action={<span className="admin-chip">{monthly ? 'Monthly' : 'Daily'}</span>}>
               <LineChart points={series} height={260} title="Sales trend" />
             </Panel>
@@ -129,7 +129,7 @@ export default function AdminReports() {
           </div>
 
           <div className="admin-grid admin-grid--half">
-            <Panel title="Report Summary" subtitle="Counted from completed orders in this period.">
+            <Panel title="Report Summary" subtitle="Counted from completed & paid orders, by completion date.">
               <dl className="admin-facts">
                 <div><dt>Best sales {monthly ? 'month' : 'day'}</dt><dd>{best.value > 0 ? `${best.label} • ${peso(best.value)}` : '—'}</dd></div>
                 <div><dt>Growth</dt><dd className={growth === null ? '' : growth >= 0 ? 'is-up' : 'is-down'}>{growth === null ? 'No sales in the previous period' : `${growth >= 0 ? '+' : ''}${growth}%`}</dd></div>
@@ -182,7 +182,7 @@ export default function AdminReports() {
 
       {tab === 'products' && (
         <div className="admin-grid admin-grid--half">
-          <Panel title="Sales by crop" icon={LeafIcon} subtitle="Completed orders only.">
+          <Panel title="Sales by crop" icon={LeafIcon} subtitle="Completed & paid orders only.">
             <table className="admin-table">
               <thead><tr><th>Crop</th><th>Quantity sold</th><th>Amount</th><th>Share</th></tr></thead>
               <tbody>{report.byCategory.map((c) => <tr key={c.name}><td>{c.name}</td><td>{quantityText(c.quantity)}</td><td>{peso(c.amount)}</td><td>{pct(c.amount, report.sales)}%</td></tr>)}</tbody>
@@ -201,7 +201,7 @@ export default function AdminReports() {
       )}
 
       {tab === 'farmers' && (
-        <Panel title="Sales by farm" icon={TractorIcon} subtitle="Completed orders in this period, highest sales first.">
+        <Panel title="Sales by farm" icon={TractorIcon} subtitle="Completed & paid orders in this period, highest sales first.">
           {report.byFarm.length === 0 ? <p className="admin-empty">No completed orders in this period.</p> : (
             <div className="admin-table-wrap">
               <table className="admin-table">
@@ -239,7 +239,7 @@ function TopBuyers({ data, from, to }) {
     if (!inRange(o.order_date, from, to)) continue
     const row = counts[o.buyer_id] ?? (counts[o.buyer_id] = { id: o.buyer_id, orders: 0, spent: 0 })
     row.orders += 1
-    if (o.order_status === 'Completed') row.spent += Number(o.total_amount)
+    if (o.order_status === 'Completed' && o.payment_status === 'Paid') row.spent += Number(o.total_amount)
   }
   const rows = Object.values(counts).sort((a, b) => b.orders - a.orders || b.spent - a.spent).slice(0, 5)
   if (rows.length === 0) return <p className="admin-empty">No orders in this period.</p>

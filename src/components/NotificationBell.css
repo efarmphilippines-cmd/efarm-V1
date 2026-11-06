@@ -166,6 +166,9 @@
 .notif__kind--order_placed,
 .notif__kind--order_completed,
 .notif__kind--order_ready,
+.notif__kind--order_out_for_delivery,
+.notif__kind--order_handed_over,
+.notif__kind--order_received,
 .notif__kind--report_update,
 .notif__kind--account_approved {
   background: rgba(51, 135, 58, 0.1);

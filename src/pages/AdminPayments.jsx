@@ -127,6 +127,7 @@ export default function AdminPayments() {
                       <td>{o.payment_method === 'COD' ? (o.delivery_option === 'Pickup' ? 'Cash on pickup' : 'Cash on delivery') : 'GCash'}</td>
                       <td className="admin-mono">
                         {o.payment_method === 'GCash' ? (o.gcash_reference || <span className="admin-muted">Not sent</span>) : '—'}
+                        {o.payment_submitted_at && <span className="admin-cell-sub admin-muted">Sent {formatDateTime(o.payment_submitted_at)}</span>}
                         {o.payment_rejected_at && o.payment_status === 'Unpaid' && <span className="admin-cell-sub admin-danger-text">Not verified: {o.payment_reject_reason}</span>}
                         {o.receipt_path && (
                           <button type="button" className="admin-link admin-cell-sub" onClick={async () => { const url = await signedUrl(RECEIPT_BUCKET, o.receipt_path).catch(() => ''); if (url) window.open(url, '_blank', 'noopener') }}>

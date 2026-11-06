@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useAuth } from '../context/AuthContext'
-import { fetchMyOrders, fetchPeople, orderNumber, formatDateTime, ORDER_FILTERS, paymentLabel } from '../lib/orders'
+import { fetchMyOrders, fetchPeople, orderNumber, formatDateTime, ORDER_FILTERS, paymentLabel, tabLabel } from '../lib/orders'
 import { peso } from '../lib/pricing'
 import { StatusBadge, PaymentBadge } from '../components/OrderBits'
 import FarmerNav from '../components/FarmerNav'
@@ -81,7 +81,7 @@ export default function FarmerOrders() {
           return (
             <button key={name} type="button" role="tab" aria-selected={tab === name}
               className={tab === name ? 'order-tab oh-tab is-on' : 'order-tab oh-tab'} onClick={() => { setFilter(name); setNotice(null) }}>
-              {name === 'All' ? 'All Orders' : name === 'Ready' ? 'Ready for pick-up' : name} <span className="oh-tab__count">({count})</span>
+              {tabLabel(name)} <span className="oh-tab__count">({count})</span>
             </button>
           )
         })}

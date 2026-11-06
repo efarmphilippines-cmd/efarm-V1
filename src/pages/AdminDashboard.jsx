@@ -15,7 +15,7 @@ const CheckIcon = (p) => (
     <circle cx="12" cy="12" r="9" /><path d="m8 12 3 3 5-6" />
   </svg>
 )
-export const STATUS_COLOURS = { Completed: '#4a9a3f', Confirmed: '#f2c94c', Ready: '#3fa98a', Pending: '#f2994a', Cancelled: '#d64545' }
+export const STATUS_COLOURS = { Completed: '#4a9a3f', Confirmed: '#f2c94c', Ready: '#3fa98a', OutForDelivery: '#56b3c9', HandedOver: '#7cc576', Pending: '#f2994a', Cancelled: '#d64545' }
 
 export default function AdminDashboard() {
   const { data } = useAdminData()
@@ -30,7 +30,9 @@ export default function AdminDashboard() {
   const activeProducts = products.filter((p) => p.is_active)
   const pending = orders.filter((o) => o.order_status === 'Pending')
   const completed = orders.filter((o) => o.order_status === 'Completed')
-  const sales = completed.reduce((s, o) => s + Number(o.total_amount), 0)
+  // Sales = completed AND paid (same rule as Reports and the farmers' Sales & Earnings)
+  const sales = completed.filter((o) => o.payment_status === 'Paid').reduce((s, o) => s + Number(o.total_amount), 0)
+  const completedUnpaid = completed.filter((o) => o.payment_status !== 'Paid')
   const cards = [
     { key: 'consumers', icon: UsersIcon, label: 'Registered consumers', value: consumers.length, note: `${consumers.filter((p) => p.account_status === 'suspended').length} deactivated`, to: '/admin/users' },
     { key: 'farmers', icon: TractorIcon, label: 'Approved farmers', value: farmers.length, note: waitingFarmers ? `${waitingFarmers} waiting for approval` : 'None waiting', to: waitingFarmers ? '/admin/farmers?status=pending' : '/admin/farmers', tone: waitingFarmers ? 'warn' : '' },
@@ -39,12 +41,12 @@ export default function AdminDashboard() {
     { key: 'orders', icon: CartIcon, label: 'Total orders', value: orders.length, note: `${orders.filter((o) => o.order_status === 'Cancelled').length} cancelled`, to: '/admin/orders' },
     { key: 'pending', icon: ClockIcon, label: 'Pending orders', value: pending.length, note: 'Waiting for the farmer', to: '/admin/orders?status=Pending', tone: pending.length ? 'warn' : '' },
     { key: 'completed', icon: CheckIcon, label: 'Completed orders', value: completed.length, note: 'Picked up or delivered', to: '/admin/orders?status=Completed' },
-    { key: 'sales', icon: PesoIcon, label: 'Completed sales', value: peso(sales), note: `${peso(completed.filter((o) => o.payment_status === 'Paid').reduce((s, o) => s + Number(o.total_amount), 0))} marked as paid`, to: '/admin/payments?tab=paid', tone: 'green' },
+    { key: 'sales', icon: PesoIcon, label: 'Sales (completed & paid)', value: peso(sales), note: completedUnpaid.length ? `${completedUnpaid.length} completed ${completedUnpaid.length === 1 ? 'order is' : 'orders are'} still unpaid` : 'Gross, before farmers\' costs', to: '/admin/farmer-sales', tone: 'green' },
   ]
 
   // ---- chart + status for the chosen period ----
   const now = orders.filter((o) => inRange(o.order_date, dates.from, dates.to))
-  const statuses = ['Completed', 'Ready', 'Confirmed', 'Pending', 'Cancelled'].map((status) => ({
+  const statuses = ['Completed', 'HandedOver', 'OutForDelivery', 'Ready', 'Confirmed', 'Pending', 'Cancelled'].map((status) => ({
     label: status, value: now.filter((o) => o.order_status === status).length, colour: STATUS_COLOURS[status],
   }))
 

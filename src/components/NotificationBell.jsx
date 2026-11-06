@@ -93,6 +93,8 @@ export default function NotificationBell({ variant }) {
   function linkFor(note) {
     if (isAdmin) return adminLinkFor(note)
     if (note.link) return note.link
+    // payment notifications open the farmer's order right at the Payment section
+    if (isFarmer && ['gcash_reference', 'payment_updated'].includes(note.kind)) return `/farmer/orders/view?id=${note.order_id}&focus=payment`
     return isFarmer ? `/farmer/orders/view?id=${note.order_id}` : `/orders/view?id=${note.order_id}`
   }
 
@@ -181,7 +183,7 @@ export default function NotificationBell({ variant }) {
             </ul>
           )}
 
-          <Link to={isAdmin ? '/admin/notifications' : isFarmer ? '/farmer/orders' : '/orders'} className="notif__footer" onClick={() => setOpen(false)}>{isAdmin ? 'See all notifications' : isFarmer ? 'See all orders' : 'See all my orders'}</Link>
+          <Link to={isAdmin ? '/admin/notifications' : isFarmer ? '/farmer/notifications' : '/orders'} className="notif__footer" onClick={() => setOpen(false)}>{isAdmin || isFarmer ? 'See all notifications' : 'See all my orders'}</Link>
         </div>
       )}
     </div>
@@ -215,6 +217,10 @@ const KIND = {
   order_ready: { title: 'Ready for pick-up', icon: 'check' },
   report_update: { title: 'Reply to your report', icon: 'check' },
   report_submitted: { title: 'New feedback / report', icon: 'x' },
+  // SQL 16
+  order_out_for_delivery: { title: 'Out for delivery', icon: 'cart' },
+  order_handed_over: { title: 'Please confirm receipt', icon: 'check' },
+  order_received: { title: 'Buyer received the order', icon: 'check' },
 }
 
 function CartIcon() {

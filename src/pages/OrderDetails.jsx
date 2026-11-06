@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { fetchOrder, fetchPeople, cancelOrder, orderNumber, formatDateTime, DELIVERY_LABEL, paymentLabel, STATUS_HINT } from '../lib/orders'
+import { fetchOrder, fetchPeople, cancelOrder, confirmReceived, orderNumber, formatDateTime, DELIVERY_LABEL, paymentLabel, STATUS_HINT } from '../lib/orders'
 import { peso } from '../lib/pricing'
 import { mapLink } from '../lib/mapbox'
 import ConfirmDialog from '../components/ConfirmDialog'
@@ -20,6 +20,7 @@ export default function OrderDetails() {
   const [farmer, setFarmer] = useState(null)
   const [state, setState] = useState('loading')
   const [cancelOpen, setCancelOpen] = useState(false)
+  const [receiveOpen, setReceiveOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState(null)
 
@@ -59,6 +60,20 @@ export default function OrderDetails() {
     }
     setBusy(false)
     setCancelOpen(false)
+  }
+
+  async function receive() {
+    setBusy(true)
+    setNotice(null)
+    try {
+      await confirmReceived(order.order_id)
+      setNotice({ type: 'ok', text: 'Thank you! Your order is now completed.' })
+      await load()
+    } catch (error) {
+      setNotice({ type: 'error', text: error.message })
+    }
+    setBusy(false)
+    setReceiveOpen(false)
   }
 
   if (state === 'loading') return <div className="cf-page"><p className="page-message">Loading the order…</p></div>
@@ -101,6 +116,18 @@ export default function OrderDetails() {
 
         <div className="od__grid">
           <div className="od__main">
+            {order.order_status === 'HandedOver' && (
+              <section className="cf-card od-receive" aria-labelledby="od-receive-title">
+                <div>
+                  <h2 id="od-receive-title">Did you receive your order?</h2>
+                  <p>{farmer?.farm_name || 'The farm'} marked it as {order.delivery_option === 'Pickup' ? 'picked up' : 'delivered'}{order.handed_over_at ? ` on ${formatDateTime(order.handed_over_at)}` : ''}. Please check your products, then confirm.</p>
+                </div>
+                <div className="od-receive__actions">
+                  <button type="button" className="cf-btn cf-btn--primary" onClick={() => setReceiveOpen(true)}>Confirm Order Received</button>
+                  <Link to={`/account/reports?new=1&order=${order.order_id}&category=not_received`} className="cf-link od-receive__no">I did not receive this order</Link>
+                </div>
+              </section>
+            )}
             {order.payment_method === 'GCash' && order.payment_status !== 'Paid' && order.order_status !== 'Cancelled' && (
               <div className="cf-card od-paybox"><GcashBox order={order} farmer={farmer} onChanged={load} /></div>
             )}
@@ -197,6 +224,17 @@ export default function OrderDetails() {
         </div>
       </div>
 
+      <ConfirmDialog
+        open={receiveOpen}
+        busy={busy}
+        title="Confirm you received your order?"
+        text={`Only confirm if you have all the products of ${orderNumber(order.order_id)}. The order will be completed and you can rate the products.`}
+        confirmLabel="Yes, I received it"
+        busyLabel="Saving…"
+        cancelLabel="Not yet"
+        onConfirm={receive}
+        onCancel={() => !busy && setReceiveOpen(false)}
+      />
       <ConfirmDialog
         open={cancelOpen}
         busy={busy}

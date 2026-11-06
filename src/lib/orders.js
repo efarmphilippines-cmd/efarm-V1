@@ -10,6 +10,7 @@ const ORDER_COLUMNS =
   'payment_submitted_at, receipt_path, receipt_no, receipt_email_status, receipt_emailed_at, receipt_email_error, ' + // needs 11_gcash_receipts.sql
   'payment_verified_by, payment_rejected_at, payment_reject_reason, cancel_reason, ' + // needs 12_payment_review_notifications.sql
   'ready_at, policy_version, ' + // needs 14_pickup_ready_policy.sql
+  'out_for_delivery_at, handed_over_at, handed_over_by, received_at, auto_completed, ' + // needs 16_order_tracking.sql
   'order_items ( order_item_id, product_id, quantity, unit_price, subtotal, products ( product_name, unit, image_url ) )'
 
 // How each delivery option is shown. The database keeps the stored value 'Farmer delivery'
@@ -68,6 +69,8 @@ export const STATUS_TEXT = {
   Pending: 'Pending',
   Confirmed: 'Confirmed',
   Ready: 'Ready for pick-up', // SQL 14 (pick-up orders only)
+  OutForDelivery: 'Out for delivery', // SQL 16 (delivery orders only)
+  HandedOver: 'Delivered / picked up', // SQL 16: the buyer confirms receipt next
   Completed: 'Completed',
   Cancelled: 'Cancelled',
 }
@@ -75,6 +78,8 @@ export const STATUS_HINT = {
   Pending: 'Waiting for the farmer to confirm',
   Confirmed: 'The farmer accepted your order',
   Ready: 'Your order is ready. Arrange the pick-up time with the farm',
+  OutForDelivery: 'Your order is on the way',
+  HandedOver: 'Please confirm that you received your order',
   Completed: 'Picked up or delivered',
   Cancelled: 'This order was cancelled',
 }
@@ -139,6 +144,16 @@ export async function updateOrderStatus(orderId, status) {
   if (error) throw error
 }
 
+// Statuses that are still "open" (not finished, not cancelled)
+export const OPEN_STATUSES = ['Pending', 'Confirmed', 'Ready', 'OutForDelivery', 'HandedOver']
+export const tabLabel = (name) => (name === 'All' ? 'All Orders' : STATUS_TEXT[name] ?? name)
+
+// Buyer: "Confirm Order Received" (SQL 16) — only after the farmer marked it delivered / picked up
+export async function confirmReceived(orderId) {
+  const { error } = await supabase.rpc('confirm_received', { p_order_id: orderId })
+  if (error) throw error
+}
+
 // Cancel with an optional reason (needs SQL 12). The same status rules apply as update_order_status:
 // buyers only while Pending; the farmer or an admin while Pending or Confirmed.
 export async function cancelOrder(orderId, reason) {
@@ -152,4 +167,4 @@ export async function setPaymentStatus(orderId, status) {
   if (error) throw error
 }
 
-export const ORDER_FILTERS = ['All', 'Pending', 'Confirmed', 'Ready', 'Completed', 'Cancelled']
+export const ORDER_FILTERS = ['All', 'Pending', 'Confirmed', 'Ready', 'OutForDelivery', 'HandedOver', 'Completed', 'Cancelled']

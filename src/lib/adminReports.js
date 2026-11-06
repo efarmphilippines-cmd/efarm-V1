@@ -1,4 +1,5 @@
 import { supabase } from './supabase'
+import { isSale, saleDate } from './sales'
 
 // Admin records and reports. Everything here is counted from real database rows;
 // nothing is estimated or made up. The database only lets admins read all orders.
@@ -67,13 +68,14 @@ export async function fetchAdminData() {
 const money = (n) => Math.round(Number(n) * 100) / 100
 
 // Report numbers for the orders placed in the chosen dates.
-// "Sales" only counts Completed orders, so cancelled or unfinished orders never inflate the totals.
+// "Sales" = orders that are Completed AND Paid, dated by when they were completed (the same rule as the
+// farmer's Sales & Earnings page, lib/sales.js). Unpaid, unfinished or cancelled orders never count.
 export function buildReport({ orders, products, categories, people, profiles }, from, to) {
   const picked = orders.filter((o) => inRange(o.order_date, from, to))
-  const completed = picked.filter((o) => o.order_status === 'Completed')
+  const completed = orders.filter((o) => isSale(o) && inRange(saleDate(o), from, to))
   const notCancelled = picked.filter((o) => o.order_status !== 'Cancelled')
 
-  const byStatus = ['Pending', 'Confirmed', 'Ready', 'Completed', 'Cancelled'].map((status) => {
+  const byStatus = ['Pending', 'Confirmed', 'Ready', 'OutForDelivery', 'HandedOver', 'Completed', 'Cancelled'].map((status) => {
     const rows = picked.filter((o) => o.order_status === status)
     return { status, count: rows.length, amount: money(rows.reduce((s, o) => s + Number(o.total_amount), 0)) }
   })
@@ -248,8 +250,8 @@ export function salesSeries(orders, from, to) {
   }
   const totals = Object.fromEntries(keys.map((k) => [k, 0]))
   for (const o of orders) {
-    if (o.order_status !== 'Completed') continue
-    const day = manilaDate(o.order_date)
+    if (!isSale(o)) continue
+    const day = manilaDate(saleDate(o))
     if (day < from || day > to) continue
     const key = byMonth ? day.slice(0, 7) : day
     totals[key] = money(totals[key] + Number(o.total_amount))

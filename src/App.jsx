@@ -32,6 +32,7 @@ import FarmerOrders from './pages/FarmerOrders'
 import FarmerOrderDetails from './pages/FarmerOrderDetails'
 import FarmerVerify from './pages/FarmerVerify'
 import FarmerSales from './pages/FarmerSales'
+import FarmerNotifications from './pages/FarmerNotifications'
 import FarmerGate from './components/FarmerGate'
 import FarmerAccount, { FarmerSettings } from './pages/FarmerAccount'
 import FarmerProfile from './pages/FarmerProfile'
@@ -42,6 +43,7 @@ import AdminProducts from './pages/AdminProducts'
 import AdminFarmers from './pages/AdminFarmers'
 import AdminVerification from './pages/AdminVerification'
 import AdminFeedback from './pages/AdminFeedback'
+import AdminFarmerSales from './pages/AdminFarmerSales'
 import AdminNotifications from './pages/AdminNotifications'
 import AdminUsers from './pages/AdminUsers'
 import AdminInventory from './pages/AdminInventory'
@@ -88,6 +90,7 @@ export default function App() {
               <Route path="/farmer/orders/view" element={<RequireRole roles={['farmer']}><FarmerGate><FarmerOrderDetails /></FarmerGate></RequireRole>} />
               <Route path="/farmer/products" element={<RequireRole roles={['farmer']}><FarmerGate><FarmerProducts /></FarmerGate></RequireRole>} />
               <Route path="/farmer/profile" element={<RequireRole roles={['farmer']}><FarmerAccount /></RequireRole>} />
+              <Route path="/farmer/notifications" element={<RequireRole roles={['farmer']}><FarmerNotifications /></RequireRole>} />
               <Route path="/farmer/sales" element={<RequireRole roles={['farmer']}><FarmerGate><FarmerSales /></FarmerGate></RequireRole>} />
               <Route path="/farmer/verify" element={<RequireRole roles={['farmer']}><FarmerVerify /></RequireRole>} />
               <Route path="/farmer/settings" element={<RequireRole roles={['farmer']}><FarmerSettings /></RequireRole>} />
@@ -103,6 +106,7 @@ export default function App() {
               <Route path="/admin/farmers" element={<AdminFarmers />} />
               <Route path="/admin/verification" element={<AdminVerification />} />
               <Route path="/admin/feedback" element={<AdminFeedback />} />
+              <Route path="/admin/farmer-sales" element={<AdminFarmerSales />} />
               <Route path="/admin/notifications" element={<AdminNotifications />} />
               <Route path="/admin/users" element={<AdminUsers />} />
               <Route path="/admin/inventory" element={<AdminInventory />} />

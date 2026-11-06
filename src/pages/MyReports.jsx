@@ -114,7 +114,7 @@ function ReportCard({ report, open }) {
 }
 
 function ReportForm({ userId, orders, preset, onCancel, onSent }) {
-  const [category, setCategory] = useState(preset.category || (preset.orderId ? 'order' : ''))
+  const [category, setCategory] = useState(CATEGORIES.some((c) => c.value === preset.category) ? preset.category : preset.orderId ? 'order' : '')
   const [orderId, setOrderId] = useState(preset.orderId || '')
   const [subject, setSubject] = useState('')
   const [description, setDescription] = useState('')

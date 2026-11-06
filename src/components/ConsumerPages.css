@@ -27,6 +27,8 @@
 .cf-page .st--pending { background: #fbf1d6; color: #87600a; }
 .cf-page .st--confirmed { background: #e3eff5; color: #2a5e78; }
 .cf-page .st--ready { background: #e6f3ee; color: #1f6a52; }
+.cf-page .st--outfordelivery { background: #e2f1f6; color: #24617a; }
+.cf-page .st--handedover { background: #e9f4e4; color: #2c6e33; }
 .cf-page .st--completed { background: #e3f1df; color: #2c6e33; }
 .cf-page .st--cancelled { background: #f1ebe9; color: #8b4a40; }
 
@@ -868,7 +870,8 @@
     order: -1; /* on narrow screens: progress + payment first, then the items and details */
   }
   /* ...except while a GCash payment is due: then "Pay with GCash" comes first */
-  .od__grid:has(.od-paybox) .od__side {
+  .od__grid:has(.od-paybox) .od__side,
+  .od__grid:has(.od-receive) .od__side {
     order: 0;
   }
 }
@@ -947,4 +950,45 @@
 .od-receipt-link {
   width: 100%;
   margin-top: 4px;
+}
+
+/* "Did you receive your order?" (SQL 16) */
+.cf-page .od-receive {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 16px;
+  border: 1px solid rgba(51, 135, 58, 0.35);
+  background: linear-gradient(135deg, rgba(238, 246, 234, 0.95), rgba(255, 253, 246, 0.9));
+}
+
+.od-receive h2 {
+  margin: 0 0 4px;
+  font-size: 17px;
+}
+
+.od-receive p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-soft);
+}
+
+.od-receive__actions {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+}
+
+.od-receive__no {
+  font-size: 13px;
+  color: #8b4a40;
+}
+
+@media (max-width: 640px) {
+  .od-receive__actions,
+  .od-receive__actions .cf-btn {
+    width: 100%;
+  }
 }

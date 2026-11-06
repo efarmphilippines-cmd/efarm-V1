@@ -90,45 +90,59 @@ export function RepurchaseButton({ order, compact = false }) {
   )
 }
 
-// Timeline built ONLY from what the database recorded. Payment and confirmation are separate steps:
-// each shows its own state and time, in whatever order they happened.
+// Timeline built ONLY from what the database recorded (approved flow, SQL 16):
+//   placed → (GCash) payment submitted → payment verified → confirmed · preparing
+//   → ready for pick-up | out for delivery → picked up | delivered → received → completed
+// Cash orders are paid at handover, so their payment step comes after "picked up / delivered".
+// Steps that do not apply to the delivery method are never shown.
 // viewer: 'buyer' (default) or 'farmer' — only the helper notes under each step change.
 export function OrderTimeline({ order, viewer = 'buyer' }) {
   const farmerView = viewer === 'farmer'
-  const cancelled = order.order_status === 'Cancelled'
-  const confirmed = ['Confirmed', 'Ready', 'Completed'].includes(order.order_status) || Boolean(order.confirmed_at)
+  const s = order.order_status
+  const cancelled = s === 'Cancelled'
+  const completed = s === 'Completed'
   const pickup = order.delivery_option === 'Pickup'
-  const ready = order.order_status === 'Ready' || Boolean(order.ready_at)
+  const gcash = order.payment_method === 'GCash'
+  const legacyDone = completed && !order.handed_over_at // finished before tracking existed (no handover record)
+  const confirmed = ['Confirmed', 'Ready', 'OutForDelivery', 'HandedOver', 'Completed'].includes(s) || Boolean(order.confirmed_at)
+  const ready = s === 'Ready' || Boolean(order.ready_at) || (pickup && (s === 'HandedOver' || (completed && !legacyDone)))
+  const outForDelivery = s === 'OutForDelivery' || Boolean(order.out_for_delivery_at)
+  const handedOver = s === 'HandedOver' || Boolean(order.handed_over_at)
+  const received = Boolean(order.received_at)
   const paid = order.payment_status === 'Paid'
-  const completed = order.order_status === 'Completed'
+  const submitted = Boolean(order.payment_submitted_at || order.gcash_reference)
   const when = (value, done) => (done ? (value ? formatDateTime(value) : 'Time not recorded') : '')
+  const state = (done) => (done ? 'done' : cancelled ? 'skipped' : 'waiting')
+  const handName = pickup ? 'Picked up' : 'Delivered'
+
+  const paymentSteps = gcash ? [
+    { key: 'submitted', title: 'Payment submitted', state: state(submitted || paid), time: when(order.payment_submitted_at, submitted),
+      note: submitted || paid ? (order.gcash_reference ? `GCash reference ${order.gcash_reference}` : '') : cancelled ? 'No payment details sent' : farmerView ? 'Waiting for the buyer’s GCash payment' : 'Send your GCash payment details' },
+    { key: 'verified', title: 'Payment verified', state: state(paid), time: when(order.paid_at, paid),
+      note: paid ? '' : order.payment_rejected_at ? 'Not verified: the buyer was asked to check' : submitted && !cancelled ? (farmerView ? 'Check it in your GCash app' : 'The farmer is checking your payment') : '' },
+  ] : []
 
   const steps = [
     { key: 'placed', title: 'Order placed', state: 'done', time: formatDateTime(order.order_date) },
-    {
-      key: 'confirmed',
-      title: 'Order confirmed',
-      state: confirmed ? 'done' : cancelled ? 'skipped' : 'waiting',
-      time: when(order.confirmed_at, confirmed),
-      note: !confirmed && !cancelled ? (farmerView ? 'Waiting for you to confirm' : 'Waiting for the farmer') : !confirmed && cancelled ? 'Not confirmed' : '',
-    },
-    {
-      key: 'paid',
-      title: 'Payment marked as paid',
-      state: paid ? 'done' : cancelled ? 'skipped' : 'waiting',
-      time: when(order.paid_at, paid),
-      note: paid ? '' : cancelled ? 'No payment recorded' : order.payment_method === 'GCash' ? (farmerView ? 'Check the buyer’s GCash reference in your GCash app' : 'The farmer checks your GCash reference') : (farmerView ? 'Collect the cash on delivery or pickup' : 'Paid in cash on delivery or pickup'),
-    },
-    // Pick-up orders: "Ready for pick-up" (SQL 14)
-    pickup && (ready || ['Pending', 'Confirmed'].includes(order.order_status)) && {
-      key: 'ready', title: 'Ready for pick-up',
-      state: ready ? 'done' : 'waiting', time: when(order.ready_at, ready),
-      note: ready ? (farmerView ? '' : 'Arrange the pick-up time with the farm') : farmerView ? 'Mark ready when the order is packed' : 'The farmer will tell you when it is ready',
-    },
+    ...paymentSteps,
+    { key: 'confirmed', title: confirmed && !handedOver && !completed ? 'Order confirmed · preparing' : 'Order confirmed', state: state(confirmed), time: when(order.confirmed_at, confirmed),
+      note: confirmed ? '' : cancelled ? 'Not confirmed' : farmerView ? 'Waiting for you to confirm' : 'Waiting for the farmer' },
+    !legacyDone && pickup && { key: 'ready', title: 'Ready for pick-up', state: state(ready), time: when(order.ready_at, ready),
+      note: ready ? (farmerView || handedOver ? '' : 'Arrange the pick-up time with the farm') : cancelled ? '' : farmerView ? 'Mark ready when the order is packed' : 'The farmer will tell you when it is ready' },
+    !legacyDone && !pickup && { key: 'out', title: 'Out for delivery', state: state(outForDelivery || handedOver), time: when(order.out_for_delivery_at, outForDelivery || handedOver),
+      note: outForDelivery || handedOver || cancelled ? '' : farmerView ? 'Mark it when you leave to deliver' : 'The farmer will tell you when it is on the way' },
+    !legacyDone && { key: 'handed', title: handName, state: state(handedOver), time: when(order.handed_over_at, handedOver),
+      note: handedOver || cancelled ? '' : farmerView ? `Mark ${handName.toLowerCase()} when the buyer has the order` : `Recorded by the farmer when you get your order` },
+    !gcash && { key: 'cash', title: 'Paid in cash', state: state(paid), time: when(order.paid_at, paid),
+      note: paid || cancelled ? '' : farmerView ? 'Mark as paid when you receive the cash' : `Pay in cash on ${pickup ? 'pick-up' : 'delivery'}` },
+    !legacyDone && { key: 'received', title: 'Order received', state: state(received || (completed && order.auto_completed)), time: received ? formatDateTime(order.received_at) : '',
+      note: received ? (farmerView ? 'Confirmed by the buyer' : 'You confirmed receiving it') : completed && order.auto_completed ? 'Not confirmed by the buyer; completed automatically 7 days after handover' : cancelled ? '' : handedOver ? (farmerView ? 'Waiting for the buyer to confirm' : 'Please confirm below that you received it') : '' },
     cancelled
-      ? { key: 'cancelled', title: 'Cancelled', state: 'cancelled', time: when(order.cancelled_at, true) }
-      : { key: 'completed', title: 'Completed', state: completed ? 'done' : 'waiting', time: when(order.completed_at, completed), note: completed ? '' : farmerView ? 'Mark completed after pickup or delivery' : 'Picked up or delivered' },
+      ? { key: 'cancelled', title: 'Cancelled', state: 'cancelled', time: when(order.cancelled_at, true), note: order.cancel_reason ? `Reason: ${order.cancel_reason}` : '' }
+      : { key: 'completed', title: 'Completed', state: completed ? 'done' : 'waiting', time: when(order.completed_at, completed) },
   ].filter(Boolean)
+    // a cancelled order does not list the delivery steps that never happened
+    .filter((step) => !(cancelled && step.state === 'skipped' && ['ready', 'out', 'handed', 'cash', 'received'].includes(step.key)))
 
   return (
     <ol className="tl">

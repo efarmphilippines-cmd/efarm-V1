@@ -49,6 +49,12 @@ export default function FarmerOrderDetails() {
     load()
   }, [load])
 
+  // Opened from a payment notification (…&focus=payment): scroll to the Payment section once
+  const focus = searchParams.get('focus')
+  useEffect(() => {
+    if (state === 'ready' && focus === 'payment') document.getElementById('fod-payment')?.scrollIntoView?.({ block: 'start', behavior: 'smooth' })
+  }, [state, focus])
+
   const shell = (children) => (
     <div className="cf-page fm">
       <div className="cf-shell fm__shell od">

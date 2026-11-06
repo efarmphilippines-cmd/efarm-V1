@@ -169,7 +169,7 @@ function Tile({ icon, label, value, note, tone = '', to, small }) {
 }
 
 // One series (sales in pesos) as thin bars with rounded tops, a recessive grid and a hover tooltip.
-function BarChart({ points }) {
+export function BarChart({ points }) {
   const [hover, setHover] = useState(null)
   const W = 640, H = 220, L = 56, R = 8, T = 12, B = 30
   const max = Math.max(...points.map((p) => p.total), 0)

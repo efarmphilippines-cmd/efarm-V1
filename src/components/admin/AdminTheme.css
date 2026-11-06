@@ -1469,3 +1469,73 @@
     justify-items: start;
   }
 }
+
+/* Proof of payment (admin order detail) */
+.admin-proof {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid rgba(214, 167, 50, 0.3);
+  border-radius: 12px;
+  background: rgba(251, 243, 220, 0.5);
+}
+
+.admin-proof h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+
+.admin-proof__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.admin-proof__img {
+  display: grid;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #2c6e33;
+}
+
+.admin-proof__img img {
+  width: 110px;
+  height: 140px;
+  border: 1px solid rgba(74, 110, 66, 0.2);
+  border-radius: 8px;
+  object-fit: cover;
+  background: #fff;
+}
+
+.admin-proof__facts {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.admin-proof__facts > div {
+  display: grid;
+  grid-template-columns: 100px auto;
+  gap: 8px;
+}
+
+.admin-proof__facts dt {
+  color: #6b7769;
+}
+
+.admin-proof__facts dd {
+  margin: 0;
+}
+
+/* Farmer Sales Overview */
+.afs-span { margin: -6px 0 6px; font-size: 12.5px; }
+.afs-small { font-size: 15px !important; line-height: 1.35; }
+.afs-bar { display: block; width: 120px; max-width: 100%; height: 6px; margin-top: 4px; border-radius: 999px; background: #e6ece1; overflow: hidden; }
+.afs-bar span { display: block; height: 100%; border-radius: 999px; background: #33873a; }
+.afs-table tr.is-picked td { background: rgba(227, 241, 223, 0.6); }
+.afs-detail { display: grid; gap: 12px; margin-bottom: 16px; }
+.afs-facts { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: #4a574c; }
+.afs-facts b { color: #1f2a1c; }
+.afs-sub { margin: 4px 0 0; font-size: 14px; }

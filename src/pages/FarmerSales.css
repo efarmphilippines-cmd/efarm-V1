@@ -328,3 +328,64 @@ line.fs-axis {
     padding: 6px 9px;
   }
 }
+
+/* Farmer notifications page */
+.fn-tabs {
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  border-radius: 14px;
+}
+
+.fn-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fn-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  padding: 12px 6px;
+  border-bottom: 1px solid #e6ece1;
+}
+
+.fn-list li.is-unread {
+  background: rgba(251, 243, 220, 0.45);
+}
+
+.fn-title {
+  margin: 0;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.fn-text {
+  margin: 2px 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.fn-actions {
+  display: grid;
+  gap: 4px;
+  justify-items: end;
+  align-content: start;
+}
+
+.fn-open {
+  min-height: 34px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+@media (max-width: 560px) {
+  .fn-list li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fn-actions {
+    justify-items: start;
+  }
+}

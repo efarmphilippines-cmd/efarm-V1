@@ -36,7 +36,7 @@ export function Panel({ title, icon: Icon, subtitle, action, className = '', chi
 
 // Order status shown as a coloured pill. eFarm uses "Confirmed" where the Figma said "Processing".
 const PILL = {
-  Pending: 'orange', Confirmed: 'yellow', Ready: 'mint', Completed: 'green', Cancelled: 'red',
+  Pending: 'orange', Confirmed: 'yellow', Ready: 'mint', OutForDelivery: 'mint', HandedOver: 'mint', Completed: 'green', Cancelled: 'red',
   Paid: 'green', Unpaid: 'yellow',
   active: 'green', pending: 'orange', rejected: 'red', suspended: 'red', deleted: 'grey',
   in: 'green', low: 'orange', out: 'red', Active: 'green', Hidden: 'grey',

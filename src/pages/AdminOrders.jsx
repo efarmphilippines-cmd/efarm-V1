@@ -1,12 +1,15 @@
-import { Fragment, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useAdminData } from '../components/admin/AdminLayout'
 import { PageHead, Panel, Pill, Pager, usePages, MoreMenu } from '../components/admin/AdminUi'
 import { CartIcon, DownloadIcon, PrintIcon, SearchIcon } from '../components/admin/AdminIcons'
-import { updateOrderStatus, setPaymentStatus, orderNumber, formatDateTime, ORDER_FILTERS } from '../lib/orders'
+import { updateOrderStatus, setPaymentStatus, orderNumber, formatDateTime, ORDER_FILTERS, tabLabel } from '../lib/orders'
 import { inRange, farmLabel, toCsv, downloadText, todayManila, shortDate } from '../lib/adminReports'
 import { peso } from '../lib/pricing'
 import { itemsText } from './AdminDashboard'
+import { signedUrl, RECEIPT_BUCKET } from '../lib/payments'
+import { PaymentHistory } from '../components/PaymentReview'
+import '../components/PaymentBox.css'
 
 // Orders (admins only; Figma: efarm_orders_dashboard_new 1): records management for every order.
 // Filters, details, CSV export and printing. Admins can also step in on an order
@@ -90,13 +93,15 @@ export default function AdminOrders() {
 
   function actionsFor(o) {
     const n = orderNumber(o.order_id)
-    const open = ['Pending', 'Confirmed', 'Ready'].includes(o.order_status)
+    const open = ['Pending', 'Confirmed', 'Ready', 'OutForDelivery'].includes(o.order_status)
     const busy = busyId === o.order_id
     return [
       { label: openId === o.order_id ? 'Hide details' : 'View details', onClick: () => setOpenId(openId === o.order_id ? null : o.order_id) },
       o.order_status === 'Pending' && { label: 'Confirm order', disabled: busy, onClick: () => run(o, () => updateOrderStatus(o.order_id, 'Confirmed'), `Confirm ${n} for the farmer?`) },
       o.order_status === 'Confirmed' && o.delivery_option === 'Pickup' && { label: 'Mark ready for pick-up', disabled: busy, onClick: () => run(o, () => updateOrderStatus(o.order_id, 'Ready'), `Mark ${n} ready for pick-up? The buyer will be notified.`) },
-      (o.order_status === 'Confirmed' || o.order_status === 'Ready') && { label: 'Mark completed', disabled: busy, onClick: () => run(o, () => updateOrderStatus(o.order_id, 'Completed'), `Mark ${n} as completed?`) },
+      o.order_status === 'Confirmed' && o.delivery_option !== 'Pickup' && { label: 'Mark out for delivery', disabled: busy, onClick: () => run(o, () => updateOrderStatus(o.order_id, 'OutForDelivery'), `Mark ${n} as out for delivery? The buyer will be notified.`) },
+      ['Confirmed', 'Ready', 'OutForDelivery'].includes(o.order_status) && { label: o.delivery_option === 'Pickup' ? 'Mark picked up' : 'Mark delivered', disabled: busy, onClick: () => run(o, () => updateOrderStatus(o.order_id, 'HandedOver'), `Record that ${n} was ${o.delivery_option === 'Pickup' ? 'picked up' : 'delivered'}? The buyer will be asked to confirm receiving it.`) },
+      o.order_status === 'HandedOver' && { label: 'Close as completed', disabled: busy, onClick: () => run(o, () => updateOrderStatus(o.order_id, 'Completed'), `Close ${n} as completed without the buyer's confirmation? Use this only after checking with both sides.`) },
       o.order_status !== 'Cancelled' && o.payment_status === 'Unpaid' && { label: 'Mark as paid', disabled: busy, onClick: () => run(o, () => setPaymentStatus(o.order_id, 'Paid'), `Did the farmer confirm receiving ${peso(o.total_amount)} for ${n}?`) },
       o.order_status !== 'Cancelled' && o.payment_status === 'Paid' && { label: 'Undo paid', disabled: busy, onClick: () => run(o, () => setPaymentStatus(o.order_id, 'Unpaid'), `Change ${n} back to Unpaid?`) },
       open && { label: 'Cancel order', disabled: busy, onClick: () => run(o, () => updateOrderStatus(o.order_id, 'Cancelled'), `Cancel ${n}? The stock will be put back.${o.payment_status === 'Paid' ? ' This order is marked Paid, so the farmer must return the money to the buyer.' : ''}`) },
@@ -116,7 +121,7 @@ export default function AdminOrders() {
             return (
               <button key={name} type="button" role="tab" aria-selected={status === name}
                 className={status === name ? 'admin-tab is-on' : 'admin-tab'} onClick={() => setStatus(name)}>
-                {name === 'All' ? 'All Orders' : name === 'Ready' ? 'Ready for pick-up' : name} ({count.toLocaleString('en-PH')})
+                {tabLabel(name)} ({count.toLocaleString('en-PH')})
               </button>
             )
           })}
@@ -211,11 +216,14 @@ export default function AdminOrders() {
                                 <p>{o.delivery_option === 'Pickup' ? 'Buyer picks up' : `Door-to-Door, deliver to: ${o.delivery_address || buyer?.address || 'no address on file'}`}</p>
                                 {o.contact_name && <p>Order contact: {o.contact_name} · {o.contact_number}</p>}
                                 {o.delivery_instructions && <p>Delivery instructions: “{o.delivery_instructions}”</p>}
-                                {o.payment_method === 'GCash' && <p>GCash reference: {o.gcash_reference || 'not entered yet'}</p>}
+                                {o.payment_method === 'GCash' && <p>GCash reference: {o.gcash_reference || 'not entered yet'}{o.payment_submitted_at ? ` · sent ${formatDateTime(o.payment_submitted_at)}` : ''}</p>}
+                                {o.payment_rejected_at && o.payment_status === 'Unpaid' && <p className="admin-danger-text">Not verified: {o.payment_reject_reason}</p>}
+                                {o.payment_status === 'Paid' && <p>Paid {o.paid_at ? formatDateTime(o.paid_at) : ''}{o.payment_verified_by ? ` · verified by ${o.payment_verified_by === o.farmer_id ? 'the farmer' : people[o.payment_verified_by]?.full_name || 'an admin'}` : ''}</p>}
                                 {o.notes && <p>Note: “{o.notes}”</p>}
                               </div>
                             </div>
-                            {['Pending', 'Confirmed', 'Ready'].includes(o.order_status) && (
+                            {o.payment_method === 'GCash' && o.gcash_reference && <AdminProof order={o} />}
+                            {['Pending', 'Confirmed', 'Ready', 'OutForDelivery'].concat('HandedOver').includes(o.order_status) && (
                               <p className="admin-note">Use the ••• actions only to help when the farmer cannot update the order. Please talk to the farmer first.</p>
                             )}
                           </td>
@@ -230,6 +238,35 @@ export default function AdminOrders() {
         )}
         <Pager pager={pager} noun="orders" />
       </Panel>
+    </div>
+  )
+}
+
+// Proof of payment for admins: the buyer's receipt photo (private, short-lived link) and the payment history.
+// Viewing it never changes the payment; only the farmer (or an admin, on Payments) marks it paid.
+function AdminProof({ order }) {
+  const [url, setUrl] = useState('')
+  useEffect(() => {
+    let cancelled = false
+    if (order.receipt_path) signedUrl(RECEIPT_BUCKET, order.receipt_path).then((u) => !cancelled && setUrl(u)).catch(() => {})
+    return () => { cancelled = true }
+  }, [order.receipt_path])
+  return (
+    <div className="admin-proof">
+      <h3>Proof of payment</h3>
+      <div className="admin-proof__row">
+        {order.receipt_path ? (
+          url ? <a href={url} target="_blank" rel="noreferrer" className="admin-proof__img"><img src={url} alt={`Receipt photo for ${orderNumber(order.order_id)}`} /><span>Open receipt ↗</span></a>
+            : <span className="admin-muted">Loading receipt…</span>
+        ) : <span className="admin-muted">No receipt photo was attached (reference only).</span>}
+        <dl className="admin-proof__facts">
+          <div><dt>Reference</dt><dd className="admin-mono">{order.gcash_reference}</dd></div>
+          <div><dt>Amount due</dt><dd>{peso(order.total_amount)}</dd></div>
+          <div><dt>Sent</dt><dd>{order.payment_submitted_at ? formatDateTime(order.payment_submitted_at) : '—'}</dd></div>
+          <div><dt>Payment</dt><dd>{order.payment_status === 'Paid' ? 'Paid' : order.payment_rejected_at ? 'Not verified' : 'For verification'}</dd></div>
+        </dl>
+      </div>
+      <PaymentHistory order={order} viewer="admin" />
     </div>
   )
 }
