@@ -73,6 +73,7 @@ export default function AccountMenu() {
               {profile.user_role === 'buyer' && (
                 <>
                   <Link to="/orders" role="menuitem" onClick={() => setOpen(false)}>My Orders</Link>
+                  <Link to="/account/refunds" role="menuitem" onClick={() => setOpen(false)}>Refund Requests</Link>
                   <Link to="/account/reports" role="menuitem" onClick={() => setOpen(false)}>Feedback &amp; Reports</Link>
                 </>
               )}

@@ -6,8 +6,9 @@ import { supabase } from './supabase'
 //  * A buyer reads their own reviews (also hidden ones, with eFarm's reason) from product_reviews.
 //  * Writing only goes through submit_review (buyer, completed orders) and admin_hide_review (admins).
 
-const PUBLIC_COLUMNS = 'review_id, product_id, farmer_id, reviewer_name, rating, quality_rating, packaging_rating, comment, created_at, updated_at'
+const PUBLIC_COLUMNS = 'review_id, product_id, farmer_id, reviewer_name, rating, quality_rating, packaging_rating, experience_rating, comment, created_at, updated_at'
 const OWN_COLUMNS = `${PUBLIC_COLUMNS}, order_item_id, order_id, is_hidden, hidden_reason, hidden_at`
+// experience_rating ("Overall experience") is in PUBLIC_COLUMNS since SQL 18
 export const EDIT_DAYS = 30
 
 export async function fetchProductReviews(productId) {
@@ -58,9 +59,9 @@ export async function fetchMyReviews(buyerId, orderId) {
   return data || []
 }
 
-export async function submitReview({ orderItemId, rating, quality, packaging, comment }) {
+export async function submitReview({ orderItemId, rating, quality, packaging, experience, comment }) {
   const { data, error } = await supabase.rpc('submit_review', {
-    p_order_item_id: orderItemId, p_rating: rating, p_quality: quality || null, p_packaging: packaging || null, p_comment: comment?.trim() || null,
+    p_order_item_id: orderItemId, p_rating: rating, p_quality: quality || null, p_packaging: packaging || null, p_comment: comment?.trim() || null, p_experience: experience || null, // p_experience: SQL 18
   })
   if (error) throw error
   loadAllSummaries(true)

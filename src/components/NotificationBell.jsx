@@ -168,7 +168,7 @@ export default function NotificationBell({ variant }) {
                     <p className="notif__text">{note.message}</p>
                     <div className="notif__actions">
                       <button type="button" className="notif__link" onClick={() => openOrder(note)}>
-                        {note.kind === 'new_review' ? 'See review' : note.kind === 'low_review' ? 'Open review' : note.order_id ? `View order ${orderNumber(note.order_id)}` : note.link ? 'Open' : 'View account'} <span aria-hidden="true">›</span>
+                        {note.kind === 'new_review' ? 'See review' : note.kind === 'low_review' ? 'Open review' : note.kind.startsWith('refund') ? 'Open refund request' : note.order_id ? `View order ${orderNumber(note.order_id)}` : note.link ? 'Open' : 'View account'} <span aria-hidden="true">›</span>
                       </button>
                       {!note.is_read && (
                         <button type="button" className="notif__read" onClick={() => markAsRead([note.notification_id])}>
@@ -226,6 +226,11 @@ const KIND = {
   review_hidden: { title: 'Review hidden by eFarm', icon: 'x' },
   review_shown: { title: 'Review visible again', icon: 'check' },
   low_review: { title: 'Low rating (1–2 stars)', icon: 'x' },
+  // SQL 18
+  refund_request: { title: 'Refund request', icon: 'x' },
+  refund_update: { title: 'Refund request update', icon: 'check' },
+  refund_submitted: { title: 'New refund request', icon: 'x' },
+  refund_farmer_response: { title: 'Farmer responded to a refund request', icon: 'check' },
 }
 
 function CartIcon() {

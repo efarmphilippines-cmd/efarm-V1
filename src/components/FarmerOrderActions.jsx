@@ -14,6 +14,7 @@ import { sendReceipt, rejectPayment, checkRejectReason } from '../lib/payments'
 // can never do more than the farmer is allowed to.
 export default function FarmerOrderActions({ order, onResult, onChanged }) {
   const [asking, setAsking] = useState(null)
+  const [cashToo, setCashToo] = useState(false) // COD: "I also received the cash" at handover
   const [busy, setBusy] = useState(false)
   const [reason, setReason] = useState('')
   const [reasonError, setReasonError] = useState('')
@@ -34,7 +35,11 @@ export default function FarmerOrderActions({ order, onResult, onChanged }) {
       title: 'Leaving to deliver this order?', text: `The buyer will be told that ${no} is on the way.`, label: 'Yes, out for delivery', busyLabel: 'Saving…',
     },
     handed: {
-      run: () => updateOrderStatus(order.order_id, 'HandedOver'), done: `Order ${no} was recorded as ${handName}. The buyer was asked to confirm receiving it.`,
+      run: async () => {
+        await updateOrderStatus(order.order_id, 'HandedOver')
+        if (cashToo) await setPaymentStatus(order.order_id, 'Paid')
+      },
+      done: `Order ${no} was recorded as ${handName}${cashToo ? ' and the cash payment as received' : ''}. The buyer was asked to confirm receiving it.`,
       title: `Did the buyer get the order (${handName})?`,
       text: `Only do this after ${no} was ${pickup ? 'handed to the buyer at the pick-up place' : 'delivered to the buyer'}. Your name and the time are recorded. The order completes when the buyer confirms (or automatically 7 days later if they report no problem).`,
       label: `Yes, ${handName}`, busyLabel: 'Saving…',
@@ -76,7 +81,7 @@ export default function FarmerOrderActions({ order, onResult, onChanged }) {
       await actions[key].run()
       let text = actions[key].done
       // Paid → email the buyer's e-receipt (sent at most once; a failed email never undoes the payment)
-      if (key === 'paid') {
+      if (key === 'paid' || (key === 'handed' && cashToo)) {
         const mail = await sendReceipt(order.order_id)
         text += mail.status === 'sent' ? ' The e-receipt was emailed to the buyer.'
           : mail.status === 'already' ? ''
@@ -94,7 +99,8 @@ export default function FarmerOrderActions({ order, onResult, onChanged }) {
   }
 
   const ask = asking ? actions[asking] : null
-  const open_ = (key) => { setReason(''); setReasonError(''); setAsking(key) }
+  const open_ = (key) => { setReason(''); setReasonError(''); setCashToo(false); setAsking(key) }
+  const cashAtHandover = order.payment_method === 'COD' && order.payment_status === 'Unpaid'
   const canReject = !cancelled && order.payment_method === 'GCash' && order.payment_status === 'Unpaid' && order.gcash_reference && !order.payment_rejected_at
 
   return (
@@ -115,7 +121,9 @@ export default function FarmerOrderActions({ order, onResult, onChanged }) {
         <button type="button" className="cf-link fo-link" disabled={busy} onClick={() => open_('handed')}>Already {handName}? Record it</button>
       )}
       {order.order_status === 'HandedOver' && (
-        <p className="cf-hint fo-wait">{pickup ? 'Picked up' : 'Delivered'}. Waiting for the buyer to confirm receiving it (completes automatically 7 days after handover if no problem is reported).</p>
+        <p className="cf-hint fo-wait">{order.payment_status === 'Paid'
+          ? `${pickup ? 'Picked up' : 'Delivered'}. Waiting for the buyer to confirm receiving it (completes automatically 7 days after handover if no problem is reported).`
+          : `${pickup ? 'Picked up' : 'Delivered'}. Record the payment when you receive it: the buyer can confirm receipt only after the payment is recorded.`}</p>
       )}
       {!cancelled && order.payment_status === 'Unpaid' && (
         <button type="button" className="cf-btn cf-btn--ghost fo-btn fo-btn--paid" disabled={busy} onClick={() => open_('paid')}>{order.payment_method === 'GCash' ? 'Confirm payment' : 'Mark as paid'}</button>
@@ -141,6 +149,12 @@ export default function FarmerOrderActions({ order, onResult, onChanged }) {
         onConfirm={() => run(asking)}
         onCancel={() => !busy && setAsking(null)}
       >
+        {asking === 'handed' && cashAtHandover && (
+          <label className="fo-cash">
+            <input type="checkbox" checked={cashToo} onChange={(e) => setCashToo(e.target.checked)} />
+            <span>I also received the cash payment of <strong>{peso(order.total_amount)}</strong></span>
+          </label>
+        )}
         {ask?.reason && (
           <div className="cf-field fo-reason">
             <label htmlFor="fo-reason">{ask.reason.label}</label>

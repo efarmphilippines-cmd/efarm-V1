@@ -1,6 +1,6 @@
-/* Feedback & Reports (buyers) */
-.rp {
-  max-width: 860px;
+/* Feedback & Reports (buyers). Page class is .rpt (.rp is the Repurchase button, display: contents) */
+.rpt {
+  --cf-max: 860px;
 }
 
 .rp__head {

@@ -1,0 +1,234 @@
+/* Refund requests (buyer, farmer and admin views share these) */
+.rf-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rf-status::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.rf-status--orange { background: #fdf0e1; color: #9a5a12; }
+.rf-status--yellow { background: #fbf3d9; color: #87600a; }
+.rf-status--blue { background: #e7f0f6; color: #2a5e78; }
+.rf-status--red { background: #f8eceb; color: #8b4a40; }
+.rf-status--green { background: #e7f3e3; color: #24572a; }
+.rf-status--gray { background: #eef0eb; color: #4a574c; }
+
+.rf-steps {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 6px;
+  margin: 4px 0 16px;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: var(--text-soft);
+}
+
+.rf-steps li {
+  display: grid;
+  gap: 6px;
+}
+
+.rf-steps li span {
+  display: block;
+  height: 5px;
+  border-radius: 999px;
+  background: #e3e8de;
+}
+
+.rf-steps li.is-done { color: var(--brand-700, #24572a); font-weight: 600; }
+.rf-steps li.is-done span { background: #33873a; }
+.rf-steps li.is-bad { color: #8b4a40; font-weight: 600; }
+.rf-steps li.is-bad span { background: #c0705f; }
+
+.rf-detail__note {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  color: var(--text-soft);
+}
+
+.rf-detail__note:empty {
+  display: none;
+}
+
+.rf-block {
+  padding: 14px 0;
+  border-top: 1px solid #e6ece1;
+}
+
+.rf-block h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.rf-block h3 span {
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--text-soft);
+}
+
+.rf-block p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.rf-block--farmer {
+  padding-inline: 12px;
+  border-radius: 12px;
+  border-top: 0;
+  margin-top: 8px;
+  background: rgba(240, 247, 250, 0.85);
+}
+
+.rf-block--efarm {
+  padding-inline: 12px;
+  border-radius: 12px;
+  border-top: 0;
+  margin-top: 8px;
+  background: #eef6ea;
+}
+
+.rf-text {
+  line-height: 1.55;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.rf-settled {
+  margin-top: 6px !important;
+  font-weight: 600;
+  color: #24572a;
+}
+
+.rf-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+}
+
+.rf-items {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.rf-items th {
+  padding: 6px 4px;
+  border-bottom: 1px solid #dfe7d8;
+  font-size: 12px;
+  font-weight: 600;
+  color: #5f6b5a;
+  text-align: left;
+}
+
+.rf-items td {
+  padding: 8px 4px;
+  border-bottom: 1px solid #edf1e9;
+}
+
+.rf-items th:last-child,
+.rf-items td:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.rf-items tfoot td {
+  border-bottom: 0;
+  font-weight: 700;
+}
+
+.rf-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.rf-photos img {
+  width: 96px;
+  height: 96px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid #dfe7d8;
+}
+
+.rf-history {
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+.rf-history summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--brand-700, #24572a);
+}
+
+.rf-history ol {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0 0;
+  padding: 0 0 0 14px;
+  border-left: 2px solid #e3e8de;
+  list-style: none;
+}
+
+.rf-history li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.rf-history li p {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--text-soft);
+  white-space: pre-line;
+}
+
+.rf-history__who { font-weight: 600; }
+.rf-history__when { color: var(--text-soft); }
+.rf-history__status { color: var(--brand-700, #24572a); font-weight: 600; }
+
+@media (max-width: 520px) {
+  .rf-items th:nth-child(2),
+  .rf-items td:nth-child(2) {
+    display: none;
+  }
+
+  .rf-steps {
+    font-size: 11px;
+  }
+}
+
+.rf-order-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  background: #fdf6e3 !important;
+  border-color: rgba(224, 165, 38, 0.35) !important;
+}
+
+.rf-order-note a {
+  margin-left: auto;
+  font-weight: 600;
+  color: var(--brand-700, #24572a);
+}

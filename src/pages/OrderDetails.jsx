@@ -1,17 +1,21 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
 import { fetchOrder, fetchPeople, cancelOrder, confirmReceived, orderNumber, formatDateTime, DELIVERY_LABEL, paymentLabel, STATUS_HINT } from '../lib/orders'
 import { peso } from '../lib/pricing'
 import { mapLink } from '../lib/mapbox'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { PaymentHistory } from '../components/PaymentReview'
-import { RateOrder } from '../components/Reviews'
+import { fetchMyReviews } from '../lib/reviews'
+import { fetchRefunds, refundEligibility, refundNumber } from '../lib/refunds'
+import { RefundStatus } from '../components/RefundBits'
 import { useAuth } from '../context/AuthContext'
 import { StatusBadge, PaymentBadge, GcashBox, RepurchaseButton, OrderTimeline } from '../components/OrderBits'
 import '../components/ConsumerForms.css'
 import '../components/ConsumerPages.css'
 
 // Order Details (buyers) — /orders/view?id=12 — for EVERY status.
+// Sections: Available actions (only the ones that fit the status) · Order information · Products ·
+// Delivery / pick-up · Contact · Order progress · Payment information.
 // Everything shown comes from what was saved WITH the order: item prices at the time of purchase,
 // the contact details and address used for that order, the confirmed map pin and the real event times.
 // (The database only returns the order to its own buyer.)
@@ -25,7 +29,11 @@ export default function OrderDetails() {
   const [receiveOpen, setReceiveOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState(null)
+  const [receiveError, setReceiveError] = useState('')
+  const [reviewedIds, setReviewedIds] = useState(null)
+  const [refunds, setRefunds] = useState([])
   const { profile } = useAuth()
+  const navigate = useNavigate()
 
   const load = useCallback(async () => {
     if (!Number.isInteger(id) || id <= 0) {
@@ -39,6 +47,12 @@ export default function OrderDetails() {
         return
       }
       const people = await fetchPeople([row.farmer_id])
+      const [mine, asked] = await Promise.all([
+        row.order_status === 'Completed' ? fetchMyReviews(row.buyer_id, row.order_id).catch(() => null) : Promise.resolve([]),
+        fetchRefunds().catch(() => []),
+      ])
+      setReviewedIds(mine ? new Set(mine.map((r) => r.order_item_id)) : null)
+      setRefunds(asked.filter((r) => r.order_id === row.order_id))
       setOrder(row)
       setFarmer(people[row.farmer_id] ?? null)
       setState('ready')
@@ -65,18 +79,17 @@ export default function OrderDetails() {
     setCancelOpen(false)
   }
 
+  // "Order Received" → confirm → Rate Products (the buyer may leave and rate later from My Orders › To rate)
   async function receive() {
     setBusy(true)
-    setNotice(null)
+    setReceiveError('')
     try {
       await confirmReceived(order.order_id)
-      setNotice({ type: 'ok', text: 'Thank you! Your order is now completed.' })
-      await load()
+      navigate(`/orders/rate?id=${order.order_id}&received=1`)
     } catch (error) {
-      setNotice({ type: 'error', text: error.message })
+      setReceiveError(error.message)
+      setBusy(false)
     }
-    setBusy(false)
-    setReceiveOpen(false)
   }
 
   if (state === 'loading') return <div className="cf-page"><p className="page-message">Loading the order…</p></div>
@@ -95,7 +108,16 @@ export default function OrderDetails() {
     )
   }
 
+  // older review links (…&focus=reviews) now open the Rate Products page
+  if (searchParams.get('focus') === 'reviews') return <Navigate to={`/orders/rate?id=${order.order_id}`} replace />
+
   const farmName = farmer?.farm_name || farmer?.full_name || 'the farm'
+  const status = order.order_status
+  const handName = order.delivery_option === 'Pickup' ? 'picked up' : 'delivered'
+  const unpaid = order.payment_status !== 'Paid'
+  const toRate = status === 'Completed' && reviewedIds && order.order_items.some((i) => !reviewedIds.has(i.order_item_id))
+  const refundCan = refundEligibility(order, refunds)
+  const lastRefund = refunds[0]
   const doorToDoor = order.delivery_option === 'Farmer delivery'
   const subtotal = order.order_items.reduce((sum, i) => sum + Number(i.subtotal), 0)
 
@@ -119,24 +141,47 @@ export default function OrderDetails() {
 
         <div className="od__grid">
           <div className="od__main">
-            {order.order_status === 'HandedOver' && (
-              <section className="cf-card od-receive" aria-labelledby="od-receive-title">
-                <div>
-                  <h2 id="od-receive-title">Did you receive your order?</h2>
-                  <p>{farmer?.farm_name || 'The farm'} marked it as {order.delivery_option === 'Pickup' ? 'picked up' : 'delivered'}{order.handed_over_at ? ` on ${formatDateTime(order.handed_over_at)}` : ''}. Please check your products, then confirm.</p>
-                </div>
-                <div className="od-receive__actions">
-                  <button type="button" className="cf-btn cf-btn--primary" onClick={() => setReceiveOpen(true)}>Confirm Order Received</button>
-                  <Link to={`/account/reports?new=1&order=${order.order_id}&category=not_received`} className="cf-link od-receive__no">I did not receive this order</Link>
-                </div>
-              </section>
-            )}
-            {order.order_status === 'Completed' && profile && <RateOrder order={order} buyerId={profile.user_id} focus={searchParams.get('focus') === 'reviews'} />}
             {order.payment_method === 'GCash' && order.payment_status !== 'Paid' && order.order_status !== 'Cancelled' && (
               <div className="cf-card od-paybox"><GcashBox order={order} farmer={farmer} onChanged={load} /></div>
             )}
+            <section className={`cf-card od-next${status === 'HandedOver' || toRate ? ' od-next--focus' : ''}`} aria-labelledby="od-next-title">
+              <h2 id="od-next-title" className="od__title">Available actions</h2>
+              <p className="od-next__text">
+                {status === 'Pending' && 'The farmer has not confirmed your order yet. You can still cancel it.'}
+                {['Confirmed', 'Ready', 'OutForDelivery'].includes(status) && (status === 'Ready'
+                  ? `Your order is ready for pick-up at ${farmName}.${farmer?.contact_number ? ` Contact the farm at ${farmer.contact_number} to arrange the time.` : ''}`
+                  : status === 'OutForDelivery' ? 'Your order is on the way.' : `${farmName} is preparing your order. To change it now, contact the farm.`)}
+                {status === 'HandedOver' && (unpaid
+                  ? `${farmName} marked your order as ${handName}. Your payment is not recorded yet; you can confirm receipt after the farmer records it.`
+                  : `${farmName} marked your order as ${handName}${order.handed_over_at ? ` on ${formatDateTime(order.handed_over_at)}` : ''}. Please check your products, then confirm.`)}
+                {status === 'Completed' && (toRate ? 'Thank you for confirming. How were the products? Your rating helps other buyers and the farmer.' : 'This order is completed. Thank you for supporting local farmers!')}
+                {status === 'Cancelled' && 'This order was cancelled.'}
+              </p>
+              <div className="od-next__actions">
+                {status === 'HandedOver' && (
+                  <button type="button" className="cf-btn cf-btn--primary" disabled={unpaid} onClick={() => { setReceiveError(''); setReceiveOpen(true) }}>Order Received</button>
+                )}
+                {toRate && <Link to={`/orders/rate?id=${order.order_id}`} className="cf-btn cf-btn--primary">Rate Product</Link>}
+                {status === 'Completed' && reviewedIds && !toRate && <Link to={`/orders/rate?id=${order.order_id}`} className="cf-btn cf-btn--ghost">✓ Rated · View your reviews</Link>}
+                {refundCan.ok && <Link to={`/orders/refund?id=${order.order_id}`} className="cf-btn cf-btn--ghost">Request a Refund</Link>}
+                {lastRefund && <Link to={`/account/refunds?open=${lastRefund.refund_id}`} className="cf-btn cf-btn--ghost od-next__refund">View Refund Request <span>{refundNumber(lastRefund.refund_id)}</span> <RefundStatus status={lastRefund.status} /></Link>}
+                {status === 'Pending' && <button type="button" className="cf-btn cf-btn--ghost od-actions__cancel" onClick={() => setCancelOpen(true)}>Cancel order</button>}
+                <RepurchaseButton order={order} />
+              </div>
+            </section>
+
+            <section className="cf-card" aria-labelledby="od-info">
+              <h2 id="od-info" className="od__title">Order information</h2>
+              <dl className="od-facts">
+                <div><dt>Order number</dt><dd>{orderNumber(order.order_id)}</dd></div>
+                <div><dt>Order date</dt><dd>{formatDateTime(order.order_date)}</dd></div>
+                <div><dt>Status</dt><dd><StatusBadge status={status} /></dd></div>
+                <div><dt>Farmer</dt><dd>{farmName}{farmer?.farm_name && farmer?.full_name ? ` · ${farmer.full_name}` : ''}</dd></div>
+              </dl>
+            </section>
+
             <section className="cf-card" aria-labelledby="od-items">
-              <h2 id="od-items" className="od__title">Items ordered</h2>
+              <h2 id="od-items" className="od__title">Products</h2>
               <ul className="od-items">
                 {order.order_items.map((item) => (
                   <li key={item.order_item_id}>
@@ -149,6 +194,7 @@ export default function OrderDetails() {
                   </li>
                 ))}
               </ul>
+              <p className="od-items__total"><span>Subtotal</span><strong>{peso(subtotal)}</strong></p>
               <p className="cf-hint">Prices shown are the prices when you ordered.</p>
             </section>
 
@@ -202,26 +248,19 @@ export default function OrderDetails() {
             </section>
 
             <section className="cf-card od-pay" aria-labelledby="od-payment">
-              <h2 id="od-payment" className="od__title">Payment summary</h2>
+              <h2 id="od-payment" className="od__title">Payment information</h2>
               <dl className="dp-rows">
                 <div><dt>Subtotal</dt><dd>{peso(subtotal)}</dd></div>
                 <div><dt>Delivery fee</dt><dd className="dp-rows__soft">{doorToDoor ? 'Arranged with farmer' : 'None (pick up)'}</dd></div>
                 <div><dt>Payment method</dt><dd>{paymentLabel(order)}</dd></div>
                 <div><dt>Payment status</dt><dd><PaymentBadge status={order.payment_status} order={order} /></dd></div>
-                {order.gcash_reference && <div><dt>GCash reference</dt><dd>{order.gcash_reference}</dd></div>}
+                {order.payment_method === 'GCash' && <div><dt>Payment reference</dt><dd>{order.gcash_reference || <span className="dp-rows__soft">Not sent yet</span>}</dd></div>}
                 <div className="dp-rows__total"><dt>Total</dt><dd>{peso(order.total_amount)}</dd></div>
               </dl>
               {order.payment_method === 'GCash' && <PaymentHistory order={order} viewer="buyer" />}
               {order.payment_status === 'Paid' && (
                 <Link to={`/orders/receipt?id=${order.order_id}`} className="cf-btn cf-btn--ghost od-receipt-link">View e-receipt{order.receipt_no ? ` (${order.receipt_no})` : ''}</Link>
               )}
-              <div className="od-actions">
-                <RepurchaseButton order={order} />
-                {order.order_status === 'Pending' && (
-                  <button type="button" className="cf-btn cf-btn--ghost od-actions__cancel" onClick={() => setCancelOpen(true)}>Cancel order</button>
-                )}
-              </div>
-              {order.order_status === 'Pending' && <p className="cf-hint">You can cancel until the farmer confirms the order.</p>}
               <p className="cf-hint od-policy-link"><Link to={`/account/reports?new=1&order=${order.order_id}`}>Report a problem</Link> · <Link to="/policy/cancellation">Cancellation Policy</Link>{order.policy_version ? ` (you accepted version ${order.policy_version})` : ''}</p>
             </section>
           </aside>
@@ -231,14 +270,16 @@ export default function OrderDetails() {
       <ConfirmDialog
         open={receiveOpen}
         busy={busy}
-        title="Confirm you received your order?"
-        text={`Only confirm if you have all the products of ${orderNumber(order.order_id)}. The order will be completed and you can rate the products.`}
-        confirmLabel="Yes, I received it"
+        error={receiveError}
+        title="Have you received your order?"
+        text="Please confirm that you have received your order and checked your products."
+        confirmLabel="Yes, I Received My Order"
         busyLabel="Saving…"
-        cancelLabel="Not yet"
         onConfirm={receive}
         onCancel={() => !busy && setReceiveOpen(false)}
-      />
+      >
+        <p className="oh-dialog-note">Order {orderNumber(order.order_id)}. If something is missing, choose Cancel and use “Request a Refund” instead.</p>
+      </ConfirmDialog>
       <ConfirmDialog
         open={cancelOpen}
         busy={busy}

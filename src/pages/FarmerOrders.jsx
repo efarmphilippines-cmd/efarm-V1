@@ -73,6 +73,7 @@ export default function FarmerOrders() {
           <h1>Orders</h1>
           <p className="fm-head__lead">{orders.length} {orders.length === 1 ? 'order' : 'orders'} from buyers · {pendingCount} waiting for your review</p>
         </div>
+        <Link to="/farmer/refunds" className="cf-btn cf-btn--ghost">Refund requests</Link>
       </header>
 
       <div className="order-tabs oh-tabs" role="tablist" aria-label="Filter orders">

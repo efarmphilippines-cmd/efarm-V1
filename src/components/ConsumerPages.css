@@ -1005,3 +1005,134 @@
   font-weight: 600;
   color: #87600a;
 }
+
+/* ---------- v34: order tabs wrap instead of hiding tabs off-screen ---------- */
+.cf-page .oh-tabs {
+  flex-wrap: wrap;
+  overflow: visible;
+  border-radius: 16px;
+}
+
+.cf-page .oh-tab--rate:not(.is-on) {
+  color: #87600a;
+  font-weight: 600;
+}
+
+.oh-card__badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.oh-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.oh-chip--rate {
+  background: #fbf1d6;
+  color: #87600a;
+}
+
+.oh-chip--rated {
+  background: #e7f3e3;
+  color: #24572a;
+}
+
+.oh-card__hint--refund {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.cf-page .order-card.oh-card:hover {
+  border-color: rgba(51, 135, 58, 0.32);
+  box-shadow: 0 1px 2px rgba(31, 42, 28, 0.05), 0 16px 34px -16px rgba(31, 42, 28, 0.22);
+}
+
+.oh-card__actions .oh-card__main {
+  min-width: 132px;
+}
+
+.oh-dialog-note {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(244, 248, 240, 0.9);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+/* ---------- v34: Order Details — "Available actions" + order information ---------- */
+.cf-page .od-next {
+  display: grid;
+  gap: 10px;
+}
+
+.cf-page .od-next--focus {
+  border-color: rgba(51, 135, 58, 0.4);
+  background: linear-gradient(180deg, rgba(240, 248, 236, 0.92), rgba(255, 253, 246, 0.8));
+}
+
+.od-next .od__title {
+  margin-bottom: 0;
+}
+
+.od-next__text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-soft);
+}
+
+.od-next__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.od-next__actions .cf-btn {
+  min-height: 38px;
+  padding: 0 16px;
+  font-size: 13.5px;
+}
+
+.od-next__actions .od-next__refund {
+  gap: 8px;
+}
+
+.od-next__refund > span:first-of-type {
+  font-weight: 400;
+  color: var(--text-soft);
+}
+
+.od-items__total {
+  display: flex;
+  justify-content: space-between;
+  margin: 10px 0 4px;
+  padding-top: 10px;
+  border-top: 1px solid #e6ece1;
+  font-size: 14px;
+}
+
+@media (max-width: 640px) {
+  .od-next__actions .cf-btn {
+    flex: 1 1 100%;
+  }
+}
+
+@media (max-width: 900px) {
+  .od__grid:has(.od-next--focus) .od__side {
+    order: 0;
+  }
+}

@@ -136,7 +136,7 @@ export function OrderTimeline({ order, viewer = 'buyer' }) {
     !gcash && { key: 'cash', title: 'Paid in cash', state: state(paid), time: when(order.paid_at, paid),
       note: paid || cancelled ? '' : farmerView ? 'Mark as paid when you receive the cash' : `Pay in cash on ${pickup ? 'pick-up' : 'delivery'}` },
     !legacyDone && { key: 'received', title: 'Order received', state: state(received || (completed && order.auto_completed)), time: received ? formatDateTime(order.received_at) : '',
-      note: received ? (farmerView ? 'Confirmed by the buyer' : 'You confirmed receiving it') : completed && order.auto_completed ? 'Not confirmed by the buyer; completed automatically 7 days after handover' : cancelled ? '' : handedOver ? (farmerView ? 'Waiting for the buyer to confirm' : 'Please confirm below that you received it') : '' },
+      note: received ? (farmerView ? 'Confirmed by the buyer' : 'You confirmed receiving it') : completed && order.auto_completed ? 'Not confirmed by the buyer; completed automatically 7 days after handover' : cancelled ? '' : handedOver ? (farmerView ? 'Waiting for the buyer to confirm' : 'Tap “Order Received” after checking your products') : '' },
     cancelled
       ? { key: 'cancelled', title: 'Cancelled', state: 'cancelled', time: when(order.cancelled_at, true), note: order.cancel_reason ? `Reason: ${order.cancel_reason}` : '' }
       : { key: 'completed', title: 'Completed', state: completed ? 'done' : 'waiting', time: when(order.completed_at, completed) },

@@ -39,7 +39,7 @@ export default function MyReports() {
 
   return (
     <div className="cf-page">
-      <div className="cf-shell rp">
+      <div className="cf-shell rpt">
         <header className="rp__head">
           <div>
             <h1>Feedback &amp; Reports</h1>

@@ -8,11 +8,11 @@ import { formatDateTime } from '../lib/orders'
 // Notifications (admins) — /admin/notifications
 // The same notifications as the bell, in one organized list. "Needs action" = things an admin must do;
 // "For your information" = activity to monitor. Nothing new is created here.
-const ACTION_KINDS = ['verification_submitted', 'payment_rejected', 'report_submitted', 'new_farmer', 'low_review']
+const ACTION_KINDS = ['verification_submitted', 'payment_rejected', 'report_submitted', 'new_farmer', 'low_review', 'refund_submitted', 'refund_farmer_response']
 const TITLES = {
   verification_submitted: 'Farmer ID to verify', payment_rejected: 'Payment not verified', report_submitted: 'New feedback / report',
   new_farmer: 'New farmer registered', farmer_reviewed: 'Farmer application reviewed', new_consumer: 'New consumer',
-  new_order: 'New order', order_paid: 'Payment marked as paid', order_cancelled: 'Order cancelled', low_review: 'Low rating (1–2 stars)',
+  new_order: 'New order', order_paid: 'Payment marked as paid', order_cancelled: 'Order cancelled', low_review: 'Low rating (1–2 stars)', refund_submitted: 'New refund request', refund_farmer_response: 'Farmer responded to a refund request',
 }
 
 

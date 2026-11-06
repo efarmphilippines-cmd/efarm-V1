@@ -44,6 +44,11 @@ import AdminFarmers from './pages/AdminFarmers'
 import AdminVerification from './pages/AdminVerification'
 import AdminFeedback from './pages/AdminFeedback'
 import AdminReviews from './pages/AdminReviews'
+import AdminRefunds from './pages/AdminRefunds'
+import FarmerRefunds from './pages/FarmerRefunds'
+import RateProducts from './pages/RateProducts'
+import RefundRequest from './pages/RefundRequest'
+import MyRefunds from './pages/MyRefunds'
 import AdminFarmerSales from './pages/AdminFarmerSales'
 import AdminNotifications from './pages/AdminNotifications'
 import AdminUsers from './pages/AdminUsers'
@@ -79,6 +84,9 @@ export default function App() {
               <Route path="/orders" element={<RequireRole roles={['buyer']}><MyOrders /></RequireRole>} />
               <Route path="/orders/confirmation" element={<RequireRole roles={['buyer']}><OrderConfirmation /></RequireRole>} />
               <Route path="/orders/view" element={<RequireRole roles={['buyer']}><OrderDetails /></RequireRole>} />
+              <Route path="/orders/rate" element={<RequireRole roles={['buyer']}><RateProducts /></RequireRole>} />
+              <Route path="/orders/refund" element={<RequireRole roles={['buyer']}><RefundRequest /></RequireRole>} />
+              <Route path="/account/refunds" element={<RequireRole roles={['buyer']}><MyRefunds /></RequireRole>} />
               <Route path="/policy/cancellation" element={<CancellationPolicy />} />
               <Route path="/account/reports" element={<RequireRole roles={['buyer']}><MyReports /></RequireRole>} />
               <Route path="/orders/receipt" element={<RequireRole roles={['buyer']}><OrderReceipt /></RequireRole>} />
@@ -92,6 +100,7 @@ export default function App() {
               <Route path="/farmer/products" element={<RequireRole roles={['farmer']}><FarmerGate><FarmerProducts /></FarmerGate></RequireRole>} />
               <Route path="/farmer/profile" element={<RequireRole roles={['farmer']}><FarmerAccount /></RequireRole>} />
               <Route path="/farmer/notifications" element={<RequireRole roles={['farmer']}><FarmerNotifications /></RequireRole>} />
+              <Route path="/farmer/refunds" element={<RequireRole roles={['farmer']}><FarmerGate><FarmerRefunds /></FarmerGate></RequireRole>} />
               <Route path="/farmer/sales" element={<RequireRole roles={['farmer']}><FarmerGate><FarmerSales /></FarmerGate></RequireRole>} />
               <Route path="/farmer/verify" element={<RequireRole roles={['farmer']}><FarmerVerify /></RequireRole>} />
               <Route path="/farmer/settings" element={<RequireRole roles={['farmer']}><FarmerSettings /></RequireRole>} />
@@ -108,6 +117,7 @@ export default function App() {
               <Route path="/admin/verification" element={<AdminVerification />} />
               <Route path="/admin/feedback" element={<AdminFeedback />} />
               <Route path="/admin/reviews" element={<AdminReviews />} />
+              <Route path="/admin/refunds" element={<AdminRefunds />} />
               <Route path="/admin/farmer-sales" element={<AdminFarmerSales />} />
               <Route path="/admin/notifications" element={<AdminNotifications />} />
               <Route path="/admin/users" element={<AdminUsers />} />

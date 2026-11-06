@@ -6,6 +6,7 @@ import { peso } from '../lib/pricing'
 import { mapLink } from '../lib/mapbox'
 import { StatusBadge, PaymentBadge, OrderTimeline } from '../components/OrderBits'
 import FarmerNav from '../components/FarmerNav'
+import { OrderRefundNote } from '../components/RefundBits'
 import FarmerOrderActions from '../components/FarmerOrderActions'
 import { PaymentReview, ReceiptStatus, PaymentHistory, verifiedByText } from '../components/PaymentReview'
 import '../components/ConsumerForms.css'
@@ -98,6 +99,7 @@ export default function FarmerOrderDetails() {
       </header>
 
       {notice && <p className={`cf-note cf-note--${notice.type}`} role="status">{notice.text}</p>}
+      <OrderRefundNote orderId={order.order_id} viewer="farmer" />
 
       <div className="od__grid">
         <div className="od__main">

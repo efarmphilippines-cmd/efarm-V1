@@ -6,7 +6,7 @@ import FarmerAvatar from '../FarmerAvatar'
 import NotificationBell from '../NotificationBell'
 import {
   HomeIcon, BellIcon, AlertIcon, PesoIcon, CartIcon, LeafIcon, TractorIcon, UserIcon, BoxIcon, ChartIcon, ShieldIcon, TagIcon,
-  SearchIcon, ChevronDown, GlobeIcon, LogOutIcon, MenuIcon, CardIcon, LockIcon, UsersIcon, StarIcon } from './AdminIcons'
+  SearchIcon, ChevronDown, GlobeIcon, LogOutIcon, MenuIcon, CardIcon, LockIcon, UsersIcon, StarIcon, RefundIcon } from './AdminIcons'
 import './Admin.css'
 import './AdminTheme.css'
 import '../NotificationBell.css'
@@ -33,6 +33,7 @@ const MENU = [
     { to: '/admin/inventory', label: 'Inventory', icon: BoxIcon },
     { to: '/admin/orders', label: 'Orders', icon: CartIcon },
     { to: '/admin/payments', label: 'Payments', icon: CardIcon },
+    { to: '/admin/refunds', label: 'Refund Requests', icon: RefundIcon },
     { to: '/admin/prices', label: 'Market Prices', icon: TagIcon },
   ] },
   { group: 'Insights', items: [

@@ -1554,3 +1554,46 @@
 .arv-state--hidden { background: #f8eceb; color: #8b4a40; }
 .arv-help { margin: 8px 0; font-size: 12.5px; line-height: 1.5; }
 @media (max-width: 900px) { .arv-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Refund requests (admins) */
+.arf { display: grid; gap: 12px; margin-bottom: 16px; }
+.arf .afb__title { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.arf__grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr); gap: 22px; align-items: start; }
+.arf__main { display: grid; gap: 10px; min-width: 0; }
+.arf__side { display: grid; gap: 8px; align-content: start; position: sticky; top: 80px; padding: 16px; border: 1px solid #e3e9de; border-radius: 14px; background: #fbfcf9; }
+.arf__settle { display: grid; gap: 6px; padding: 10px; border-radius: 10px; background: #f3f7ef; }
+.arf__settle p { margin: 0; font-size: 12.5px; }
+@media (max-width: 1000px) { .arf__grid { grid-template-columns: minmax(0, 1fr); } .arf__side { position: static; } }
+
+/* Payment verification panel (admins) */
+.apv { display: grid; gap: 14px; margin-bottom: 18px; border: 1px solid #cfe2c8; box-shadow: 0 16px 36px -22px rgba(31, 42, 28, 0.35); }
+.apv__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.apv__head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.apv__grid { display: grid; grid-template-columns: minmax(240px, 1.1fr) minmax(0, 1fr) minmax(250px, 0.9fr); gap: 20px; align-items: start; }
+.apv h3 { margin: 0 0 8px; font-size: 13.5px; color: #1f2a1c; }
+.apv__img { position: relative; display: block; width: 100%; padding: 0; border: 1px solid #dfe7d8; border-radius: 12px; background: #f4f6f1; overflow: hidden; cursor: zoom-in; }
+.apv__img img { display: block; width: 100%; max-height: 360px; object-fit: contain; }
+.apv__img span { position: absolute; right: 8px; bottom: 8px; padding: 3px 9px; border-radius: 999px; background: rgba(31, 42, 28, 0.72); color: #fff; font-size: 11.5px; }
+.apv__none { margin: 0; padding: 18px; border: 1px dashed #d7e0cf; border-radius: 12px; font-size: 13px; line-height: 1.5; color: #5f6b5a; }
+.apv__open { display: inline-block; margin-top: 6px; font-size: 12.5px; }
+.apv__facts { display: grid; gap: 0; margin: 0; border: 1px solid #e3e9de; border-radius: 12px; background: #fff; }
+.apv__facts div { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 10px; padding: 9px 12px; border-bottom: 1px solid #eef2ea; font-size: 13px; }
+.apv__facts div:last-child { border-bottom: 0; }
+.apv__facts dt { color: #5f6b5a; }
+.apv__facts dd { margin: 0; color: #1f2a1c; overflow-wrap: anywhere; }
+.apv__amount { font-size: 17px; font-weight: 700; }
+.apv__ref { font-size: 15px; font-weight: 600; letter-spacing: 0.02em; }
+.apv__pending { color: #87600a; font-weight: 600; }
+.apv__actions { display: grid; gap: 10px; position: sticky; top: 80px; padding: 16px; border: 1px solid #e3e9de; border-radius: 14px; background: #fbfcf9; }
+.apv__confirm { width: 100%; min-height: 46px; justify-content: center; font-size: 14.5px; }
+.apv__reject { width: 100%; justify-content: center; }
+.apv__rejectbox { display: grid; gap: 6px; }
+.apv__row { display: flex; align-items: center; gap: 12px; }
+.apv__help { margin: 0; font-size: 12.5px; line-height: 1.5; }
+.apv__check { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 10px; background: #f3f7ef; font-size: 13.5px; line-height: 1.45; cursor: pointer; }
+.apv__check input { width: 18px; height: 18px; margin-top: 1px; accent-color: #33873a; flex: none; }
+.apv-zoom { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 24px; background: rgba(15, 22, 13, 0.82); cursor: zoom-out; }
+.apv-zoom img { max-width: min(96vw, 900px); max-height: 90vh; border-radius: 10px; object-fit: contain; }
+.apv-zoom__x { position: absolute; top: 16px; right: 20px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: #fff; font-size: 22px; cursor: pointer; }
+@media (max-width: 1180px) { .apv__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .apv__actions { grid-column: 1 / -1; position: static; } }
+@media (max-width: 760px) { .apv__grid { grid-template-columns: minmax(0, 1fr); } .apv__facts div { grid-template-columns: 110px minmax(0, 1fr); } }
