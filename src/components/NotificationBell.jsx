@@ -168,7 +168,7 @@ export default function NotificationBell({ variant }) {
                     <p className="notif__text">{note.message}</p>
                     <div className="notif__actions">
                       <button type="button" className="notif__link" onClick={() => openOrder(note)}>
-                        {note.order_id ? `View order ${orderNumber(note.order_id)}` : note.link ? 'Open' : 'View account'} <span aria-hidden="true">›</span>
+                        {note.kind === 'new_review' ? 'See review' : note.kind === 'low_review' ? 'Open review' : note.order_id ? `View order ${orderNumber(note.order_id)}` : note.link ? 'Open' : 'View account'} <span aria-hidden="true">›</span>
                       </button>
                       {!note.is_read && (
                         <button type="button" className="notif__read" onClick={() => markAsRead([note.notification_id])}>
@@ -221,6 +221,11 @@ const KIND = {
   order_out_for_delivery: { title: 'Out for delivery', icon: 'cart' },
   order_handed_over: { title: 'Please confirm receipt', icon: 'check' },
   order_received: { title: 'Buyer received the order', icon: 'check' },
+  // SQL 17
+  new_review: { title: 'New product review', icon: 'check' },
+  review_hidden: { title: 'Review hidden by eFarm', icon: 'x' },
+  review_shown: { title: 'Review visible again', icon: 'check' },
+  low_review: { title: 'Low rating (1–2 stars)', icon: 'x' },
 }
 
 function CartIcon() {

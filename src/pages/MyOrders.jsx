@@ -3,6 +3,7 @@ import { Link, Navigate, useSearchParams } from 'react-router'
 import { useAuth } from '../context/AuthContext'
 import { fetchMyOrders, fetchPeople, cancelOrder, orderNumber, formatDateTime, DELIVERY_LABEL, paymentLabel, ORDER_FILTERS, tabLabel } from '../lib/orders'
 import { peso } from '../lib/pricing'
+import { fetchMyReviews } from '../lib/reviews'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { StatusBadge, PaymentBadge, GcashBox, RepurchaseButton } from '../components/OrderBits'
 import '../components/ConsumerForms.css'
@@ -22,6 +23,7 @@ export default function MyOrders() {
   const [notice, setNotice] = useState(null)
   const [busyId, setBusyId] = useState(null)
   const [cancelling, setCancelling] = useState(null) // order waiting for "Cancel this order?"
+  const [reviewed, setReviewed] = useState(null) // order_item_ids the buyer already rated (null = unknown)
 
   const load = useCallback(async () => {
     try {
@@ -29,6 +31,7 @@ export default function MyOrders() {
       setFarmers(await fetchPeople([...new Set(rows.map((o) => o.farmer_id))]))
       setOrders(rows)
       setState('ready')
+      fetchMyReviews(profile.user_id).then((r) => setReviewed(new Set(r.map((x) => x.order_item_id)))).catch(() => setReviewed(null))
     } catch {
       setState('error')
     }
@@ -130,6 +133,11 @@ export default function MyOrders() {
                     </div>
 
                     <GcashBox order={order} farmer={farmer} onChanged={load} compact />
+                    {order.order_status === 'Completed' && reviewed && order.order_items.some((i) => !reviewed.has(i.order_item_id)) && (
+                      <p className="cf-hint oh-card__hint oh-card__hint--rate">
+                        How was your order? <Link to={`/orders/view?id=${order.order_id}&focus=reviews`}>Rate your products ›</Link>
+                      </p>
+                    )}
                     {order.order_status === 'HandedOver' && (
                       <p className="cf-hint oh-card__hint oh-card__hint--ready">
                         {order.delivery_option === 'Pickup' ? 'Picked up' : 'Delivered'}. <Link to={`/orders/view?id=${order.order_id}`}>Confirm you received it ›</Link>

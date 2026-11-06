@@ -347,3 +347,18 @@
 .cf-page .detail__qty input {
   background: transparent;
 }
+
+.detail__rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: -4px 0 10px;
+  font-size: 13px;
+  color: var(--brand-700, #24572a);
+  text-decoration: none;
+}
+
+.detail__rating > span:last-child {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

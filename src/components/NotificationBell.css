@@ -169,6 +169,8 @@
 .notif__kind--order_out_for_delivery,
 .notif__kind--order_handed_over,
 .notif__kind--order_received,
+.notif__kind--new_review,
+.notif__kind--review_shown,
 .notif__kind--report_update,
 .notif__kind--account_approved {
   background: rgba(51, 135, 58, 0.1);
@@ -187,6 +189,8 @@
 .notif__kind--order_cancelled,
 .notif__kind--buyer_order_cancelled,
 .notif__kind--payment_rejected,
+.notif__kind--review_hidden,
+.notif__kind--low_review,
 .notif__kind--account_rejected {
   background: rgba(139, 74, 64, 0.1);
   color: #8b4a40;

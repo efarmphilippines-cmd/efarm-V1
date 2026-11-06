@@ -217,3 +217,7 @@
   font-size: 12px;
   font-weight: 600;
 }
+
+.product-card__rating {
+  margin-top: -2px;
+}

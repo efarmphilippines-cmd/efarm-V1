@@ -7,6 +7,8 @@ import { farmerBadges } from '../lib/profiles'
 import FarmerAvatar from '../components/FarmerAvatar'
 import ProductCard from '../components/ProductCard'
 import { Icon } from '../components/FarmerNav'
+import { RatingLine } from '../components/Reviews'
+import { fetchFarmerSummary } from '../lib/reviews'
 import '../components/ConsumerForms.css'
 import '../components/FarmerPages.css'
 import './Products.css'
@@ -21,14 +23,16 @@ export default function FarmerProfile() {
   const [farmer, setFarmer] = useState(null)
   const [products, setProducts] = useState([])
   const [state, setState] = useState('loading')
+  const [rating, setRating] = useState(null)
 
   useEffect(() => {
     let cancelled = false
     setState('loading')
-    Promise.all([fetchFarmerPublicProfile(id), fetchMarketplaceProducts().catch(() => [])])
-      .then(([profile, all]) => {
+    Promise.all([fetchFarmerPublicProfile(id), fetchMarketplaceProducts().catch(() => []), fetchFarmerSummary(id).catch(() => null)])
+      .then(([profile, all, stars]) => {
         if (cancelled) return
         setFarmer(profile)
+        setRating(stars)
         setProducts(profile ? all.filter((p) => p.farmerId === profile.user_id) : [])
         setState(profile ? 'ready' : 'missing')
       })
@@ -74,6 +78,7 @@ export default function FarmerProfile() {
             <h1>{farmer.full_name}</h1>
             {farmer.farm_name && <p className="pf-head__farm">{farmer.farm_name}</p>}
             {area && <p className="pf-head__area"><Icon name="pin" size={14} /> {area}</p>}
+            {rating?.review_count > 0 && <p className="pf-head__rating"><RatingLine summary={rating} /> <span>across all products</span></p>}
             <ul className="pf-badges">
               {farmerBadges(farmer).map((badge) => (
                 <li key={badge} className={badge === 'Verified' ? 'pf-badge pf-badge--ok' : 'pf-badge'}>{badge === 'Verified' ? '✓ Verified by eFarm' : badge}</li>

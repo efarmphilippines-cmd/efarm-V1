@@ -871,7 +871,8 @@
   }
   /* ...except while a GCash payment is due: then "Pay with GCash" comes first */
   .od__grid:has(.od-paybox) .od__side,
-  .od__grid:has(.od-receive) .od__side {
+  .od__grid:has(.od-receive) .od__side,
+  .od__grid:has(.rv-rate) .od__side {
     order: 0;
   }
 }
@@ -991,4 +992,16 @@
   .od-receive__actions .cf-btn {
     width: 100%;
   }
+}
+
+.oh-card__hint--rate {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #fdf6e3;
+  color: #6b4f0e;
+}
+
+.oh-card__hint--rate a {
+  font-weight: 600;
+  color: #87600a;
 }

@@ -5,6 +5,8 @@ import { peso } from '../lib/pricing'
 import { mapLink } from '../lib/mapbox'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { PaymentHistory } from '../components/PaymentReview'
+import { RateOrder } from '../components/Reviews'
+import { useAuth } from '../context/AuthContext'
 import { StatusBadge, PaymentBadge, GcashBox, RepurchaseButton, OrderTimeline } from '../components/OrderBits'
 import '../components/ConsumerForms.css'
 import '../components/ConsumerPages.css'
@@ -23,6 +25,7 @@ export default function OrderDetails() {
   const [receiveOpen, setReceiveOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState(null)
+  const { profile } = useAuth()
 
   const load = useCallback(async () => {
     if (!Number.isInteger(id) || id <= 0) {
@@ -128,6 +131,7 @@ export default function OrderDetails() {
                 </div>
               </section>
             )}
+            {order.order_status === 'Completed' && profile && <RateOrder order={order} buyerId={profile.user_id} focus={searchParams.get('focus') === 'reviews'} />}
             {order.payment_method === 'GCash' && order.payment_status !== 'Paid' && order.order_status !== 'Cancelled' && (
               <div className="cf-card od-paybox"><GcashBox order={order} farmer={farmer} onChanged={load} /></div>
             )}

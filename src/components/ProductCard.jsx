@@ -3,6 +3,8 @@ import { useCart } from '../context/CartContext'
 import { discountedPrice, peso } from '../lib/pricing'
 import { CROPS } from '../data/products'
 import { useAddedToast, AddedToast } from './CartExtras'
+import { RatingLine } from './Reviews'
+import { useProductRating } from '../lib/reviews'
 import './ProductCard.css'
 
 // One product tile (Products page). The photo is the main focus; then name, farm, price and stock.
@@ -18,6 +20,7 @@ export default function ProductCard({ product }) {
   const reachedStock = inCart >= product.stock
   const isUgly = product.condition === 'Ugly' && product.discount > 0
   const finalPrice = isUgly ? discountedPrice(product.price, product.discount) : product.price
+  const rating = useProductRating(product.id)
   const cropIcon = CROPS.find((crop) => crop.slug === product.crop)?.icon
 
   return (
@@ -39,6 +42,7 @@ export default function ProductCard({ product }) {
       <div className="product-card__body">
         <h3><Link to={`/product?id=${product.id}`}>{product.name}</Link></h3>
         {product.farmName && <p className="product-card__farm">from {product.farmName}</p>}
+        <RatingLine summary={rating} className="product-card__rating" />
         <p className="product-card__price">
           {isUgly && <s>{peso(product.price)}</s>}
           <strong>{peso(finalPrice)}</strong> / {product.unit}

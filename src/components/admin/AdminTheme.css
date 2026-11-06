@@ -1539,3 +1539,18 @@
 .afs-facts { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: #4a574c; }
 .afs-facts b { color: #1f2a1c; }
 .afs-sub { margin: 4px 0 0; font-size: 14px; }
+
+/* Reviews (admins) */
+.arv-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.arv-tile { display: grid; gap: 2px; align-content: start; padding: 14px 16px; border: 1px solid #e3e9de; border-radius: 14px; background: #fff; }
+.arv-tile span { font-size: 12.5px; color: #5f6b5a; }
+.arv-tile strong { font-size: 22px; color: #1f2a1c; font-variant-numeric: tabular-nums; }
+.arv-tile .rv-stars { margin-top: 2px; }
+.arv-tile--warn { background: #fdf8ea; border-color: #f0e2b8; }
+.arv-table td .rv-stars { display: flex; }
+.arv-text { max-width: 320px; font-size: 13px; line-height: 1.45; }
+.arv-detail .afb__title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.arv-state { margin: 0 0 8px; padding: 8px 12px; border-radius: 10px; background: #eef6ea; font-size: 13px; color: #24572a; }
+.arv-state--hidden { background: #f8eceb; color: #8b4a40; }
+.arv-help { margin: 8px 0; font-size: 12.5px; line-height: 1.5; }
+@media (max-width: 900px) { .arv-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

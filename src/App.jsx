@@ -43,6 +43,7 @@ import AdminProducts from './pages/AdminProducts'
 import AdminFarmers from './pages/AdminFarmers'
 import AdminVerification from './pages/AdminVerification'
 import AdminFeedback from './pages/AdminFeedback'
+import AdminReviews from './pages/AdminReviews'
 import AdminFarmerSales from './pages/AdminFarmerSales'
 import AdminNotifications from './pages/AdminNotifications'
 import AdminUsers from './pages/AdminUsers'
@@ -106,6 +107,7 @@ export default function App() {
               <Route path="/admin/farmers" element={<AdminFarmers />} />
               <Route path="/admin/verification" element={<AdminVerification />} />
               <Route path="/admin/feedback" element={<AdminFeedback />} />
+              <Route path="/admin/reviews" element={<AdminReviews />} />
               <Route path="/admin/farmer-sales" element={<AdminFarmerSales />} />
               <Route path="/admin/notifications" element={<AdminNotifications />} />
               <Route path="/admin/users" element={<AdminUsers />} />

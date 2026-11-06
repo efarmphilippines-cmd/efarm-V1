@@ -6,6 +6,8 @@ import { peso } from '../lib/pricing'
 import { useCart } from '../context/CartContext'
 import '../components/ConsumerForms.css'
 import { useAddedToast, AddedToast } from '../components/CartExtras'
+import { ProductReviews, RatingLine } from '../components/Reviews'
+import { useProductRating } from '../lib/reviews'
 import './ProductDetail.css'
 
 // Product details (a screen not in Figma, designed in the eFarm style — decision D9).
@@ -21,6 +23,7 @@ export default function ProductDetail() {
   const [quantity, setQuantity] = useState(1)
   const [added, setAdded] = useState('')
   const [toast, showToast] = useAddedToast()
+  const rating = useProductRating(id)
 
   useEffect(() => {
     if (!Number.isInteger(id) || id <= 0) {
@@ -93,6 +96,11 @@ export default function ProductDetail() {
             from <strong>{product.farmName}</strong>
             {product.farmer?.farm_location ? ` · ${product.farmer.farm_location}` : ''}
           </p>
+          {rating?.review_count > 0 && (
+            <a href="#reviews" className="detail__rating" onClick={(e) => { e.preventDefault(); document.getElementById('reviews')?.scrollIntoView({ behavior: 'smooth' }) }}>
+              <RatingLine summary={rating} /> <span>See reviews</span>
+            </a>
+          )}
 
           <p className="detail__price">
             {isUgly && <s>{peso(product.price)}</s>}
@@ -139,6 +147,7 @@ export default function ProductDetail() {
           {inCart > 0 && !added && <p className="detail__note">{inCart} {product.unit} already in your cart.</p>}
         </div>
       </div>
+      <ProductReviews productId={product.id} focus={searchParams.get('focus') === 'reviews'} />
     </section>
     </div>
   )
