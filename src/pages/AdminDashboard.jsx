@@ -15,7 +15,7 @@ const CheckIcon = (p) => (
     <circle cx="12" cy="12" r="9" /><path d="m8 12 3 3 5-6" />
   </svg>
 )
-export const STATUS_COLOURS = { Completed: '#4a9a3f', Confirmed: '#f2c94c', Pending: '#f2994a', Cancelled: '#d64545' }
+export const STATUS_COLOURS = { Completed: '#4a9a3f', Confirmed: '#f2c94c', Ready: '#3fa98a', Pending: '#f2994a', Cancelled: '#d64545' }
 
 export default function AdminDashboard() {
   const { data } = useAdminData()
@@ -44,7 +44,7 @@ export default function AdminDashboard() {
 
   // ---- chart + status for the chosen period ----
   const now = orders.filter((o) => inRange(o.order_date, dates.from, dates.to))
-  const statuses = ['Completed', 'Confirmed', 'Pending', 'Cancelled'].map((status) => ({
+  const statuses = ['Completed', 'Ready', 'Confirmed', 'Pending', 'Cancelled'].map((status) => ({
     label: status, value: now.filter((o) => o.order_status === status).length, colour: STATUS_COLOURS[status],
   }))
 

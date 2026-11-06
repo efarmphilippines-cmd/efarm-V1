@@ -51,7 +51,7 @@ export default function FarmerDashboard() {
     { key: 'pending', label: 'Pending orders', value: stats.pending, note: stats.pending ? 'Waiting for your review' : 'Nothing to review', to: '/farmer/orders?status=Pending', icon: 'clock', tone: stats.pending ? 'warn' : '' },
     { key: 'confirmed', label: 'Confirmed orders', value: stats.confirmed, note: 'To prepare and hand over', to: '/farmer/orders?status=Confirmed', icon: 'check' },
     { key: 'completed', label: 'Completed orders', value: stats.completed, note: stats.cancelled ? `${stats.cancelled} cancelled` : 'Picked up or delivered', to: '/farmer/orders?status=Completed', icon: 'done' },
-    { key: 'sales', label: 'Completed sales', value: peso(stats.sales), note: stats.completed ? `${peso(stats.salesPaid)} marked as paid` : 'From completed orders', to: '/farmer/orders?status=Completed', icon: 'peso', tone: 'green' },
+    { key: 'sales', label: 'Total sales (paid)', value: peso(stats.salesPaid), note: stats.completed ? `From ${stats.completed} completed ${stats.completed === 1 ? 'order' : 'orders'} · see Sales & Earnings` : 'Completed & paid orders', to: '/farmer/sales', icon: 'peso', tone: 'green' },
   ]
 
   return (
@@ -69,13 +69,16 @@ export default function FarmerDashboard() {
           )}
         </header>
 
-        {status === 'pending' && (
-          <div className="cf-note fm-banner" role="status">
-            <strong>Your farmer account is waiting for approval.</strong> An eFarm admin will check your details. Once approved, you can list your palay, monggo, mani and mais here.
-            You can already complete <Link to="/farmer/profile">your profile</Link>.
+        {(status === 'pending' || status === 'rejected') && (
+          <div className={status === 'rejected' ? 'cf-note cf-note--error fm-banner' : 'cf-note fm-banner'} role="status">
+            {status === 'rejected'
+              ? <><strong>Your farmer application was not approved.</strong> {profile.verification_note ? `Reason: ${profile.verification_note}. ` : ''}<Link to="/farmer/verify">Send a new valid ID</Link>.</>
+              : profile.id_submitted_at
+                ? <><strong>Your application is being reviewed (Pending Verification).</strong> An eFarm admin is checking your valid ID. Once approved, you can list your palay, monggo, mani and mais here. You can already complete <Link to="/farmer/profile">your profile</Link>.</>
+                : <><strong>One step left: upload a valid ID.</strong> eFarm checks every farmer before they can sell. <Link to="/farmer/verify">Upload your valid ID</Link>.</>}
           </div>
         )}
-        {(status === 'rejected' || status === 'suspended') && (
+        {status === 'suspended' && (
           <div className="cf-note cf-note--error fm-banner" role="status">
             <strong>{STATUS_LABEL[status]}.</strong> Please contact eFarm through the <Link to="/contact">Contact page</Link> for help.
           </div>

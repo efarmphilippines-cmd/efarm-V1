@@ -301,6 +301,73 @@
   color: #87600a;
 }
 
+.cf-page .pay--rejected,
+.pay--rejected {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #fbe7e3;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #9a3a2c;
+}
+
+.pb__rejected {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  padding: 12px 14px;
+  border: 1px solid rgba(176, 72, 52, 0.28);
+  border-radius: 12px;
+  background: rgba(251, 236, 232, 0.8);
+  font-size: 13.5px;
+}
+
+.pb__rejected p {
+  margin: 0;
+}
+
+.pb-line--rejected {
+  background: rgba(251, 236, 232, 0.85);
+}
+
+/* payment history (farmer / admin / buyer) */
+.ph {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.ph li {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr);
+  gap: 10px;
+  font-size: 12.5px;
+}
+
+.ph__dot {
+  width: 8px;
+  height: 8px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: #9fb39a;
+}
+
+.ph__dot--rejected { background: #c0563f; }
+.ph__dot--verified { background: #33873a; }
+
+.ph strong {
+  display: block;
+  font-size: 13px;
+}
+
+.ph span {
+  color: var(--text-soft);
+}
+
 /* My Orders: one-line version */
 .pb-line {
   margin: 10px 0 0;
@@ -428,4 +495,34 @@
 .prv-mail .cf-link {
   font-size: 12.5px;
   font-weight: 600;
+}
+
+.prv__rejected { color: #9a3a2c; }
+
+.prv__check {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #6b5a2c;
+}
+
+.ph-wrap {
+  margin: 4px 0 10px;
+  font-size: 13px;
+}
+
+.ph-wrap summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--brand-700);
+}
+
+.fo-reason {
+  margin-top: 12px;
+  text-align: left;
+}
+
+.fo-reason textarea {
+  width: 100%;
+  resize: vertical;
 }

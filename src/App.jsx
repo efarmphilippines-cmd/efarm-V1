@@ -15,6 +15,8 @@ import AdminLogin from './pages/AdminLogin'
 import ProfileSetup from './pages/ProfileSetup'
 import OrderDetails from './pages/OrderDetails'
 import OrderReceipt from './pages/OrderReceipt'
+import MyReports from './pages/MyReports'
+import CancellationPolicy from './pages/CancellationPolicy'
 import Register from './pages/Register'
 import NotFound from './pages/NotFound'
 import ConnectionCheck from './pages/ConnectionCheck'
@@ -28,6 +30,9 @@ import OrderConfirmation from './pages/OrderConfirmation'
 import MyOrders from './pages/MyOrders'
 import FarmerOrders from './pages/FarmerOrders'
 import FarmerOrderDetails from './pages/FarmerOrderDetails'
+import FarmerVerify from './pages/FarmerVerify'
+import FarmerSales from './pages/FarmerSales'
+import FarmerGate from './components/FarmerGate'
 import FarmerAccount, { FarmerSettings } from './pages/FarmerAccount'
 import FarmerProfile from './pages/FarmerProfile'
 import AdminMarketPrices from './pages/AdminMarketPrices'
@@ -35,6 +40,9 @@ import AdminOrders from './pages/AdminOrders'
 import AdminReports from './pages/AdminReports'
 import AdminProducts from './pages/AdminProducts'
 import AdminFarmers from './pages/AdminFarmers'
+import AdminVerification from './pages/AdminVerification'
+import AdminFeedback from './pages/AdminFeedback'
+import AdminNotifications from './pages/AdminNotifications'
 import AdminUsers from './pages/AdminUsers'
 import AdminInventory from './pages/AdminInventory'
 import AdminAdmins from './pages/AdminAdmins'
@@ -68,16 +76,20 @@ export default function App() {
               <Route path="/orders" element={<RequireRole roles={['buyer']}><MyOrders /></RequireRole>} />
               <Route path="/orders/confirmation" element={<RequireRole roles={['buyer']}><OrderConfirmation /></RequireRole>} />
               <Route path="/orders/view" element={<RequireRole roles={['buyer']}><OrderDetails /></RequireRole>} />
+              <Route path="/policy/cancellation" element={<CancellationPolicy />} />
+              <Route path="/account/reports" element={<RequireRole roles={['buyer']}><MyReports /></RequireRole>} />
               <Route path="/orders/receipt" element={<RequireRole roles={['buyer']}><OrderReceipt /></RequireRole>} />
               <Route path="/harvest" element={<Harvest />} />
               {/* Logged-in pages: RequireRole sends visitors to Login and blocks the wrong role */}
               <Route path="/account" element={<RequireRole><Account /></RequireRole>} />
               <Route path="/account/setup" element={<RequireRole roles={['buyer']}><ProfileSetup /></RequireRole>} />
               <Route path="/farmer" element={<RequireRole roles={['farmer']}><FarmerDashboard /></RequireRole>} />
-              <Route path="/farmer/orders" element={<RequireRole roles={['farmer']}><FarmerOrders /></RequireRole>} />
-              <Route path="/farmer/orders/view" element={<RequireRole roles={['farmer']}><FarmerOrderDetails /></RequireRole>} />
-              <Route path="/farmer/products" element={<RequireRole roles={['farmer']}><FarmerProducts /></RequireRole>} />
+              <Route path="/farmer/orders" element={<RequireRole roles={['farmer']}><FarmerGate><FarmerOrders /></FarmerGate></RequireRole>} />
+              <Route path="/farmer/orders/view" element={<RequireRole roles={['farmer']}><FarmerGate><FarmerOrderDetails /></FarmerGate></RequireRole>} />
+              <Route path="/farmer/products" element={<RequireRole roles={['farmer']}><FarmerGate><FarmerProducts /></FarmerGate></RequireRole>} />
               <Route path="/farmer/profile" element={<RequireRole roles={['farmer']}><FarmerAccount /></RequireRole>} />
+              <Route path="/farmer/sales" element={<RequireRole roles={['farmer']}><FarmerGate><FarmerSales /></FarmerGate></RequireRole>} />
+              <Route path="/farmer/verify" element={<RequireRole roles={['farmer']}><FarmerVerify /></RequireRole>} />
               <Route path="/farmer/settings" element={<RequireRole roles={['farmer']}><FarmerSettings /></RequireRole>} />
               {/* Developer-only Supabase check: exists during `npm run dev`, not on the live website */}
               {import.meta.env.DEV && <Route path="/check" element={<ConnectionCheck />} />}
@@ -89,6 +101,9 @@ export default function App() {
               <Route path="/admin/orders" element={<AdminOrders />} />
               <Route path="/admin/products" element={<AdminProducts />} />
               <Route path="/admin/farmers" element={<AdminFarmers />} />
+              <Route path="/admin/verification" element={<AdminVerification />} />
+              <Route path="/admin/feedback" element={<AdminFeedback />} />
+              <Route path="/admin/notifications" element={<AdminNotifications />} />
               <Route path="/admin/users" element={<AdminUsers />} />
               <Route path="/admin/inventory" element={<AdminInventory />} />
               <Route path="/admin/prices" element={<AdminMarketPrices />} />

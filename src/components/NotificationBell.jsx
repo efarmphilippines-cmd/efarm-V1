@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../context/AuthContext'
-import { fetchNotifications, listenForNotifications, markRead, mergeNotifications, ADMIN_TABLE } from '../lib/notifications'
+import { fetchNotifications, listenForNotifications, markRead, mergeNotifications, ADMIN_TABLE, adminLinkFor } from '../lib/notifications'
 import { formatDateTime, orderNumber } from '../lib/orders'
 import './NotificationBell.css'
 
@@ -91,7 +91,8 @@ export default function NotificationBell({ variant }) {
   }
 
   function linkFor(note) {
-    if (isAdmin) return note.order_id ? `/admin/orders?open=${note.order_id}` : note.subject_user_id ? `/admin/accounts/view?id=${note.subject_user_id}` : '/admin'
+    if (isAdmin) return adminLinkFor(note)
+    if (note.link) return note.link
     return isFarmer ? `/farmer/orders/view?id=${note.order_id}` : `/orders/view?id=${note.order_id}`
   }
 
@@ -165,7 +166,7 @@ export default function NotificationBell({ variant }) {
                     <p className="notif__text">{note.message}</p>
                     <div className="notif__actions">
                       <button type="button" className="notif__link" onClick={() => openOrder(note)}>
-                        {note.order_id ? `View order ${orderNumber(note.order_id)}` : 'View account'} <span aria-hidden="true">›</span>
+                        {note.order_id ? `View order ${orderNumber(note.order_id)}` : note.link ? 'Open' : 'View account'} <span aria-hidden="true">›</span>
                       </button>
                       {!note.is_read && (
                         <button type="button" className="notif__read" onClick={() => markAsRead([note.notification_id])}>
@@ -180,7 +181,7 @@ export default function NotificationBell({ variant }) {
             </ul>
           )}
 
-          <Link to={isAdmin ? '/admin/orders' : isFarmer ? '/farmer/orders' : '/orders'} className="notif__footer" onClick={() => setOpen(false)}>{isAdmin || isFarmer ? 'See all orders' : 'See all my orders'}</Link>
+          <Link to={isAdmin ? '/admin/notifications' : isFarmer ? '/farmer/orders' : '/orders'} className="notif__footer" onClick={() => setOpen(false)}>{isAdmin ? 'See all notifications' : isFarmer ? 'See all orders' : 'See all my orders'}</Link>
         </div>
       )}
     </div>
@@ -197,6 +198,23 @@ const KIND = {
   new_consumer: { title: 'New consumer', icon: 'user' },
   new_farmer: { title: 'New farmer to approve', icon: 'user' },
   order_paid: { title: 'Payment marked as paid', icon: 'peso' },
+  // SQL 12
+  order_placed: { title: 'Order placed', icon: 'cart' },
+  payment_submitted: { title: 'Payment details sent', icon: 'peso' },
+  payment_rejected: { title: 'Payment not verified', icon: 'x' },
+  payment_undone: { title: 'Payment changed to Unpaid', icon: 'peso' },
+  order_completed: { title: 'Order completed', icon: 'check' },
+  buyer_order_cancelled: { title: 'Order cancelled', icon: 'x' },
+  payment_updated: { title: 'Payment details updated', icon: 'peso' },
+  // SQL 13
+  account_approved: { title: 'Account approved', icon: 'check' },
+  account_rejected: { title: 'Application not approved', icon: 'x' },
+  verification_submitted: { title: 'Farmer ID to verify', icon: 'user' },
+  farmer_reviewed: { title: 'Farmer application reviewed', icon: 'user' },
+  // SQL 14 / 15
+  order_ready: { title: 'Ready for pick-up', icon: 'check' },
+  report_update: { title: 'Reply to your report', icon: 'check' },
+  report_submitted: { title: 'New feedback / report', icon: 'x' },
 }
 
 function CartIcon() {

@@ -71,7 +71,10 @@ export default function AccountMenu() {
                 </>
               )}
               {profile.user_role === 'buyer' && (
-                <Link to="/orders" role="menuitem" onClick={() => setOpen(false)}>My Orders</Link>
+                <>
+                  <Link to="/orders" role="menuitem" onClick={() => setOpen(false)}>My Orders</Link>
+                  <Link to="/account/reports" role="menuitem" onClick={() => setOpen(false)}>Feedback &amp; Reports</Link>
+                </>
               )}
               <Link to="/account" role="menuitem" onClick={() => setOpen(false)}>My Account</Link>
               <button type="button" role="menuitem" onClick={handleLogout}>Log out</button>

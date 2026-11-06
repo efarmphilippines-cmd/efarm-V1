@@ -1,0 +1,107 @@
+.policy {
+  max-width: 760px;
+}
+
+.policy__card {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+
+.policy__kicker {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #33873a;
+}
+
+.policy__card h1 {
+  margin: 0 0 6px;
+  font-size: 26px;
+}
+
+.policy-text h2,
+.policy-text h3 {
+  margin: 14px 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.policy-text p {
+  margin: 0 0 6px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text-soft, #4a574c);
+}
+
+.policy__meta {
+  margin: 10px 0 4px;
+  font-size: 12px;
+  color: var(--text-soft);
+}
+
+/* checkout box */
+.dp-policy {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border: 1px solid rgba(74, 110, 66, 0.18);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.72);
+  font-size: 13px;
+}
+
+.dp-policy__title {
+  margin: 0;
+  font-weight: 600;
+  font-size: 13.5px;
+}
+
+.dp-policy ul {
+  margin: 0;
+  padding-left: 18px;
+  line-height: 1.55;
+}
+
+.dp-policy details summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--brand-700);
+}
+
+.dp-policy details .policy-text {
+  max-height: 240px;
+  margin-top: 6px;
+  padding-right: 6px;
+  overflow-y: auto;
+}
+
+.dp-policy__check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.dp-policy__check input {
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  accent-color: var(--btn-primary);
+}
+
+.dp-policy.is-error {
+  border-color: rgba(176, 72, 52, 0.45);
+  background: rgba(251, 236, 232, 0.6);
+}
+
+.adm-policy textarea {
+  width: 100%;
+  font-family: inherit;
+  line-height: 1.5;
+  resize: vertical;
+}

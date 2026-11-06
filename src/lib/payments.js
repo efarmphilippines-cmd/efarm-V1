@@ -13,14 +13,47 @@ export const RECEIPT_MAX = 5 * 1024 * 1024
 // ---------- what the buyer / farmer sees about an order's payment ----------
 // 'paid'    → the farmer (or an admin) verified it and marked it Paid
 // 'verify'  → GCash, the buyer sent a reference, waiting for the farmer to check it ("For verification")
+// 'rejected'→ GCash, the farmer could not find the payment and gave a reason (buyer can send details again)
 // 'waiting' → not paid yet, nothing sent
 export function paymentState(order) {
   if (order.payment_status === 'Paid') return 'paid'
-  if (order.payment_method === 'GCash' && order.gcash_reference && order.order_status !== 'Cancelled') return 'verify'
+  if (order.payment_method === 'GCash' && order.gcash_reference && order.order_status !== 'Cancelled') {
+    return order.payment_rejected_at ? 'rejected' : 'verify'
+  }
   return 'waiting'
 }
 
-export const PAYMENT_LABEL = { paid: 'Paid', verify: 'For verification', waiting: 'Unpaid' }
+export const PAYMENT_LABEL = { paid: 'Paid', verify: 'For verification', rejected: 'Not verified', waiting: 'Unpaid' }
+
+// ---------- farmer / admin: the payment was NOT found (needs SQL 12) ----------
+export async function rejectPayment(orderId, reason) {
+  const { error } = await supabase.rpc('reject_payment', { p_order_id: orderId, p_reason: reason.trim() })
+  if (error) throw error
+}
+
+export function checkRejectReason(value) {
+  const v = value.trim()
+  if (v.length < 5) return 'Tell the buyer what to check (at least 5 characters).'
+  if (v.length > 300) return 'Keep the reason under 300 characters.'
+  return ''
+}
+
+// Every payment step of one order, oldest first: submitted, updated, rejected, verified, undone
+export async function fetchPaymentEvents(orderId) {
+  const { data, error } = await supabase.from('payment_events')
+    .select('event_id, kind, actor_id, reference, receipt_path, amount, reason, created_at')
+    .eq('order_id', orderId).order('created_at', { ascending: true })
+  if (error) throw error
+  return data || []
+}
+
+export const EVENT_LABEL = {
+  submitted: 'Buyer sent payment details',
+  updated: 'Buyer updated payment details',
+  rejected: 'Payment not verified',
+  verified: 'Payment verified (marked Paid)',
+  undone: 'Changed back to Unpaid',
+}
 
 // The number buyers should send to: the farmer's GCash number, or (as before) their contact number
 export function gcashNumberOf(farmer) {

@@ -8,6 +8,7 @@ const LINKS = [
   { to: '/farmer', label: 'Dashboard', icon: 'grid' },
   { to: '/farmer/products', label: 'My Products', icon: 'box' },
   { to: '/farmer/orders', label: 'Orders', icon: 'list' },
+  { to: '/farmer/sales', label: 'Sales & Earnings', icon: 'peso' },
   { to: '/farmer/profile', label: 'My Profile', icon: 'user' },
   { to: '/farmer/settings', label: 'Account Settings', icon: 'lock' },
 ]
@@ -15,12 +16,16 @@ const LINKS = [
 export default function FarmerNav() {
   const { pathname } = useLocation()
   const { profile } = useAuth()
+  // Not approved yet: only the pages that work before approval, with "Verify account" first
+  const links = profile?.user_role === 'farmer' && profile.account_status !== 'active'
+    ? [{ to: '/farmer/verify', label: 'Verify Account', icon: 'card' }, ...LINKS.filter((l) => !['/farmer/products', '/farmer/orders', '/farmer/sales'].includes(l.to))]
+    : LINKS
   const isActive = (to) => (to === '/farmer' ? pathname === '/farmer' : pathname === to || pathname.startsWith(`${to}/`) || (to === '/farmer/profile' && pathname === '/account'))
 
   return (
     <nav className="fm-nav" aria-label="Farmer pages">
       <ul className="fm-nav__list">
-        {LINKS.map((link) => (
+        {links.map((link) => (
           <li key={link.to}>
             <Link to={link.to} className={isActive(link.to) ? 'fm-nav__link is-on' : 'fm-nav__link'} aria-current={isActive(link.to) ? 'page' : undefined}>
               <Icon name={link.icon} />

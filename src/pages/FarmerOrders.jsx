@@ -81,7 +81,7 @@ export default function FarmerOrders() {
           return (
             <button key={name} type="button" role="tab" aria-selected={tab === name}
               className={tab === name ? 'order-tab oh-tab is-on' : 'order-tab oh-tab'} onClick={() => { setFilter(name); setNotice(null) }}>
-              {name === 'All' ? 'All Orders' : name} <span className="oh-tab__count">({count})</span>
+              {name === 'All' ? 'All Orders' : name === 'Ready' ? 'Ready for pick-up' : name} <span className="oh-tab__count">({count})</span>
             </button>
           )
         })}

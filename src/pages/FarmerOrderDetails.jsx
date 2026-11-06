@@ -7,7 +7,7 @@ import { mapLink } from '../lib/mapbox'
 import { StatusBadge, PaymentBadge, OrderTimeline } from '../components/OrderBits'
 import FarmerNav from '../components/FarmerNav'
 import FarmerOrderActions from '../components/FarmerOrderActions'
-import { PaymentReview, ReceiptStatus } from '../components/PaymentReview'
+import { PaymentReview, ReceiptStatus, PaymentHistory, verifiedByText } from '../components/PaymentReview'
 import '../components/ConsumerForms.css'
 import '../components/ConsumerPages.css'
 import '../components/FarmerPages.css'
@@ -162,6 +162,7 @@ export default function FarmerOrderDetails() {
               )}
               <div className="dp-rows__total"><dt>Amount to receive</dt><dd>{peso(order.total_amount)}</dd></div>
             </dl>
+            {verifiedByText(order, profile?.user_id) && <p className="cf-hint fod-verified">{verifiedByText(order, profile?.user_id)}</p>}
             {order.payment_method === 'GCash' && order.gcash_reference && (
               <PaymentReview order={order} />
             )}
@@ -169,6 +170,7 @@ export default function FarmerOrderDetails() {
               <p className="cf-hint">Check this reference in your own GCash app before marking the order as paid. Sending a reference does not mean the money arrived.</p>
             )}
             <ReceiptStatus order={order} onChanged={load} onResult={setNotice} />
+            {order.payment_method === 'GCash' && <PaymentHistory order={order} viewer="farmer" />}
             <div className="od-actions fo-actions fo-actions--side">
               <FarmerOrderActions order={order} onResult={setNotice} onChanged={load} />
             </div>

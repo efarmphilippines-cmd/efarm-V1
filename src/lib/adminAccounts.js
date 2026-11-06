@@ -49,7 +49,7 @@ export async function fetchCropsOf(farmerId) {
 export function accountLinks(person, { orders, products }) {
   const id = person.user_id
   const mine = orders.filter((o) => o.buyer_id === id || o.farmer_id === id)
-  const open = mine.filter((o) => o.order_status === 'Pending' || o.order_status === 'Confirmed')
+  const open = mine.filter((o) => ['Pending', 'Confirmed', 'Ready'].includes(o.order_status))
   const theirProducts = products.filter((p) => p.user_id === id)
   return {
     orders: mine,

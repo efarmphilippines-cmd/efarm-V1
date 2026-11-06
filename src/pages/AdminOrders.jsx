@@ -90,12 +90,13 @@ export default function AdminOrders() {
 
   function actionsFor(o) {
     const n = orderNumber(o.order_id)
-    const open = o.order_status === 'Pending' || o.order_status === 'Confirmed'
+    const open = ['Pending', 'Confirmed', 'Ready'].includes(o.order_status)
     const busy = busyId === o.order_id
     return [
       { label: openId === o.order_id ? 'Hide details' : 'View details', onClick: () => setOpenId(openId === o.order_id ? null : o.order_id) },
       o.order_status === 'Pending' && { label: 'Confirm order', disabled: busy, onClick: () => run(o, () => updateOrderStatus(o.order_id, 'Confirmed'), `Confirm ${n} for the farmer?`) },
-      o.order_status === 'Confirmed' && { label: 'Mark completed', disabled: busy, onClick: () => run(o, () => updateOrderStatus(o.order_id, 'Completed'), `Mark ${n} as completed?`) },
+      o.order_status === 'Confirmed' && o.delivery_option === 'Pickup' && { label: 'Mark ready for pick-up', disabled: busy, onClick: () => run(o, () => updateOrderStatus(o.order_id, 'Ready'), `Mark ${n} ready for pick-up? The buyer will be notified.`) },
+      (o.order_status === 'Confirmed' || o.order_status === 'Ready') && { label: 'Mark completed', disabled: busy, onClick: () => run(o, () => updateOrderStatus(o.order_id, 'Completed'), `Mark ${n} as completed?`) },
       o.order_status !== 'Cancelled' && o.payment_status === 'Unpaid' && { label: 'Mark as paid', disabled: busy, onClick: () => run(o, () => setPaymentStatus(o.order_id, 'Paid'), `Did the farmer confirm receiving ${peso(o.total_amount)} for ${n}?`) },
       o.order_status !== 'Cancelled' && o.payment_status === 'Paid' && { label: 'Undo paid', disabled: busy, onClick: () => run(o, () => setPaymentStatus(o.order_id, 'Unpaid'), `Change ${n} back to Unpaid?`) },
       open && { label: 'Cancel order', disabled: busy, onClick: () => run(o, () => updateOrderStatus(o.order_id, 'Cancelled'), `Cancel ${n}? The stock will be put back.${o.payment_status === 'Paid' ? ' This order is marked Paid, so the farmer must return the money to the buyer.' : ''}`) },
@@ -115,7 +116,7 @@ export default function AdminOrders() {
             return (
               <button key={name} type="button" role="tab" aria-selected={status === name}
                 className={status === name ? 'admin-tab is-on' : 'admin-tab'} onClick={() => setStatus(name)}>
-                {name === 'All' ? 'All Orders' : name} ({count.toLocaleString('en-PH')})
+                {name === 'All' ? 'All Orders' : name === 'Ready' ? 'Ready for pick-up' : name} ({count.toLocaleString('en-PH')})
               </button>
             )
           })}
@@ -214,7 +215,7 @@ export default function AdminOrders() {
                                 {o.notes && <p>Note: “{o.notes}”</p>}
                               </div>
                             </div>
-                            {(o.order_status === 'Pending' || o.order_status === 'Confirmed') && (
+                            {['Pending', 'Confirmed', 'Ready'].includes(o.order_status) && (
                               <p className="admin-note">Use the ••• actions only to help when the farmer cannot update the order. Please talk to the farmer first.</p>
                             )}
                           </td>

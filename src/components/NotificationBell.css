@@ -162,18 +162,29 @@
 }
 
 .notif__kind--order_confirmed,
-.notif__kind--new_order {
+.notif__kind--new_order,
+.notif__kind--order_placed,
+.notif__kind--order_completed,
+.notif__kind--order_ready,
+.notif__kind--report_update,
+.notif__kind--account_approved {
   background: rgba(51, 135, 58, 0.1);
   color: var(--btn-primary);
 }
 
 .notif__kind--gcash_reference,
-.notif__kind--farmer_payment_paid {
+.notif__kind--farmer_payment_paid,
+.notif__kind--payment_submitted,
+.notif__kind--payment_updated,
+.notif__kind--payment_undone {
   background: rgba(248, 239, 211, 0.95);
   color: #8a6100;
 }
 
-.notif__kind--order_cancelled {
+.notif__kind--order_cancelled,
+.notif__kind--buyer_order_cancelled,
+.notif__kind--payment_rejected,
+.notif__kind--account_rejected {
   background: rgba(139, 74, 64, 0.1);
   color: #8b4a40;
 }

@@ -18,7 +18,7 @@ export function StatusBadge({ status }) {
 // The stored payment_status stays Unpaid until the farmer marks it Paid.
 export function PaymentBadge({ status, order }) {
   const state = order ? paymentState(order) : status === 'Paid' ? 'paid' : 'waiting'
-  return <span className={`pay pay--${state === 'paid' ? 'paid' : state === 'verify' ? 'verify' : 'unpaid'}`}>{PAYMENT_LABEL[state]}</span>
+  return <span className={`pay pay--${state === 'paid' ? 'paid' : state === 'verify' ? 'verify' : state === 'rejected' ? 'rejected' : 'unpaid'}`}>{PAYMENT_LABEL[state]}</span>
 }
 
 // Pay with GCash (QR code, number with Copy, reference + optional receipt photo): components/PaymentBox.jsx
@@ -96,7 +96,9 @@ export function RepurchaseButton({ order, compact = false }) {
 export function OrderTimeline({ order, viewer = 'buyer' }) {
   const farmerView = viewer === 'farmer'
   const cancelled = order.order_status === 'Cancelled'
-  const confirmed = order.order_status === 'Confirmed' || order.order_status === 'Completed' || Boolean(order.confirmed_at)
+  const confirmed = ['Confirmed', 'Ready', 'Completed'].includes(order.order_status) || Boolean(order.confirmed_at)
+  const pickup = order.delivery_option === 'Pickup'
+  const ready = order.order_status === 'Ready' || Boolean(order.ready_at)
   const paid = order.payment_status === 'Paid'
   const completed = order.order_status === 'Completed'
   const when = (value, done) => (done ? (value ? formatDateTime(value) : 'Time not recorded') : '')
@@ -117,10 +119,16 @@ export function OrderTimeline({ order, viewer = 'buyer' }) {
       time: when(order.paid_at, paid),
       note: paid ? '' : cancelled ? 'No payment recorded' : order.payment_method === 'GCash' ? (farmerView ? 'Check the buyer’s GCash reference in your GCash app' : 'The farmer checks your GCash reference') : (farmerView ? 'Collect the cash on delivery or pickup' : 'Paid in cash on delivery or pickup'),
     },
+    // Pick-up orders: "Ready for pick-up" (SQL 14)
+    pickup && (ready || ['Pending', 'Confirmed'].includes(order.order_status)) && {
+      key: 'ready', title: 'Ready for pick-up',
+      state: ready ? 'done' : 'waiting', time: when(order.ready_at, ready),
+      note: ready ? (farmerView ? '' : 'Arrange the pick-up time with the farm') : farmerView ? 'Mark ready when the order is packed' : 'The farmer will tell you when it is ready',
+    },
     cancelled
       ? { key: 'cancelled', title: 'Cancelled', state: 'cancelled', time: when(order.cancelled_at, true) }
       : { key: 'completed', title: 'Completed', state: completed ? 'done' : 'waiting', time: when(order.completed_at, completed), note: completed ? '' : farmerView ? 'Mark completed after pickup or delivery' : 'Picked up or delivered' },
-  ]
+  ].filter(Boolean)
 
   return (
     <ol className="tl">

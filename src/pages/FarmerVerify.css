@@ -1,0 +1,208 @@
+/* Verify your account (farmers) */
+
+.fv-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.fv-steps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--cf-border, rgba(74, 110, 66, 0.16));
+  border-radius: 12px;
+  background: rgba(255, 253, 246, 0.7);
+  font-size: 13px;
+  color: var(--text-soft);
+}
+
+.fv-steps__dot {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 2px solid #c8d4c2;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.fv-steps li.is-done {
+  color: var(--text);
+}
+
+.fv-steps li.is-done .fv-steps__dot {
+  border-color: var(--btn-primary);
+  background: var(--btn-primary);
+}
+
+.fv-steps li.is-current {
+  border-color: rgba(214, 167, 50, 0.45);
+  background: rgba(251, 243, 220, 0.75);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.fv-steps li.is-current .fv-steps__dot {
+  border-color: #d6a732;
+}
+
+.fv-card {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+.fv-card p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.fv-status {
+  display: grid;
+  gap: 6px;
+}
+
+.fv-status h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.fv-pill {
+  justify-self: start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #fbf1d6;
+  color: #87600a;
+}
+
+.fv-pill--approved { background: #e3f1df; color: #2c6e33; }
+.fv-pill--rejected,
+.fv-pill--suspended,
+.fv-pill--deleted { background: #fbe7e3; color: #9a3a2c; }
+
+.fv-reason {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid rgba(176, 72, 52, 0.28);
+  border-radius: 12px;
+  background: rgba(251, 236, 232, 0.8);
+  font-size: 14px;
+}
+
+.fv-reason .cf-hint {
+  margin-top: 4px;
+}
+
+.fv-saved {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+}
+
+.fv-form {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  padding: 14px;
+  border: 1px solid rgba(74, 110, 66, 0.16);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.fv-form__title {
+  font-weight: 600;
+}
+
+.fv-drop {
+  min-height: 110px;
+}
+
+.fv-chosen {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.fv-preview {
+  width: 180px;
+  max-width: 50vw;
+  aspect-ratio: 1.58;
+  border: 1px solid rgba(74, 110, 66, 0.2);
+  border-radius: 10px;
+  object-fit: cover;
+  background: #fff;
+}
+
+.fv-preview--pdf {
+  display: grid;
+  place-items: center;
+  gap: 4px;
+  padding: 10px;
+  font-size: 12px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.fv-chosen__actions {
+  display: grid;
+  gap: 6px;
+}
+
+.fv-file-link {
+  position: relative;
+  overflow: hidden;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cf-field .fv-file-link,
+.fv-file-link {
+  color: var(--brand-700);
+  text-decoration: underline;
+}
+
+.fv-file-link input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.fv-remove {
+  color: #8b4a40;
+}
+
+.fv-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (max-width: 640px) {
+  .fv-steps {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .fv-chosen {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .fv-actions .cf-btn {
+    flex: 1;
+  }
+}

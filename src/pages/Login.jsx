@@ -15,7 +15,7 @@ import { afterSignIn } from '../lib/profileSetup'
 // Old links like /login?role=farmer still work (the role part is simply ignored).
 // Decision F2: people log in with their EMAIL.
 export const BLOCKED = {
-  rejected: 'Your farmer application was not approved. Please contact eFarm if you think this is a mistake.',
+  // (a REJECTED farmer can still log in: they see the reason and can send a new valid ID — SQL 13)
   suspended: 'This account has been deactivated. Please contact eFarm for help.',
   deleted: 'This account was deleted.',
 }

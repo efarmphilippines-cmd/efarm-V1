@@ -5,7 +5,7 @@ import { fetchAdminData } from '../../lib/adminReports'
 import FarmerAvatar from '../FarmerAvatar'
 import NotificationBell from '../NotificationBell'
 import {
-  HomeIcon, CartIcon, LeafIcon, TractorIcon, UserIcon, BoxIcon, ChartIcon, ShieldIcon, TagIcon,
+  HomeIcon, BellIcon, AlertIcon, CartIcon, LeafIcon, TractorIcon, UserIcon, BoxIcon, ChartIcon, ShieldIcon, TagIcon,
   SearchIcon, ChevronDown, GlobeIcon, LogOutIcon, MenuIcon, CardIcon, LockIcon, UsersIcon,
 } from './AdminIcons'
 import './Admin.css'
@@ -21,9 +21,11 @@ import '../NotificationBell.css'
 const MENU = [
   { group: 'Overview', items: [
     { to: '/admin', label: 'Dashboard', icon: HomeIcon, end: true },
+    { to: '/admin/notifications', label: 'Notifications', icon: BellIcon },
   ] },
   { group: 'Accounts', items: [
     { to: '/admin/farmers', label: 'Farmers', icon: TractorIcon, also: ['/admin/accounts/view?role=farmer'] },
+    { to: '/admin/verification', label: 'Farmer Verification', icon: ShieldIcon },
     { to: '/admin/users', label: 'Consumers', icon: UsersIcon, also: ['/admin/accounts/view?role=buyer'] },
     { to: '/admin/admins', label: 'Admins', icon: ShieldIcon },
   ] },
@@ -36,6 +38,7 @@ const MENU = [
   ] },
   { group: 'Insights', items: [
     { to: '/admin/reports', label: 'Reports', icon: ChartIcon },
+    { to: '/admin/feedback', label: 'Feedback & Reports', icon: AlertIcon },
   ] },
   { group: 'My account', items: [
     { to: '/admin/profile', label: 'My Profile', icon: UserIcon },
@@ -139,7 +142,8 @@ function TopBar({ data, onMenu, menuOpen }) {
   const [query, setQuery] = useState('')
   const me = useDropdown()
 
-  const pendingFarmers = data ? data.profiles.filter((p) => p.user_role === 'farmer' && p.account_status === 'pending').length : 0
+  // applications with a valid ID sent and waiting for an admin (SQL 13)
+  const pendingFarmers = data ? data.profiles.filter((p) => p.user_role === 'farmer' && p.account_status === 'pending' && p.id_submitted_at).length : 0
 
   function search(event) {
     event.preventDefault()
@@ -170,8 +174,8 @@ function TopBar({ data, onMenu, menuOpen }) {
 
       <div className="admin-top__right">
         {pendingFarmers > 0 && (
-          <Link to="/admin/farmers?status=pending" className="admin-top__waiting" title="Farmer applications waiting for approval">
-            {pendingFarmers} to approve
+          <Link to="/admin/verification" className="admin-top__waiting" title="Farmer applications waiting for verification">
+            {pendingFarmers} to verify
           </Link>
         )}
         <NotificationBell variant="admin" />

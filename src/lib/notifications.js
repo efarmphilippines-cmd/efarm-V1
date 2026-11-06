@@ -9,7 +9,8 @@ import { supabase } from './supabase'
 const COLUMNS = 'notification_id, order_id, kind, message, is_read, created_at'
 // Admins have their own table (supabase/10_admin_accounts.sql); it also says which account an event is about
 export const ADMIN_TABLE = 'admin_notifications'
-const columnsFor = (table) => (table === ADMIN_TABLE ? `${COLUMNS}, subject_user_id` : COLUMNS)
+// (link: needs 12_payment_review_notifications.sql — used for notifications that are not about one order)
+const columnsFor = (table) => (table === ADMIN_TABLE ? `${COLUMNS}, subject_user_id, report_id` : `${COLUMNS}, link`) // report_id: SQL 15
 
 export async function fetchNotifications(limit = 20, table = 'notifications') {
   const { data, error } = await supabase
@@ -47,4 +48,12 @@ export function mergeNotifications(current, incoming) {
   const byId = new Map(current.map((n) => [n.notification_id, n]))
   for (const row of incoming) byId.set(row.notification_id, { ...byId.get(row.notification_id), ...row })
   return [...byId.values()].sort((a, b) => new Date(b.created_at) - new Date(a.created_at) || b.notification_id - a.notification_id)
+}
+
+// Where an admin notification leads (bell + Notifications page)
+export function adminLinkFor(note) {
+  if (note.kind === 'verification_submitted' || note.kind === 'farmer_reviewed' || note.kind === 'new_farmer') return `/admin/verification?open=${note.subject_user_id}`
+  if (note.kind === 'report_submitted' && note.report_id) return `/admin/feedback?open=${note.report_id}`
+  if (note.order_id) return `/admin/orders?open=${note.order_id}`
+  return note.subject_user_id ? `/admin/accounts/view?id=${note.subject_user_id}` : '/admin'
 }

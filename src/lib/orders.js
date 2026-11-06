@@ -8,6 +8,8 @@ const ORDER_COLUMNS =
   'contact_name, contact_number, contact_email, delivery_address, delivery_lat, delivery_lng, delivery_instructions, ' +
   'confirmed_at, paid_at, completed_at, cancelled_at, ' + // needs supabase/08_profile_pin_order_times.sql
   'payment_submitted_at, receipt_path, receipt_no, receipt_email_status, receipt_emailed_at, receipt_email_error, ' + // needs 11_gcash_receipts.sql
+  'payment_verified_by, payment_rejected_at, payment_reject_reason, cancel_reason, ' + // needs 12_payment_review_notifications.sql
+  'ready_at, policy_version, ' + // needs 14_pickup_ready_policy.sql
   'order_items ( order_item_id, product_id, quantity, unit_price, subtotal, products ( product_name, unit, image_url ) )'
 
 // How each delivery option is shown. The database keeps the stored value 'Farmer delivery'
@@ -18,13 +20,14 @@ export const DOOR_TO_DOOR = 'Farmer delivery'
 // Sends the cart to the database. Returns the new order numbers (one per farm).
 // Only product ids and quantities are sent: prices are taken from the database.
 // contact / delivery: the details used for THIS order (needs supabase/07_consumer_delivery.sql).
-export async function placeOrder({ items, paymentMethod, deliveryOption, notes, contact = {}, delivery = {} }) {
+// policyVersion: the Cancellation Policy version the buyer ticked (SQL 14: required by the database)
+export async function placeOrder({ items, paymentMethod, deliveryOption, notes, contact = {}, delivery = {}, policyVersion }) {
   const doorToDoor = deliveryOption === DOOR_TO_DOOR
-  const { data, error } = await supabase.rpc('place_order', {
+  const { data, error } = await supabase.rpc('place_order_ack', {
+    p_policy_version: policyVersion ?? null,
     p_items: items.map((item) => ({ product_id: item.id, quantity: item.quantity })),
     p_payment_method: paymentMethod,
     p_delivery_option: deliveryOption,
-    p_gcash_reference: null,
     p_notes: notes || null,
     p_contact_name: contact.name || null,
     p_contact_number: contact.number || null,
@@ -39,6 +42,20 @@ export async function placeOrder({ items, paymentMethod, deliveryOption, notes, 
   return (data || []).map((row) => (typeof row === 'object' ? Object.values(row)[0] : row))
 }
 
+// ---------- site texts (SQL 14): the Cancellation Policy ----------
+export const POLICY_KEY = 'cancellation_policy'
+export async function fetchSiteText(key = POLICY_KEY) {
+  const { data, error } = await supabase.from('site_content').select('content_key, title, body, version, updated_at').eq('content_key', key).maybeSingle()
+  if (error) throw error
+  return data
+}
+
+export async function saveSiteText(key, title, body) {
+  const { data, error } = await supabase.rpc('update_site_content', { p_key: key, p_title: title, p_body: body })
+  if (error) throw error
+  return data
+}
+
 // One order (the database only returns it to its buyer, its farmer or an admin)
 export async function fetchOrder(id) {
   const { data, error } = await supabase.from('orders').select(ORDER_COLUMNS).eq('order_id', id).maybeSingle()
@@ -50,12 +67,14 @@ export async function fetchOrder(id) {
 export const STATUS_TEXT = {
   Pending: 'Pending',
   Confirmed: 'Confirmed',
+  Ready: 'Ready for pick-up', // SQL 14 (pick-up orders only)
   Completed: 'Completed',
   Cancelled: 'Cancelled',
 }
 export const STATUS_HINT = {
   Pending: 'Waiting for the farmer to confirm',
   Confirmed: 'The farmer accepted your order',
+  Ready: 'Your order is ready. Arrange the pick-up time with the farm',
   Completed: 'Picked up or delivered',
   Cancelled: 'This order was cancelled',
 }
@@ -120,10 +139,17 @@ export async function updateOrderStatus(orderId, status) {
   if (error) throw error
 }
 
+// Cancel with an optional reason (needs SQL 12). The same status rules apply as update_order_status:
+// buyers only while Pending; the farmer or an admin while Pending or Confirmed.
+export async function cancelOrder(orderId, reason) {
+  const { error } = await supabase.rpc('cancel_order', { p_order_id: orderId, p_reason: reason?.trim() || null })
+  if (error) throw error
+}
+
 // Farmer (or admin) records that the cash / GCash payment was received
 export async function setPaymentStatus(orderId, status) {
   const { error } = await supabase.rpc('set_payment_status', { p_order_id: orderId, p_status: status })
   if (error) throw error
 }
 
-export const ORDER_FILTERS = ['All', 'Pending', 'Confirmed', 'Completed', 'Cancelled']
+export const ORDER_FILTERS = ['All', 'Pending', 'Confirmed', 'Ready', 'Completed', 'Cancelled']

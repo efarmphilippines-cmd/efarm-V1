@@ -43,11 +43,11 @@ export function inRange(value, from, to) {
 export async function fetchAdminData() {
   const [orders, products, categories, profiles, audit] = await Promise.all([
     supabase.from('orders')
-      .select('order_id, order_date, total_amount, payment_method, payment_status, gcash_reference, delivery_option, order_status, notes, buyer_id, farmer_id, contact_name, contact_number, contact_email, delivery_address, delivery_instructions, confirmed_at, paid_at, completed_at, cancelled_at, payment_submitted_at, receipt_path, receipt_no, receipt_email_status, order_items ( order_item_id, product_id, quantity, unit_price, subtotal, products ( product_name, unit, image_url ) )')
+      .select('order_id, order_date, total_amount, payment_method, payment_status, gcash_reference, delivery_option, order_status, notes, buyer_id, farmer_id, contact_name, contact_number, contact_email, delivery_address, delivery_instructions, confirmed_at, paid_at, completed_at, cancelled_at, payment_submitted_at, receipt_path, receipt_no, receipt_email_status, payment_rejected_at, payment_reject_reason, payment_verified_by, cancel_reason, order_items ( order_item_id, product_id, quantity, unit_price, subtotal, products ( product_name, unit, image_url ) )')
       .order('order_date', { ascending: false }),
     supabase.from('products').select('product_id, user_id, category_id, product_name, unit, stock, is_active, price, produce_condition, discount_percentage, image_url, created_at, created_by'),
     supabase.from('categories').select('category_id, category_name, slug').order('category_id'),
-    supabase.from('profiles').select('user_id, full_name, email, farm_name, farm_location, contact_number, address, user_role, account_status, avatar_url, years_farming, created_at, bio, age, show_age, farm_barangay, farm_city, farm_province').order('created_at', { ascending: false }),
+    supabase.from('profiles').select('user_id, full_name, email, farm_name, farm_location, contact_number, address, user_role, account_status, avatar_url, years_farming, created_at, bio, age, show_age, farm_barangay, farm_city, farm_province, id_document_path, id_document_type, id_submitted_at, verification_note, reviewed_by, reviewed_at').order('created_at', { ascending: false }),
     // Activity log (supabase/10_admin_accounts.sql); an empty list if it is not installed yet
     supabase.from('admin_audit_log').select('log_id, admin_id, admin_name, action, target_id, target_role, target_name, reason, created_at').order('created_at', { ascending: false }).limit(100),
   ])
@@ -73,7 +73,7 @@ export function buildReport({ orders, products, categories, people, profiles }, 
   const completed = picked.filter((o) => o.order_status === 'Completed')
   const notCancelled = picked.filter((o) => o.order_status !== 'Cancelled')
 
-  const byStatus = ['Pending', 'Confirmed', 'Completed', 'Cancelled'].map((status) => {
+  const byStatus = ['Pending', 'Confirmed', 'Ready', 'Completed', 'Cancelled'].map((status) => {
     const rows = picked.filter((o) => o.order_status === status)
     return { status, count: rows.length, amount: money(rows.reduce((s, o) => s + Number(o.total_amount), 0)) }
   })

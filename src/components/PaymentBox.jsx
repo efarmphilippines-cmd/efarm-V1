@@ -20,11 +20,13 @@ export default function PaymentBox({ order, farmer, onChanged, compact = false }
   if (!isGcash || order.order_status === 'Cancelled' || state === 'paid') return null
   if (compact) {
     return (
-      <p className={state === 'verify' ? 'pb-line pb-line--verify' : 'pb-line'}>
+      <p className={state === 'verify' ? 'pb-line pb-line--verify' : state === 'rejected' ? 'pb-line pb-line--rejected' : 'pb-line'}>
         {state === 'verify'
           ? <>Payment details sent ({order.gcash_reference}). Waiting for the farmer to verify.</>
-          : <>Waiting for your GCash payment of <strong>{peso(order.total_amount)}</strong>.</>}{' '}
-        <Link to={`/orders/view?id=${order.order_id}`}>{state === 'verify' ? 'View' : 'Pay now'} ›</Link>
+          : state === 'rejected'
+            ? <>The farmer could not verify your payment: {order.payment_reject_reason}</>
+            : <>Waiting for your GCash payment of <strong>{peso(order.total_amount)}</strong>.</>}{' '}
+        <Link to={`/orders/view?id=${order.order_id}`}>{state === 'verify' ? 'View' : state === 'rejected' ? 'Check and resend' : 'Pay now'} ›</Link>
       </p>
     )
   }
@@ -114,6 +116,16 @@ function FullBox({ order, farmer, onChanged, state }) {
         </div>
       </div>
 
+      {state === 'rejected' && (
+        <div className="pb__rejected" role="alert">
+          <span className="pay pay--rejected">Not verified</span>
+          <p>
+            <strong>{farmName} could not verify your payment</strong>
+            {order.payment_rejected_at ? ` (${formatDateTime(order.payment_rejected_at)})` : ''}: {order.payment_reject_reason}
+          </p>
+          <p className="cf-hint">Check the amount, the number you sent to and the reference in your GCash app, then send the correct details below. If you are sure it was sent, contact the farm.</p>
+        </div>
+      )}
       {state === 'verify' && !editing ? (
         <Submitted order={order} onEdit={() => setEditing(true)} />
       ) : (

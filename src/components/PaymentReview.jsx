@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { formatDateTime } from '../lib/orders'
-import { signedUrl, RECEIPT_BUCKET, receiptLine, sendReceipt } from '../lib/payments'
+import { signedUrl, RECEIPT_BUCKET, receiptLine, sendReceipt, fetchPaymentEvents, EVENT_LABEL } from '../lib/payments'
+import { peso } from '../lib/pricing'
 import './PaymentBox.css'
 
 // What the buyer sent (farmer order page / admin): reference, time, and the receipt photo if any.
@@ -26,6 +27,7 @@ export function PaymentReview({ order }) {
     <div className="prv" aria-label="Buyer's payment details">
       <p className="prv__title">Buyer’s payment details</p>
       <dl className="prv__facts">
+        <div><dt>Expected amount</dt><dd><strong>{peso(order.total_amount)}</strong></dd></div>
         <div><dt>Reference no.</dt><dd className="pb__ref">{order.gcash_reference}</dd></div>
         <div><dt>Sent</dt><dd>{order.payment_submitted_at ? formatDateTime(order.payment_submitted_at) : 'Time not recorded'}</dd></div>
         <div>
@@ -42,8 +44,51 @@ export function PaymentReview({ order }) {
             )}
           </dd>
         </div>
+        {order.payment_rejected_at && (
+          <div><dt>Not verified</dt><dd className="prv__rejected">{formatDateTime(order.payment_rejected_at)}: {order.payment_reject_reason}</dd></div>
+        )}
       </dl>
+      <p className="prv__check">Before confirming: open your GCash app and check that <strong>{peso(order.total_amount)}</strong> with reference <strong>{order.gcash_reference}</strong> arrived. The receipt photo is supporting evidence only.</p>
     </div>
+  )
+}
+
+// Who verified the payment (farmer page / admin): "You" or "an eFarm admin"
+export function verifiedByText(order, viewerId) {
+  if (order.payment_status !== 'Paid' || !order.payment_verified_by) return ''
+  const who = order.payment_verified_by === viewerId ? 'you' : order.payment_verified_by === order.farmer_id ? 'the farmer' : 'an eFarm admin'
+  return `Verified by ${who}${order.paid_at ? ` · ${formatDateTime(order.paid_at)}` : ''}`
+}
+
+// Every payment step of the order (needs SQL 12), oldest first
+export function PaymentHistory({ order, viewer = 'farmer' }) {
+  const [events, setEvents] = useState(null)
+  const changeKey = [order.payment_submitted_at, order.payment_rejected_at, order.payment_status].join('|')
+  useEffect(() => {
+    let cancelled = false
+    fetchPaymentEvents(order.order_id).then((rows) => !cancelled && setEvents(rows)).catch(() => !cancelled && setEvents([]))
+    return () => {
+      cancelled = true
+    }
+  }, [order.order_id, changeKey])
+  if (!events || events.length === 0) return null
+  const who = (id) => (id === order.buyer_id ? (viewer === 'buyer' ? 'You' : 'Buyer') : id === order.farmer_id ? (viewer === 'farmer' ? 'You' : 'Farmer') : 'eFarm admin')
+  return (
+    <details className="ph-wrap">
+      <summary>Payment history ({events.length})</summary>
+      <ol className="ph">
+        {events.map((e) => (
+          <li key={e.event_id}>
+            <span className={`ph__dot ph__dot--${e.kind}`} aria-hidden="true" />
+            <div>
+              <strong>{EVENT_LABEL[e.kind]}</strong>
+              <span>{formatDateTime(e.created_at)} · {who(e.actor_id)}{e.reference ? ` · Ref ${e.reference}` : ''}</span>
+              {e.reason && <span> · “{e.reason}”</span>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </details>
   )
 }
 

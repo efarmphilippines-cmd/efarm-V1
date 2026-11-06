@@ -14,7 +14,8 @@ import { peso } from '../lib/pricing'
 // (or an admin helping them) marked it so with the existing set_payment_status() database function.
 // "To check" = GCash orders where the buyer sent a reference that is not yet marked as paid.
 const TABS = [
-  { key: 'check', label: 'GCash to check', test: (o) => o.payment_method === 'GCash' && o.gcash_reference && o.payment_status === 'Unpaid' && o.order_status !== 'Cancelled' },
+  { key: 'check', label: 'GCash to check', test: (o) => o.payment_method === 'GCash' && o.gcash_reference && !o.payment_rejected_at && o.payment_status === 'Unpaid' && o.order_status !== 'Cancelled' },
+  { key: 'rejected', label: 'Not verified', test: (o) => o.payment_method === 'GCash' && o.payment_rejected_at && o.payment_status === 'Unpaid' && o.order_status !== 'Cancelled' },
   { key: 'unpaid', label: 'Unpaid', test: (o) => o.payment_status === 'Unpaid' && o.order_status !== 'Cancelled' },
   { key: 'paid', label: 'Paid (history)', test: (o) => o.payment_status === 'Paid' && o.order_status !== 'Cancelled' },
   { key: 'all', label: 'All', test: () => true },
@@ -37,7 +38,7 @@ export default function AdminPayments() {
   const paid = live.filter((o) => o.payment_status === 'Paid')
   const unpaid = live.filter((o) => o.payment_status === 'Unpaid')
   const toCheck = orders.filter(TABS[0].test)
-  const codToCollect = unpaid.filter((o) => o.payment_method === 'COD' && o.order_status === 'Confirmed')
+  const codToCollect = unpaid.filter((o) => o.payment_method === 'COD' && (o.order_status === 'Confirmed' || o.order_status === 'Ready'))
 
   const words = search.trim().toLowerCase()
   const current = TABS.find((t) => t.key === tab)
@@ -126,6 +127,7 @@ export default function AdminPayments() {
                       <td>{o.payment_method === 'COD' ? (o.delivery_option === 'Pickup' ? 'Cash on pickup' : 'Cash on delivery') : 'GCash'}</td>
                       <td className="admin-mono">
                         {o.payment_method === 'GCash' ? (o.gcash_reference || <span className="admin-muted">Not sent</span>) : '—'}
+                        {o.payment_rejected_at && o.payment_status === 'Unpaid' && <span className="admin-cell-sub admin-danger-text">Not verified: {o.payment_reject_reason}</span>}
                         {o.receipt_path && (
                           <button type="button" className="admin-link admin-cell-sub" onClick={async () => { const url = await signedUrl(RECEIPT_BUCKET, o.receipt_path).catch(() => ''); if (url) window.open(url, '_blank', 'noopener') }}>
                             Receipt photo ↗
@@ -134,7 +136,7 @@ export default function AdminPayments() {
                       </td>
                       <td>{peso(o.total_amount)}</td>
                       <td><Pill value={o.payment_status} /></td>
-                      <td>{tab === 'paid' ? (o.paid_at ? formatDateTime(o.paid_at) : <span className="admin-muted">Time not recorded</span>) : shortDate(o.order_date)}</td>
+                      <td>{tab === 'paid' ? (o.paid_at ? <>{formatDateTime(o.paid_at)}{o.payment_verified_by && <span className="admin-cell-sub">by {o.payment_verified_by === o.farmer_id ? 'the farmer' : people[o.payment_verified_by]?.full_name || 'an admin'}</span>}</> : <span className="admin-muted">Time not recorded</span>) : shortDate(o.order_date)}</td>
                       <td>
                         {o.order_status === 'Cancelled' ? <span className="admin-muted">Cancelled</span> : o.payment_status === 'Unpaid' ? (
                           <button type="button" className="admin-btn admin-btn--outline admin-btn--small" onClick={() => { setError(''); setAsking({ order: o, to: 'Paid' }) }}>Mark as paid</button>

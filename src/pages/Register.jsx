@@ -19,7 +19,7 @@ const ACCOUNT_TYPES = [
   {
     value: 'farmer',
     title: 'Farmer',
-    text: 'Sell your palay, mais, monggo and mani through eFarm. New farmer accounts are approved by an eFarm admin.',
+    text: 'Sell your palay, mais, monggo and mani through eFarm. New farmers upload a valid ID and are approved by an eFarm admin.',
     Icon: TractorIcon,
   },
   {
@@ -187,7 +187,7 @@ function RegisterForm({ role, onBack }) {
 
     // Email confirmation OFF: Supabase logs the new user in straight away
     if (data.session) {
-      navigate(isFarmer ? '/farmer' : '/account/setup', { replace: true }) // consumers: complete the profile next
+      navigate(isFarmer ? '/farmer/verify' : '/account/setup', { replace: true }) // consumers: complete the profile next
       return
     }
 
@@ -196,7 +196,7 @@ function RegisterForm({ role, onBack }) {
     setNotice({
       type: 'ok',
       text: isFarmer
-        ? `Almost done! We sent a confirmation link to ${form.email.trim()}. After you confirm, an eFarm admin will review your farmer account before you can sell.`
+        ? `Almost done! We sent a confirmation link to ${form.email.trim()}. After you confirm, log in and upload a valid government ID. An eFarm admin will review it before you can sell.`
         : `Almost done! We sent a confirmation link to ${form.email.trim()}. Open it to activate your account, then sign in. (Check Spam too.)`,
     })
   }

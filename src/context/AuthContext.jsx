@@ -79,7 +79,7 @@ export function useAuth() {
 export function homeFor(profile) {
   if (!profile) return '/'
   if (profile.user_role === 'admin') return '/admin'
-  if (profile.user_role === 'farmer') return '/farmer'
+  if (profile.user_role === 'farmer') return ['pending', 'rejected'].includes(profile.account_status) ? '/farmer/verify' : '/farmer'
   return '/products'
 }
 

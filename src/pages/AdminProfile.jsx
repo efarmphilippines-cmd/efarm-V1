@@ -10,6 +10,7 @@ import { FormField } from '../components/AddressFields'
 import FarmerAvatar from '../components/FarmerAvatar'
 import { SecuritySection } from './ConsumerAccount'
 import { STATUS_LABEL } from './Account'
+import PolicyEditor from '../components/admin/PolicyEditor'
 import '../components/ConsumerForms.css'
 import '../components/ConsumerPages.css'
 import '../components/FarmerPages.css'
@@ -170,7 +171,7 @@ export function AdminSettings() {
   const { profile } = useAuth()
   return (
     <div className="admin-page">
-      <PageHead title="Account Settings" subtitle="Your sign-in details and password." />
+      <PageHead title="Account Settings" subtitle="Your sign-in details and password, and the Cancellation Policy." />
       <div className="cf-page adm-cf">
         <section className="cf-card acc__card" aria-labelledby="ads-account">
           <div className="acc__head"><div><h2 id="ads-account">Account</h2></div></div>
@@ -183,6 +184,7 @@ export function AdminSettings() {
           <p className="cf-hint">Changing your password does not change your admin access.</p>
         </section>
         <SecuritySection profile={profile} />
+        <PolicyEditor />
       </div>
     </div>
   )

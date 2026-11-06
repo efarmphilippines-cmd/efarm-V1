@@ -103,6 +103,7 @@ export function farmerStats(orders, products) {
     soldOut: products.filter((p) => p.is_active && p.stock === 0).length,
     pending: count('Pending'),
     confirmed: count('Confirmed'),
+    ready: count('Ready'),
     completed: completed.length,
     cancelled: count('Cancelled'),
     sales: completed.reduce((sum, o) => sum + Number(o.total_amount), 0),

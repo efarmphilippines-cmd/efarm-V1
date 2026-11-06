@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { fetchOrder, fetchPeople, updateOrderStatus, orderNumber, formatDateTime, DELIVERY_LABEL, paymentLabel, STATUS_HINT } from '../lib/orders'
+import { fetchOrder, fetchPeople, cancelOrder, orderNumber, formatDateTime, DELIVERY_LABEL, paymentLabel, STATUS_HINT } from '../lib/orders'
 import { peso } from '../lib/pricing'
 import { mapLink } from '../lib/mapbox'
 import ConfirmDialog from '../components/ConfirmDialog'
+import { PaymentHistory } from '../components/PaymentReview'
 import { StatusBadge, PaymentBadge, GcashBox, RepurchaseButton, OrderTimeline } from '../components/OrderBits'
 import '../components/ConsumerForms.css'
 import '../components/ConsumerPages.css'
@@ -50,7 +51,7 @@ export default function OrderDetails() {
     setBusy(true)
     setNotice(null)
     try {
-      await updateOrderStatus(order.order_id, 'Cancelled')
+      await cancelOrder(order.order_id)
       setNotice({ type: 'ok', text: 'Your order was cancelled.' })
       await load()
     } catch (error) {
@@ -92,6 +93,7 @@ export default function OrderDetails() {
           <div className="od__status">
             <StatusBadge status={order.order_status} />
             <span className="od__hint">{STATUS_HINT[order.order_status]}</span>
+            {order.order_status === 'Cancelled' && order.cancel_reason && <span className="od__hint od__reason">Reason: {order.cancel_reason}</span>}
           </div>
         </header>
 
@@ -178,6 +180,7 @@ export default function OrderDetails() {
                 {order.gcash_reference && <div><dt>GCash reference</dt><dd>{order.gcash_reference}</dd></div>}
                 <div className="dp-rows__total"><dt>Total</dt><dd>{peso(order.total_amount)}</dd></div>
               </dl>
+              {order.payment_method === 'GCash' && <PaymentHistory order={order} viewer="buyer" />}
               {order.payment_status === 'Paid' && (
                 <Link to={`/orders/receipt?id=${order.order_id}`} className="cf-btn cf-btn--ghost od-receipt-link">View e-receipt{order.receipt_no ? ` (${order.receipt_no})` : ''}</Link>
               )}
@@ -188,6 +191,7 @@ export default function OrderDetails() {
                 )}
               </div>
               {order.order_status === 'Pending' && <p className="cf-hint">You can cancel until the farmer confirms the order.</p>}
+              <p className="cf-hint od-policy-link"><Link to={`/account/reports?new=1&order=${order.order_id}`}>Report a problem</Link> · <Link to="/policy/cancellation">Cancellation Policy</Link>{order.policy_version ? ` (you accepted version ${order.policy_version})` : ''}</p>
             </section>
           </aside>
         </div>

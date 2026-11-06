@@ -6,7 +6,7 @@ import { useAdminData } from '../components/admin/AdminLayout'
 import { PageHead, Panel, Pill, Pager, usePages, MoreMenu } from '../components/admin/AdminUi'
 import { TractorIcon, SearchIcon, DownloadIcon } from '../components/admin/AdminIcons'
 import FarmerAvatar from '../components/FarmerAvatar'
-import { setAccountStatus, ACCOUNT_LABEL } from '../lib/adminActions'
+import { ACCOUNT_LABEL } from '../lib/adminActions'
 import { toCsv, downloadText, todayManila, shortDate } from '../lib/adminReports'
 
 // Farmer Management (admins only). Approve or reject new farmer accounts; open an account for
@@ -19,7 +19,7 @@ export default function AdminFarmers() {
   const [search, setSearch] = useState('')
   const [location, setLocation] = useState('all')
   const [status, setStatus] = useState(ACCOUNT_LABEL[params.get('status')] ? params.get('status') : 'all')
-  const [busyId, setBusyId] = useState(null)
+  const busyId = null
   const [notice, setNotice] = useState(params.get('notice') ? { type: 'ok', text: params.get('notice') } : null)
   const [sort, setSort] = useState('pending')
   const [acting, setActing] = useState(null) // { person, action }
@@ -39,20 +39,6 @@ export default function AdminFarmers() {
     .sort(SORTS[sort])
   const pager = usePages(rows, 8, [search, location, status, sort].join('|'))
   const waiting = farmers.filter((f) => f.account_status === 'pending').length
-
-  async function change(farmer, next, question) {
-    if (question && !window.confirm(question)) return
-    setBusyId(farmer.user_id)
-    setNotice(null)
-    try {
-      await setAccountStatus(farmer.user_id, next)
-      await reload()
-      setNotice({ type: 'ok', text: `${farmer.full_name} is now ${ACCOUNT_LABEL[next].toLowerCase()}.` })
-    } catch (error) {
-      setNotice({ type: 'error', text: `Could not update ${farmer.full_name}: ${error.message}` })
-    }
-    setBusyId(null)
-  }
 
   function exportCsv() {
     const header = ['Name', 'Shop / farm', 'Location', 'Contact', 'Email', 'Years farming', 'Products', 'Status', 'Registered']
@@ -137,18 +123,14 @@ export default function AdminFarmers() {
                       <td>
                         <div className="admin-row-actions">
                           {f.account_status === 'pending' && (
-                            <>
-                              <button type="button" className="admin-btn admin-btn--green admin-btn--small" disabled={busy} onClick={() => change(f, 'active')}>Approve</button>
-                              <button type="button" className="admin-btn admin-btn--outline admin-btn--small" disabled={busy}
-                                onClick={() => change(f, 'rejected', `Reject ${f.full_name}'s farmer application?`)}>Reject</button>
-                            </>
+                            <Link to={`/admin/verification?open=${f.user_id}`} className="admin-btn admin-btn--green admin-btn--small">{f.id_submitted_at ? 'Review ID' : 'Waiting for ID'}</Link>
                           )}
                           <MoreMenu label={`Actions for ${f.full_name}`} items={[
                             { label: 'View account details', onClick: () => navigate(`/admin/accounts/view?id=${f.user_id}&role=farmer`) },
                             f.account_status === 'active' && { label: 'View public profile', onClick: () => navigate(`/farmers/view?id=${f.user_id}`) },
                             f.account_status === 'active' && { label: 'Add product for this farmer', onClick: () => navigate(`/admin/products?add=${f.user_id}`) },
                             count > 0 && { label: 'See their products', onClick: () => navigate(`/admin/products?q=${encodeURIComponent(f.full_name)}`) },
-                            f.account_status === 'rejected' && { label: 'Approve after all', disabled: busy, onClick: () => change(f, 'active') },
+                            f.account_status === 'rejected' && { label: 'Open verification', onClick: () => navigate(`/admin/verification?tab=rejected&open=${f.user_id}`) },
                             (f.account_status === 'active' || f.account_status === 'pending') && { label: 'Deactivate account…', onClick: () => setActing({ person: f, action: 'deactivate' }) },
                             f.account_status === 'suspended' && { label: 'Reactivate account…', onClick: () => setActing({ person: f, action: 'reactivate' }) },
                             f.account_status !== 'deleted' && { label: 'Delete account…', danger: true, onClick: () => setActing({ person: f, action: 'delete' }) },

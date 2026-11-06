@@ -26,6 +26,7 @@
 
 .cf-page .st--pending { background: #fbf1d6; color: #87600a; }
 .cf-page .st--confirmed { background: #e3eff5; color: #2a5e78; }
+.cf-page .st--ready { background: #e6f3ee; color: #1f6a52; }
 .cf-page .st--completed { background: #e3f1df; color: #2c6e33; }
 .cf-page .st--cancelled { background: #f1ebe9; color: #8b4a40; }
 

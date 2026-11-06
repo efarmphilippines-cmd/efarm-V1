@@ -5,7 +5,9 @@ import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
 import { useFarmers } from '../lib/useFarmers'
 import { fetchProductsByIds } from '../lib/products'
-import { placeOrder, DOOR_TO_DOOR } from '../lib/orders'
+import { placeOrder, DOOR_TO_DOOR, fetchSiteText } from '../lib/orders'
+import PolicyText from '../components/PolicyText'
+import './CancellationPolicy.css'
 import { peso } from '../lib/pricing'
 import { checkName, checkPhone, checkEmail } from '../lib/validate'
 import { addressFromProfile, addressToColumns, checkAddress, composeAddress, hasSavedAddress, legacyAddress, sameAddress } from '../lib/address'
@@ -34,6 +36,9 @@ export default function Checkout() {
   const { farmers: directory } = useFarmers()
 
   const [lines, setLines] = useState([])
+  const [policy, setPolicy] = useState(null)        // Cancellation Policy (SQL 14)
+  const [policyOk, setPolicyOk] = useState(false)
+  const [policyError, setPolicyError] = useState('')
   const [state, setState] = useState('loading')
   const [changes, setChanges] = useState([])
 
@@ -143,12 +148,21 @@ export default function Checkout() {
     return found
   }
 
+  useEffect(() => {
+    fetchSiteText().then(setPolicy).catch(() => setPolicy(false))
+  }, [])
+
   // Place Order: check the form first, then ask "Are you sure?" (nothing is sent yet)
   function handleSubmit(event) {
     event.preventDefault()
     const found = validate()
     setErrors(found)
     setSubmitError('')
+    setPolicyError(policyOk ? '' : 'Please read the Cancellation Policy and tick the box.')
+    if (Object.keys(found).length === 0 && !policyOk) {
+      document.getElementById('co-policy')?.focus()
+      return
+    }
     if (Object.keys(found).length > 0) {
       const first = Object.keys(found)[0]
       const id = first.startsWith('contact-') ? `co-${first}` : first === 'instructions' ? 'co-instructions' : first === 'pickupNote' ? 'co-pickup-note' : `co-addr-${first}`
@@ -179,12 +193,18 @@ export default function Checkout() {
         notes: doorToDoor ? '' : pickupNote.trim(),
         contact: { name: contact.name.trim(), number: contact.number.replace(/[\s-]/g, ''), email: contact.email.trim() },
         delivery: { address: composeAddress(address), pin, instructions: instructions.trim() },
+        policyVersion: policy?.version,
       })
       if (!Array.isArray(orderIds) || orderIds.length === 0) throw new Error('The order was not saved. Please try again.')
     } catch (error) {
       sendingRef.current = false
       setBusy(false)
       setSubmitError(`Your order was not placed. ${error.message || 'Please try again.'}`)
+      // The policy was changed by an admin meanwhile: show the new version and ask again
+      if ((error.message || '').includes('Cancellation Policy')) {
+        setPolicyOk(false)
+        fetchSiteText().then(setPolicy).catch(() => {})
+      }
       refresh(lines, true) // stock or prices may have changed; the form stays as it is
       return
     }
@@ -399,6 +419,26 @@ export default function Checkout() {
                 {doorToDoor && <div><dt>Map pin</dt><dd className="dp-rows__soft">{pin ? 'Confirmed' : 'Not confirmed'}</dd></div>}
                 <div className="dp-rows__total"><dt>Total Amount to Pay</dt><dd>{peso(subtotal)}</dd></div>
               </dl>
+              <div className={policyError ? 'dp-policy is-error' : 'dp-policy'}>
+                <p className="dp-policy__title">Cancellation Policy</p>
+                <ul>
+                  <li>You can cancel by yourself only while the order is <strong>Pending</strong>.</li>
+                  <li>After the farmer confirms, contact the farm to cancel.</li>
+                  <li>GCash refunds for cancelled paid orders are arranged with the farmer.</li>
+                </ul>
+                {policy ? (
+                  <details>
+                    <summary>Read the full policy</summary>
+                    <PolicyText body={policy.body} />
+                  </details>
+                ) : policy === false ? <p className="cf-error">The policy could not be loaded. <Link to="/policy/cancellation">Open it here</Link>.</p> : null}
+                <label className="dp-policy__check">
+                  <input id="co-policy" type="checkbox" checked={policyOk} disabled={!policy}
+                    onChange={(e) => { setPolicyOk(e.target.checked); if (e.target.checked) setPolicyError('') }} aria-invalid={Boolean(policyError)} />
+                  <span>I have read the <Link to="/policy/cancellation" target="_blank">Cancellation Policy</Link>.</span>
+                </label>
+                {policyError && <p className="cf-error">{policyError}</p>}
+              </div>
               {submitError && !confirmOpen && <p className="cf-note cf-note--error" role="alert">{submitError}</p>}
               <button type="submit" className="cf-btn cf-btn--primary dp-place" disabled={busy}>
                 {`Place Order${farms.length > 1 ? 's' : ''} · ${peso(subtotal)}`}
