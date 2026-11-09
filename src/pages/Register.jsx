@@ -109,6 +109,9 @@ function ChooseAccount({ chosen, onChoose, onContinue }) {
           </button>
         </div>
 
+        <p className="auth-privacy">
+          Read how eFarm handles your information in our <Link to="/privacy" target="_blank" rel="noopener">Privacy Policy</Link>.
+        </p>
         <p className="auth-switch">
           Already have an account? <Link to="/login">Sign in</Link>
         </p>
@@ -257,6 +260,9 @@ function RegisterForm({ role, onBack }) {
           </p>
         )}
 
+        <p className="auth-privacy">
+          Read how eFarm handles your information in our <Link to="/privacy" target="_blank" rel="noopener">Privacy Policy</Link>.
+        </p>
         <p className="auth-switch">
           Already have an account? <Link to="/login">Sign in</Link>
         </p>

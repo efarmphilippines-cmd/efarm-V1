@@ -5,7 +5,7 @@ import { fetchAdminData } from '../../lib/adminReports'
 import FarmerAvatar from '../FarmerAvatar'
 import NotificationBell from '../NotificationBell'
 import {
-  HomeIcon, BellIcon, AlertIcon, PesoIcon, CartIcon, LeafIcon, TractorIcon, UserIcon, BoxIcon, ChartIcon, ShieldIcon, TagIcon,
+  HomeIcon, BellIcon, MailIcon, AlertIcon, PesoIcon, CartIcon, LeafIcon, TractorIcon, UserIcon, BoxIcon, ChartIcon, ShieldIcon, TagIcon,
   SearchIcon, ChevronDown, GlobeIcon, LogOutIcon, MenuIcon, CardIcon, LockIcon, UsersIcon, StarIcon, RefundIcon } from './AdminIcons'
 import './Admin.css'
 import './AdminTheme.css'
@@ -21,6 +21,7 @@ const MENU = [
   { group: 'Overview', items: [
     { to: '/admin', label: 'Dashboard', icon: HomeIcon, end: true },
     { to: '/admin/notifications', label: 'Notifications', icon: BellIcon },
+    { to: '/admin/emails', label: 'Order Emails', icon: MailIcon },
   ] },
   { group: 'Accounts', items: [
     { to: '/admin/farmers', label: 'Farmers', icon: TractorIcon, also: ['/admin/accounts/view?role=farmer'] },

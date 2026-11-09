@@ -32,6 +32,7 @@ export default function ConsumerAccount() {
         <PersonalSection profile={profile} />
         <AddressSection profile={profile} />
         <SecuritySection profile={profile} />
+        <p className="acc__privacy">How we use and protect your information: <Link to="/privacy">Privacy Policy</Link></p>
       </div>
     </div>
   )

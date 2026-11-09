@@ -1164,3 +1164,16 @@
   background: #fdf3df;
   color: #7a560c;
 }
+
+/* link to the Privacy Policy at the end of My Account / My Profile (v36) */
+.cf-page .acc__privacy {
+  margin: 4px 0 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--cf-ink-2, #4a574c);
+}
+
+.cf-page .acc__privacy a {
+  color: #2c6e33;
+  font-weight: 600;
+}

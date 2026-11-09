@@ -69,6 +69,7 @@ export default function FarmerAccount() {
 
         <CropsSection />
         <GcashSection />
+        <p className="acc__privacy">How we use and protect your information, including your valid ID and GCash details: <Link to="/privacy">Privacy Policy</Link></p>
       </div>
     </div>
   )

@@ -1597,3 +1597,8 @@
 .apv-zoom__x { position: absolute; top: 16px; right: 20px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: #fff; font-size: 22px; cursor: pointer; }
 @media (max-width: 1180px) { .apv__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .apv__actions { grid-column: 1 / -1; position: static; } }
 @media (max-width: 760px) { .apv__grid { grid-template-columns: minmax(0, 1fr); } .apv__facts div { grid-template-columns: 110px minmax(0, 1fr); } }
+
+/* Order Emails (v36) */
+.aem-table td { vertical-align: top; }
+.aem-error { color: #9b3b2f; max-width: 280px; overflow-wrap: anywhere; }
+.aem-foot { margin: 12px 0 0; font-size: 12.5px; }

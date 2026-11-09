@@ -97,7 +97,7 @@ export default function Footer() {
           <p className="site-footer__legal">
             <span>Terms &amp; Conditions</span>
             <span aria-hidden="true">·</span>
-            <span>Privacy Policy</span>
+            <Link to="/privacy" className="site-footer__legal-link">Privacy Policy</Link>
           </p>
         </div>
       </div>
