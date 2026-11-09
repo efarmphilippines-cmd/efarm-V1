@@ -176,6 +176,9 @@ export default function MyOrders() {
                     </div>
 
                     <GcashBox order={order} farmer={farmer} onChanged={load} compact />
+                    {order.payment_due_at && order.payment_method === 'GCash' && order.payment_status !== 'Paid' && (!order.gcash_reference || order.payment_rejected_at) && ['Pending', 'Confirmed', 'Ready', 'OutForDelivery'].includes(order.order_status) && (
+                      <p className="cf-hint oh-card__hint oh-card__hint--due">Pay by {formatDateTime(order.payment_due_at)}, or the order is cancelled automatically.</p>
+                    )}
                     {rateMe && (
                       <p className="cf-hint oh-card__hint oh-card__hint--rate">How was your order? Rate the products to help other buyers and the farmer.</p>
                     )}

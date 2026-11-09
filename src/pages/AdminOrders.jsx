@@ -10,6 +10,8 @@ import { itemsText } from './AdminDashboard'
 import { signedUrl, RECEIPT_BUCKET } from '../lib/payments'
 import { PaymentHistory } from '../components/PaymentReview'
 import '../components/PaymentBox.css'
+import ConfirmDialog from '../components/ConfirmDialog'
+import { useCancellationRules, cancelWithRefund, checkRefundRecord } from '../lib/cancellations'
 
 // Orders (admins only; Figma: efarm_orders_dashboard_new 1): records management for every order.
 // Filters, details, CSV export and printing. Admins can also step in on an order
@@ -25,6 +27,8 @@ export default function AdminOrders() {
   const [search, setSearch] = useState(params.get('q') ?? '')
   const [openId, setOpenId] = useState(Number(params.get('open')) || null)
   const [busyId, setBusyId] = useState(null)
+  const rules = useCancellationRules()
+  const [refunding, setRefunding] = useState(null) // paid order to cancel with a refund record (SQL 19)
   const [notice, setNotice] = useState(null)
 
   const { orders, people } = data
@@ -104,7 +108,8 @@ export default function AdminOrders() {
       o.order_status === 'HandedOver' && { label: 'Close as completed', disabled: busy, onClick: () => run(o, () => updateOrderStatus(o.order_id, 'Completed'), `Close ${n} as completed without the buyer's confirmation? Use this only after checking with both sides.`) },
       o.order_status !== 'Cancelled' && o.payment_status === 'Unpaid' && { label: 'Mark as paid', disabled: busy, onClick: () => run(o, () => setPaymentStatus(o.order_id, 'Paid'), `Did the farmer confirm receiving ${peso(o.total_amount)} for ${n}?`) },
       o.order_status !== 'Cancelled' && o.payment_status === 'Paid' && { label: 'Undo paid', disabled: busy, onClick: () => run(o, () => setPaymentStatus(o.order_id, 'Unpaid'), `Change ${n} back to Unpaid?`) },
-      open && { label: 'Cancel order', disabled: busy, onClick: () => run(o, () => updateOrderStatus(o.order_id, 'Cancelled'), `Cancel ${n}? The stock will be put back.${o.payment_status === 'Paid' ? ' This order is marked Paid, so the farmer must return the money to the buyer.' : ''}`) },
+      open && rules.active && o.payment_status === 'Paid' && { label: 'Cancel with refund…', disabled: busy, onClick: () => setRefunding(o) },
+      open && !(rules.active && o.payment_status === 'Paid') && { label: 'Cancel order', disabled: busy, onClick: () => run(o, () => updateOrderStatus(o.order_id, 'Cancelled'), `Cancel ${n}? The stock will be put back.${o.payment_status === 'Paid' ? ' This order is marked Paid, so the farmer must return the money to the buyer.' : ''}`) },
     ]
   }
 
@@ -219,6 +224,9 @@ export default function AdminOrders() {
                                 {o.payment_method === 'GCash' && <p>GCash reference: {o.gcash_reference || 'not entered yet'}{o.payment_submitted_at ? ` · sent ${formatDateTime(o.payment_submitted_at)}` : ''}</p>}
                                 {o.payment_rejected_at && o.payment_status === 'Unpaid' && <p className="admin-danger-text">Not verified: {o.payment_reject_reason}</p>}
                                 {o.payment_status === 'Paid' && <p>Paid {o.paid_at ? formatDateTime(o.paid_at) : ''}{o.payment_verified_by ? ` · verified by ${o.payment_verified_by === o.farmer_id ? 'the farmer' : people[o.payment_verified_by]?.full_name || 'an admin'}` : ''}</p>}
+                                {o.refund_reference && <p>Refund recorded: {peso(o.refund_amount)} · ref {o.refund_reference}{o.refund_recorded_at ? ` · ${formatDateTime(o.refund_recorded_at)}` : ''}</p>}
+                                {o.payment_due_at && o.payment_status === 'Unpaid' && o.order_status !== 'Cancelled' && <p>GCash payment deadline: {formatDateTime(o.payment_due_at)}</p>}
+                                {o.auto_cancelled && <p>Cancelled automatically (no payment details by the deadline)</p>}
                                 {o.notes && <p>Note: “{o.notes}”</p>}
                               </div>
                             </div>
@@ -238,7 +246,41 @@ export default function AdminOrders() {
         )}
         <Pager pager={pager} noun="orders" />
       </Panel>
+      <RefundCancel order={refunding} onClose={() => setRefunding(null)} onDone={async (text) => { setRefunding(null); setNotice({ type: 'ok', text }); await reload() }} />
     </div>
+  )
+}
+
+// Cancel a PAID order together with the refund record (only while the SQL 19 rules are on)
+function RefundCancel({ order, onClose, onDone }) {
+  const [reason, setReason] = useState('')
+  const [amount, setAmount] = useState('')
+  const [reference, setReference] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  useEffect(() => { if (order) { setReason(''); setAmount(Number(order.total_amount).toFixed(2)); setReference(''); setError('') } }, [order])
+  async function go() {
+    const found = checkRefundRecord({ amount, reference }, order.total_amount)
+    if (reason.trim().length < 3) return setError('Give the buyer a reason.')
+    if (Object.keys(found).length) return setError(Object.values(found)[0])
+    setBusy(true); setError('')
+    try {
+      await cancelWithRefund(order.order_id, { reason, amount, reference })
+      onDone(`${orderNumber(order.order_id)} was cancelled with a refund record. The buyer and the farmer were notified.`)
+    } catch (err) {
+      setError(err.message)
+    }
+    setBusy(false)
+    return undefined
+  }
+  return (
+    <ConfirmDialog open={Boolean(order)} busy={busy} error={error} tone="danger" title="Cancel this paid order?"
+      text={order ? `${orderNumber(order.order_id)} · ${peso(order.total_amount)} is already paid. Record the refund the farmer sent back to the buyer.` : ''}
+      confirmLabel="Cancel with refund" busyLabel="Saving…" cancelLabel="Go back" onConfirm={go} onCancel={() => !busy && onClose()}>
+      <div className="cf-field"><label htmlFor="arc-reason">Reason for the buyer</label><input id="arc-reason" value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} /></div>
+      <div className="cf-field"><label htmlFor="arc-amount">Amount returned (₱)</label><input id="arc-amount" type="number" min="0" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} /></div>
+      <div className="cf-field"><label htmlFor="arc-ref">Refund reference</label><input id="arc-ref" value={reference} maxLength={60} placeholder="e.g. GCash reference of the refund" onChange={(e) => setReference(e.target.value)} /></div>
+    </ConfirmDialog>
   )
 }
 

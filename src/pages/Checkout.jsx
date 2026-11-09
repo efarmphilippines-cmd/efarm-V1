@@ -6,6 +6,7 @@ import { useCart } from '../context/CartContext'
 import { useFarmers } from '../lib/useFarmers'
 import { fetchProductsByIds } from '../lib/products'
 import { placeOrder, DOOR_TO_DOOR, fetchSiteText } from '../lib/orders'
+import { useCancellationRules } from '../lib/cancellations'
 import PolicyText from '../components/PolicyText'
 import './CancellationPolicy.css'
 import { peso } from '../lib/pricing'
@@ -37,6 +38,7 @@ export default function Checkout() {
 
   const [lines, setLines] = useState([])
   const [policy, setPolicy] = useState(null)        // Cancellation Policy (SQL 14)
+  const rules = useCancellationRules()              // SQL 19: new rules only after an admin published them
   const [policyOk, setPolicyOk] = useState(false)
   const [policyError, setPolicyError] = useState('')
   const [state, setState] = useState('loading')
@@ -423,8 +425,18 @@ export default function Checkout() {
                 <p className="dp-policy__title">Cancellation Policy</p>
                 <ul>
                   <li>You can cancel by yourself only while the order is <strong>Pending</strong>.</li>
-                  <li>After the farmer confirms, contact the farm to cancel.</li>
-                  <li>GCash refunds for cancelled paid orders are arranged with the farmer.</li>
+                  {rules.active ? (
+                    <>
+                      <li>After the farmer confirms, use <strong>Request cancellation</strong>; the farmer approves or declines.</li>
+                      <li>GCash: send your payment details within <strong>3 days</strong>, or the order is cancelled automatically.</li>
+                      <li>Refunds for cancelled paid orders come from the farmer and are recorded on the order.</li>
+                    </>
+                  ) : (
+                    <>
+                      <li>After the farmer confirms, contact the farm to cancel.</li>
+                      <li>GCash refunds for cancelled paid orders are arranged with the farmer.</li>
+                    </>
+                  )}
                 </ul>
                 {policy ? (
                   <details>

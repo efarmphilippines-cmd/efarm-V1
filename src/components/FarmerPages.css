@@ -1504,3 +1504,46 @@
   margin-top: 1px;
   accent-color: var(--btn-primary);
 }
+
+/* v35: buyer's cancellation request + refund record */
+.fo-request {
+  display: grid;
+  gap: 8px;
+  flex-basis: 100%;
+  padding: 12px 14px;
+  border: 1px solid rgba(224, 165, 38, 0.4);
+  border-radius: 12px;
+  background: #fdf6e3;
+  font-size: 13.5px;
+}
+
+.fo-request p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.fo-request__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.fo-refund {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--cf-border, rgba(74, 110, 66, 0.16));
+  border-radius: 12px;
+  background: rgba(244, 248, 240, 0.9);
+}
+
+.fo-refund legend {
+  padding: 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.fo-refund .cf-field {
+  margin: 0;
+}

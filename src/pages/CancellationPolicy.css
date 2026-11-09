@@ -105,3 +105,53 @@
   line-height: 1.5;
   resize: vertical;
 }
+
+/* Admin › New cancellation rules (SQL 19) */
+.adm-rules {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #e6ece1;
+}
+
+.adm-rules__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.adm-rules__head h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.adm-rules__state {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #eef0eb;
+  color: #4a574c;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.adm-rules__state.is-on {
+  background: #e2f1dc;
+  color: #24572a;
+}
+
+.adm-rules .cf-hint,
+.adm-rules .cf-note {
+  margin: 0;
+}
+
+.adm-rules textarea {
+  width: 100%;
+  min-height: 280px;
+  padding: 10px 12px;
+  border: 1px solid var(--cf-border-strong, rgba(74, 110, 66, 0.28));
+  border-radius: 10px;
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 1.55;
+}

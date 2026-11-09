@@ -11,6 +11,7 @@ const ORDER_COLUMNS =
   'payment_verified_by, payment_rejected_at, payment_reject_reason, cancel_reason, ' + // needs 12_payment_review_notifications.sql
   'ready_at, policy_version, ' + // needs 14_pickup_ready_policy.sql
   'out_for_delivery_at, handed_over_at, handed_over_by, received_at, auto_completed, ' + // needs 16_order_tracking.sql
+  'payment_due_at, auto_cancelled, refund_amount, refund_reference, refund_recorded_at, ' + // needs 19_cancellation_rules.sql
   'order_items ( order_item_id, product_id, quantity, unit_price, subtotal, products ( product_name, unit, image_url ) )'
 
 // How each delivery option is shown. The database keeps the stored value 'Farmer delivery'

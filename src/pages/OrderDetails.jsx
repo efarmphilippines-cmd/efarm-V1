@@ -8,6 +8,7 @@ import { PaymentHistory } from '../components/PaymentReview'
 import { fetchMyReviews } from '../lib/reviews'
 import { fetchRefunds, refundEligibility, refundNumber } from '../lib/refunds'
 import { RefundStatus } from '../components/RefundBits'
+import { useCancellationRules, fetchCancelRequests, requestCancellation, CAN_REQUEST } from '../lib/cancellations'
 import { useAuth } from '../context/AuthContext'
 import { StatusBadge, PaymentBadge, GcashBox, RepurchaseButton, OrderTimeline } from '../components/OrderBits'
 import '../components/ConsumerForms.css'
@@ -34,6 +35,11 @@ export default function OrderDetails() {
   const [refunds, setRefunds] = useState([])
   const { profile } = useAuth()
   const navigate = useNavigate()
+  const rules = useCancellationRules()
+  const [cancelReqs, setCancelReqs] = useState([])
+  const [asking, setAsking] = useState(false) // "Request cancellation" dialog
+  const [askReason, setAskReason] = useState('')
+  const [askError, setAskError] = useState('')
 
   const load = useCallback(async () => {
     if (!Number.isInteger(id) || id <= 0) {
@@ -53,6 +59,7 @@ export default function OrderDetails() {
       ])
       setReviewedIds(mine ? new Set(mine.map((r) => r.order_item_id)) : null)
       setRefunds(asked.filter((r) => r.order_id === row.order_id))
+      setCancelReqs(await fetchCancelRequests(row.order_id).catch(() => []))
       setOrder(row)
       setFarmer(people[row.farmer_id] ?? null)
       setState('ready')
@@ -108,6 +115,23 @@ export default function OrderDetails() {
     )
   }
 
+  async function askCancel() {
+    if (askReason.trim().length < 5) return setAskError('Tell the farmer why (at least 5 characters).')
+    setBusy(true)
+    setAskError('')
+    try {
+      await requestCancellation(order.order_id, askReason)
+      setAsking(false)
+      setAskReason('')
+      setNotice({ type: 'ok', text: 'Your cancellation request was sent to the farmer. You will be notified of the answer.' })
+      await load()
+    } catch (error) {
+      setAskError(error.message)
+    }
+    setBusy(false)
+    return undefined
+  }
+
   // older review links (…&focus=reviews) now open the Rate Products page
   if (searchParams.get('focus') === 'reviews') return <Navigate to={`/orders/rate?id=${order.order_id}`} replace />
 
@@ -118,6 +142,11 @@ export default function OrderDetails() {
   const toRate = status === 'Completed' && reviewedIds && order.order_items.some((i) => !reviewedIds.has(i.order_item_id))
   const refundCan = refundEligibility(order, refunds)
   const lastRefund = refunds[0]
+  const pendingCancel = cancelReqs.find((r) => r.status === 'Pending')
+  const lastCancel = cancelReqs[0]
+  const canAskCancel = rules.active && CAN_REQUEST.includes(status) && !pendingCancel
+  const awaitingCheck = order.gcash_reference && !order.payment_rejected_at
+  const showDeadline = order.payment_due_at && unpaid && order.payment_method === 'GCash' && !['Cancelled', 'Completed', 'HandedOver'].includes(status)
   const doorToDoor = order.delivery_option === 'Farmer delivery'
   const subtotal = order.order_items.reduce((sum, i) => sum + Number(i.subtotal), 0)
 
@@ -155,8 +184,17 @@ export default function OrderDetails() {
                   ? `${farmName} marked your order as ${handName}. Your payment is not recorded yet; you can confirm receipt after the farmer records it.`
                   : `${farmName} marked your order as ${handName}${order.handed_over_at ? ` on ${formatDateTime(order.handed_over_at)}` : ''}. Please check your products, then confirm.`)}
                 {status === 'Completed' && (toRate ? 'Thank you for confirming. How were the products? Your rating helps other buyers and the farmer.' : 'This order is completed. Thank you for supporting local farmers!')}
-                {status === 'Cancelled' && 'This order was cancelled.'}
+                {status === 'Cancelled' && (order.auto_cancelled ? 'This order was cancelled automatically because no GCash payment details arrived by the deadline.' : 'This order was cancelled.')}
               </p>
+              {showDeadline && (
+                <p className={awaitingCheck ? 'od-next__deadline' : 'od-next__deadline is-due'}>
+                  {awaitingCheck
+                    ? 'The farmer is checking your payment details. Your order is not cancelled automatically while they check.'
+                    : `Send your GCash payment details by ${formatDateTime(order.payment_due_at)}, or the order is cancelled automatically.`}
+                </p>
+              )}
+              {pendingCancel && <p className="od-next__deadline">You asked to cancel this order on {formatDateTime(pendingCancel.created_at)}. Waiting for the farmer’s answer.</p>}
+              {!pendingCancel && lastCancel?.status === 'Declined' && CAN_REQUEST.includes(status) && <p className="od-next__deadline">Your cancellation request was declined: {lastCancel.reply}</p>}
               <div className="od-next__actions">
                 {status === 'HandedOver' && (
                   <button type="button" className="cf-btn cf-btn--primary" disabled={unpaid} onClick={() => { setReceiveError(''); setReceiveOpen(true) }}>Order Received</button>
@@ -166,6 +204,7 @@ export default function OrderDetails() {
                 {refundCan.ok && <Link to={`/orders/refund?id=${order.order_id}`} className="cf-btn cf-btn--ghost">Request a Refund</Link>}
                 {lastRefund && <Link to={`/account/refunds?open=${lastRefund.refund_id}`} className="cf-btn cf-btn--ghost od-next__refund">View Refund Request <span>{refundNumber(lastRefund.refund_id)}</span> <RefundStatus status={lastRefund.status} /></Link>}
                 {status === 'Pending' && <button type="button" className="cf-btn cf-btn--ghost od-actions__cancel" onClick={() => setCancelOpen(true)}>Cancel order</button>}
+                {canAskCancel && <button type="button" className="cf-btn cf-btn--ghost od-actions__cancel" onClick={() => { setAskError(''); setAsking(true) }}>Request cancellation</button>}
                 <RepurchaseButton order={order} />
               </div>
             </section>
@@ -256,6 +295,7 @@ export default function OrderDetails() {
                 <div><dt>Payment status</dt><dd><PaymentBadge status={order.payment_status} order={order} /></dd></div>
                 {order.payment_method === 'GCash' && <div><dt>Payment reference</dt><dd>{order.gcash_reference || <span className="dp-rows__soft">Not sent yet</span>}</dd></div>}
                 <div className="dp-rows__total"><dt>Total</dt><dd>{peso(order.total_amount)}</dd></div>
+                {order.refund_reference && <div className="od-refund-row"><dt>Refund recorded</dt><dd>{peso(order.refund_amount)} · ref {order.refund_reference}</dd></div>}
               </dl>
               {order.payment_method === 'GCash' && <PaymentHistory order={order} viewer="buyer" />}
               {order.payment_status === 'Paid' && (
@@ -279,6 +319,23 @@ export default function OrderDetails() {
         onCancel={() => !busy && setReceiveOpen(false)}
       >
         <p className="oh-dialog-note">Order {orderNumber(order.order_id)}. If something is missing, choose Cancel and use “Request a Refund” instead.</p>
+      </ConfirmDialog>
+      <ConfirmDialog
+        open={asking}
+        busy={busy}
+        error={askError}
+        title="Ask the farmer to cancel this order?"
+        text={`The farmer of ${orderNumber(order.order_id)} will approve or decline your request.${order.payment_status === 'Paid' ? ' If it is approved, the farmer returns your payment and records the refund.' : ''}`}
+        confirmLabel="Send request"
+        busyLabel="Sending…"
+        cancelLabel="Keep order"
+        onConfirm={askCancel}
+        onCancel={() => !busy && setAsking(false)}
+      >
+        <div className="cf-field">
+          <label htmlFor="od-cancel-reason">Why do you want to cancel?</label>
+          <textarea id="od-cancel-reason" rows={3} maxLength={300} value={askReason} onChange={(e) => { setAskReason(e.target.value); setAskError('') }} placeholder="e.g. I will not be home this week" />
+        </div>
       </ConfirmDialog>
       <ConfirmDialog
         open={cancelOpen}

@@ -1136,3 +1136,31 @@
     order: 0;
   }
 }
+
+/* v35: payment deadline + cancellation request lines */
+.od-next__deadline {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(240, 247, 250, 0.9);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #2a5e78;
+}
+
+.od-next__deadline.is-due {
+  background: #fdf3df;
+  color: #7a560c;
+}
+
+.od-refund-row dd {
+  color: #24572a;
+  font-weight: 600;
+}
+
+.oh-card__hint--due {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #fdf3df;
+  color: #7a560c;
+}

@@ -231,6 +231,14 @@ const KIND = {
   refund_update: { title: 'Refund request update', icon: 'check' },
   refund_submitted: { title: 'New refund request', icon: 'x' },
   refund_farmer_response: { title: 'Farmer responded to a refund request', icon: 'check' },
+  // SQL 19
+  cancel_request: { title: 'Cancellation request', icon: 'x' },
+  cancel_request_decided: { title: 'Cancellation request answered', icon: 'check' },
+  refund_recorded: { title: 'Refund recorded', icon: 'check' },
+  payment_reminder: { title: 'Payment reminder', icon: 'x' },
+  cancel_request_waiting: { title: 'Cancellation request waiting 48h', icon: 'x' },
+  payment_check_waiting: { title: 'Payment unchecked for 48h', icon: 'x' },
+  payment_overdue: { title: 'Payment check overdue', icon: 'x' },
 }
 
 function CartIcon() {

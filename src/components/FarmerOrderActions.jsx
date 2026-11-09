@@ -1,14 +1,17 @@
-import { useState } from 'react'
-import { updateOrderStatus, setPaymentStatus, cancelOrder, orderNumber } from '../lib/orders'
+import { useCallback, useEffect, useState } from 'react'
+import { updateOrderStatus, setPaymentStatus, cancelOrder, orderNumber, formatDateTime } from '../lib/orders'
 import { peso } from '../lib/pricing'
 import ConfirmDialog from './ConfirmDialog'
 import { sendReceipt, rejectPayment, checkRejectReason } from '../lib/payments'
+import { useCancellationRules, fetchCancelRequests, decideCancellation, cancelWithRefund, checkRefundRecord } from '../lib/cancellations'
 
 // The farmer's order buttons (order tracking, SQL 16):
 //   Pending   → Confirm order, Cancel order
 //   Confirmed → Ready for pick-up (pick-up) | Out for delivery (delivery), "Already picked up / delivered? Record it", Cancel order
 //   Ready / Out for delivery → Mark picked up | Mark delivered, Cancel order
 //   Delivered / picked up → waits for the buyer to confirm (the farmer cannot set Completed)
+//   SQL 19 (only while the new cancellation rules are on): Approve / Decline the buyer's cancellation
+//   request; a PAID order is cancelled only with a refund record (amount + reference).
 //   not cancelled + Unpaid → Mark as paid (after receiving the cash / checking GCash) · Paid → Undo paid
 // The database checks every move again (update_order_status / set_payment_status), so a button
 // can never do more than the farmer is allowed to.
@@ -18,6 +21,14 @@ export default function FarmerOrderActions({ order, onResult, onChanged }) {
   const [busy, setBusy] = useState(false)
   const [reason, setReason] = useState('')
   const [reasonError, setReasonError] = useState('')
+  const rules = useCancellationRules()
+  const [requests, setRequests] = useState([])
+  const [refund, setRefund] = useState({ amount: '', reference: '' })
+  const [refundErrors, setRefundErrors] = useState({})
+  const loadRequests = useCallback(() => fetchCancelRequests(order.order_id).then(setRequests).catch(() => setRequests([])), [order.order_id])
+  useEffect(() => { loadRequests() }, [loadRequests, order.order_status])
+  const pendingReq = requests.find((r) => r.status === 'Pending')
+  const needsRefund = rules.active && order.payment_status === 'Paid'
   const no = orderNumber(order.order_id)
   const cancelled = order.order_status === 'Cancelled'
   const open = ['Pending', 'Confirmed', 'Ready', 'OutForDelivery'].includes(order.order_status)
@@ -57,9 +68,34 @@ export default function FarmerOrderActions({ order, onResult, onChanged }) {
       title: 'Change the payment back to Unpaid?', text: 'Use this only if it was marked as paid by mistake.', label: 'Yes, change to Unpaid', busyLabel: 'Saving…',
     },
     cancel: {
-      run: () => cancelOrder(order.order_id, reason), done: `Order ${no} was cancelled and the stock was put back. The buyer was notified.`,
-      title: 'Cancel this order?', text: `${no} will be cancelled and the stock will be put back. This cannot be undone.`, label: 'Yes, cancel order', busyLabel: 'Cancelling…',
-      reason: { label: 'Reason for the buyer (optional)', placeholder: 'e.g. Sold out after the typhoon', required: false },
+      run: () => (needsRefund ? cancelWithRefund(order.order_id, { reason, ...refund }) : cancelOrder(order.order_id, reason)),
+      done: `Order ${no} was cancelled and the stock was put back.${needsRefund ? ' The refund was recorded.' : ''} The buyer was notified.`,
+      title: 'Cancel this order?',
+      text: needsRefund
+        ? `${no} is already paid. Return the money to the buyer first, then record the refund here. The order is cancelled and the stock put back.`
+        : `${no} will be cancelled and the stock will be put back. This cannot be undone.`,
+      label: 'Yes, cancel order', busyLabel: 'Cancelling…',
+      reason: { label: needsRefund ? 'Reason for the buyer' : 'Reason for the buyer (optional)', placeholder: 'e.g. Sold out after the typhoon', required: needsRefund, min: 3 },
+      refund: needsRefund,
+    },
+    approveReq: {
+      run: () => decideCancellation(pendingReq.request_id, { approve: true, reply: reason, ...(needsRefund ? refund : {}) }),
+      done: `The cancellation of ${no} was approved.${needsRefund ? ' The refund was recorded.' : ''} The buyer was notified.`,
+      title: 'Approve the cancellation?',
+      text: needsRefund
+        ? `${no} is already paid. Return the money to the buyer first, then record the refund here. The order is cancelled and the stock put back.`
+        : `${no} will be cancelled and the stock will be put back.`,
+      label: 'Yes, approve', busyLabel: 'Saving…',
+      reason: { label: 'Message to the buyer (optional)', placeholder: 'e.g. No problem, see you next time', required: false },
+      refund: needsRefund,
+    },
+    declineReq: {
+      run: () => decideCancellation(pendingReq.request_id, { approve: false, reply: reason }),
+      done: `You declined the cancellation request for ${no}. The buyer was told why.`,
+      title: 'Decline the cancellation request?',
+      text: `${no} stays active. Tell the buyer why (for example, it is already packed or on the way).`,
+      label: 'Decline request', busyLabel: 'Saving…',
+      reason: { label: 'Why are you declining?', placeholder: 'e.g. Already packed and on the way to the pick-up point', required: true, min: 5 },
     },
     reject: {
       run: () => rejectPayment(order.order_id, reason), done: `The payment for ${no} was marked as not verified. The buyer was asked to check and send the details again.`,
@@ -72,9 +108,15 @@ export default function FarmerOrderActions({ order, onResult, onChanged }) {
 
   async function run(key) {
     if (actions[key].reason?.required) {
-      const problem = checkRejectReason(reason)
+      const problem = key === 'reject' ? checkRejectReason(reason)
+        : reason.trim().length < (actions[key].reason.min || 5) ? 'Please write a short reason for the buyer.' : ''
       setReasonError(problem)
       if (problem) return
+    }
+    if (actions[key].refund) {
+      const found = checkRefundRecord(refund, order.total_amount)
+      setRefundErrors(found)
+      if (Object.keys(found).length) return
     }
     setBusy(true)
     try {
@@ -90,6 +132,7 @@ export default function FarmerOrderActions({ order, onResult, onChanged }) {
       onResult?.({ type: 'ok', text })
       setAsking(null)
       setReason('')
+      await loadRequests()
       await onChanged?.()
     } catch (error) {
       onResult?.({ type: 'error', text: error.message })
@@ -99,12 +142,21 @@ export default function FarmerOrderActions({ order, onResult, onChanged }) {
   }
 
   const ask = asking ? actions[asking] : null
-  const open_ = (key) => { setReason(''); setReasonError(''); setCashToo(false); setAsking(key) }
+  const open_ = (key) => { setReason(''); setReasonError(''); setCashToo(false); setRefund({ amount: String(Number(order.total_amount).toFixed(2)), reference: '' }); setRefundErrors({}); setAsking(key) }
   const cashAtHandover = order.payment_method === 'COD' && order.payment_status === 'Unpaid'
   const canReject = !cancelled && order.payment_method === 'GCash' && order.payment_status === 'Unpaid' && order.gcash_reference && !order.payment_rejected_at
 
   return (
     <>
+      {pendingReq && open && (
+        <div className="fo-request" role="status">
+          <p><strong>The buyer asked to cancel</strong> on {formatDateTime(pendingReq.created_at)}: “{pendingReq.reason}”</p>
+          <div className="fo-request__actions">
+            <button type="button" className="cf-btn cf-btn--primary fo-btn" disabled={busy} onClick={() => open_('approveReq')}>Approve cancellation</button>
+            <button type="button" className="cf-btn cf-btn--ghost fo-btn" disabled={busy} onClick={() => open_('declineReq')}>Decline</button>
+          </div>
+        </div>
+      )}
       {order.order_status === 'Pending' && (
         <button type="button" className="cf-btn cf-btn--primary fo-btn" disabled={busy} onClick={() => run('confirm')}>Confirm order</button>
       )}
@@ -145,7 +197,7 @@ export default function FarmerOrderActions({ order, onResult, onChanged }) {
         confirmLabel={ask?.label ?? 'Yes'}
         busyLabel={ask?.busyLabel ?? 'Saving…'}
         cancelLabel="Go back"
-        tone={asking === 'reject' || asking === 'cancel' ? 'danger' : undefined}
+        tone={asking === 'reject' || asking === 'cancel' || asking === 'declineReq' ? 'danger' : undefined}
         onConfirm={() => run(asking)}
         onCancel={() => !busy && setAsking(null)}
       >
@@ -162,6 +214,23 @@ export default function FarmerOrderActions({ order, onResult, onChanged }) {
               aria-invalid={Boolean(reasonError)} onChange={(e) => { setReason(e.target.value); setReasonError('') }} />
             {reasonError && <p className="cf-error">{reasonError}</p>}
           </div>
+        )}
+        {ask?.refund && (
+          <fieldset className="fo-refund">
+            <legend>Refund record</legend>
+            <div className="cf-field">
+              <label htmlFor="fo-refund-amount">Amount returned to the buyer (₱)</label>
+              <input id="fo-refund-amount" type="number" min="0" step="0.01" value={refund.amount} aria-invalid={Boolean(refundErrors.amount)}
+                onChange={(e) => { setRefund((r) => ({ ...r, amount: e.target.value })); setRefundErrors((x) => ({ ...x, amount: '' })) }} />
+              {refundErrors.amount && <p className="cf-error">{refundErrors.amount}</p>}
+            </div>
+            <div className="cf-field">
+              <label htmlFor="fo-refund-ref">GCash reference of the refund, or how the cash was returned</label>
+              <input id="fo-refund-ref" maxLength={60} value={refund.reference} placeholder="e.g. 7012345678901 or Cash returned on 12 Nov" aria-invalid={Boolean(refundErrors.reference)}
+                onChange={(e) => { setRefund((r) => ({ ...r, reference: e.target.value })); setRefundErrors((x) => ({ ...x, reference: '' })) }} />
+              {refundErrors.reference && <p className="cf-error">{refundErrors.reference}</p>}
+            </div>
+          </fieldset>
         )}
       </ConfirmDialog>
     </>

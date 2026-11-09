@@ -172,6 +172,8 @@
 .notif__kind--new_review,
 .notif__kind--review_shown,
 .notif__kind--refund_update,
+.notif__kind--cancel_request_decided,
+.notif__kind--refund_recorded,
 .notif__kind--refund_farmer_response,
 .notif__kind--report_update,
 .notif__kind--account_approved {
@@ -194,6 +196,11 @@
 .notif__kind--review_hidden,
 .notif__kind--low_review,
 .notif__kind--refund_request,
+.notif__kind--cancel_request,
+.notif__kind--payment_reminder,
+.notif__kind--cancel_request_waiting,
+.notif__kind--payment_check_waiting,
+.notif__kind--payment_overdue,
 .notif__kind--refund_submitted,
 .notif__kind--account_rejected {
   background: rgba(139, 74, 64, 0.1);
