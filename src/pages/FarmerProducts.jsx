@@ -3,7 +3,6 @@ import { Link, useSearchParams } from 'react-router'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { discountedPrice, peso } from '../lib/pricing'
-import { fetchMarketPrices } from '../lib/marketPrices'
 import { fetchCategories, fetchMyProducts, removeProductImage } from '../lib/products'
 import { formatDate } from '../lib/orders'
 import ProductForm from '../components/ProductForm'
@@ -29,7 +28,6 @@ export default function FarmerProducts() {
   const [searchParams] = useSearchParams()
 
   const [categories, setCategories] = useState([])
-  const [marketRows, setMarketRows] = useState([])
   const [products, setProducts] = useState([])
   const [loaded, setLoaded] = useState(false)
   const [loadError, setLoadError] = useState('')
@@ -43,13 +41,8 @@ export default function FarmerProducts() {
 
   const load = useCallback(async () => {
     try {
-      const [cats, mine, prices] = await Promise.all([
-        fetchCategories(),
-        fetchMyProducts(profile.user_id),
-        fetchMarketPrices().catch(() => []), // the form still works without market prices
-      ])
+      const [cats, mine] = await Promise.all([fetchCategories(), fetchMyProducts(profile.user_id)])
       setCategories(cats)
-      setMarketRows(prices)
       setProducts(mine)
       setLoadError('')
     } catch (error) {
@@ -147,7 +140,7 @@ export default function FarmerProducts() {
         {editing !== null && (
           <div ref={formRef} className="fp-form">
             <ProductForm key={editing === 'new' ? 'new' : editing.product_id} editing={editing} ownerId={profile.user_id}
-              categories={categories} marketRows={marketRows} onSaved={saved} onCancel={() => setEditing(null)}
+              categories={categories} onSaved={saved} onCancel={() => setEditing(null)}
               title={editing === 'new' ? 'Add Product' : `Edit Product: ${editing.product_name}`} />
           </div>
         )}

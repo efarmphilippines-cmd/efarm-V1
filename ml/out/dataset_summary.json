@@ -1,0 +1,207 @@
+{
+ "stages": {
+  "2M4AFN01 cells in file (all commodities, all periods incl. Annual)": 95238,
+  "monthly cells for the 4 eFarm crops": 90576,
+  "blank in source (\"..\", data not available)": 44082,
+  "2M4AFN03 cells in file (all commodities, all periods incl. Annual)": 82251,
+  "zero price (no reported sale, treated as missing)": 18707,
+  "duplicate records removed": 0,
+  "unrealistic price removed (outside 1/4\u20134x of that series median)": 16,
+  "FINAL usable records": 27771
+ },
+ "by_commodity": {
+  "Palay": 11052,
+  "Mais": 12492,
+  "Monggo": 2095,
+  "Mani": 2132
+ },
+ "by_variety": {
+  "Palay \u2013 Fancy, dry (14% moisture)": 602,
+  "Palay \u2013 Other variety, dry (14% moisture)": 10450,
+  "Mais \u2013 White corngrain, matured": 5876,
+  "Mais \u2013 Yellow corngrain, matured": 6616,
+  "Monggo \u2013 Green, labo": 1155,
+  "Monggo \u2013 Green, shiny": 710,
+  "Monggo \u2013 Yellow, shiny": 230,
+  "Mani \u2013 With shell, dry": 1747,
+  "Mani \u2013 With shell, fresh": 260,
+  "Mani \u2013 Without shell, dry": 125
+ },
+ "by_level": {
+  "National": 696,
+  "Region": 7049,
+  "Province": 20026
+ },
+ "by_commodity_level": {
+  "Palay / National": 254,
+  "Mais / National": 258,
+  "Palay / Region": 2343,
+  "Mais / Region": 3353,
+  "Palay / Province": 8455,
+  "Mais / Province": 8881,
+  "Monggo / National": 98,
+  "Mani / National": 86,
+  "Monggo / Region": 690,
+  "Mani / Region": 663,
+  "Monggo / Province": 1307,
+  "Mani / Province": 1383
+ },
+ "period": {
+  "Palay": [
+   "2016-01-01",
+   "2026-10-01"
+  ],
+  "Mais": [
+   "2016-01-01",
+   "2026-09-01"
+  ],
+  "Monggo": [
+   "2024-01-01",
+   "2026-09-01"
+  ],
+  "Mani": [
+   "2024-01-01",
+   "2026-09-01"
+  ]
+ },
+ "locations": 109,
+ "preliminary": 1355,
+ "pangasinan": {
+  "Palay \u2013 Other variety, dry (14% moisture)": 130,
+  "Mais \u2013 White corngrain, matured": 4,
+  "Mais \u2013 Yellow corngrain, matured": 99,
+  "Monggo \u2013 Green, labo": 25,
+  "Monggo \u2013 Green, shiny": 20,
+  "Monggo \u2013 Yellow, shiny": 2,
+  "Mani \u2013 With shell, dry": 23,
+  "Mani \u2013 With shell, fresh": 4
+ },
+ "removed_unrealistic": [
+  {
+   "location": "Camarines Sur",
+   "psa_commodity": "Peanut, with shell, dry",
+   "period_month": "2025-07-01",
+   "price": 15.8,
+   "series_median": 63.42
+  },
+  {
+   "location": "Negros Island Region (NIR)",
+   "psa_commodity": "Mongo [Mungbean], green, shiny",
+   "period_month": "2026-07-01",
+   "price": 7.0,
+   "series_median": 65.0
+  },
+  {
+   "location": "Negros Island Region (NIR)",
+   "psa_commodity": "Mongo [Mungbean], green, shiny",
+   "period_month": "2026-08-01",
+   "price": 7.0,
+   "series_median": 65.0
+  },
+  {
+   "location": "Negros Oriental",
+   "psa_commodity": "Mongo [Mungbean], green, shiny",
+   "period_month": "2026-07-01",
+   "price": 7.0,
+   "series_median": 60.0
+  },
+  {
+   "location": "Negros Oriental",
+   "psa_commodity": "Mongo [Mungbean], green, shiny",
+   "period_month": "2026-08-01",
+   "price": 7.0,
+   "series_median": 60.0
+  },
+  {
+   "location": "Negros Oriental",
+   "psa_commodity": "Mongo [Mungbean], green, shiny",
+   "period_month": "2026-09-01",
+   "price": 7.0,
+   "series_median": 60.0
+  },
+  {
+   "location": "Region IX (Zamboanga Peninsula)",
+   "psa_commodity": "Peanut, with shell, dry",
+   "period_month": "2025-04-01",
+   "price": 9.17,
+   "series_median": 61.0
+  },
+  {
+   "location": "Zamboanga del Sur",
+   "psa_commodity": "Peanut, with shell, dry",
+   "period_month": "2025-04-01",
+   "price": 9.17,
+   "series_median": 55.0
+  },
+  {
+   "location": "Zamboanga del Sur",
+   "psa_commodity": "Peanut, with shell, dry",
+   "period_month": "2025-05-01",
+   "price": 12.0,
+   "series_median": 55.0
+  },
+  {
+   "location": "Zamboanga del Sur",
+   "psa_commodity": "Peanut, with shell, dry",
+   "period_month": "2025-06-01",
+   "price": 12.0,
+   "series_median": 55.0
+  },
+  {
+   "location": "Misamis Occidental",
+   "psa_commodity": "Peanut, with shell, dry",
+   "period_month": "2025-04-01",
+   "price": 12.5,
+   "series_median": 52.5
+  },
+  {
+   "location": "Misamis Occidental",
+   "psa_commodity": "Peanut, with shell, dry",
+   "period_month": "2025-05-01",
+   "price": 12.5,
+   "series_median": 52.5
+  },
+  {
+   "location": "Misamis Occidental",
+   "psa_commodity": "Peanut, with shell, dry",
+   "period_month": "2025-06-01",
+   "price": 12.5,
+   "series_median": 52.5
+  },
+  {
+   "location": "Misamis Occidental",
+   "psa_commodity": "Peanut, with shell, dry",
+   "period_month": "2026-04-01",
+   "price": 12.5,
+   "series_median": 52.5
+  },
+  {
+   "location": "Misamis Occidental",
+   "psa_commodity": "Peanut, with shell, dry",
+   "period_month": "2026-05-01",
+   "price": 12.5,
+   "series_median": 52.5
+  },
+  {
+   "location": "Misamis Occidental",
+   "psa_commodity": "Peanut, with shell, dry",
+   "period_month": "2026-06-01",
+   "price": 12.5,
+   "series_median": 52.5
+  }
+ ],
+ "sources": {
+  "2M4AFN01": {
+   "title": "Cereals: Farmgate Prices by Geolocation, Commodity, Year and Period",
+   "survey": "Farm Price Survey (FPS), PSA",
+   "url": "https://openstat.psa.gov.ph/PXWeb/pxweb/en/DB/DB__2M__NFG/0032M4AFN01.px/",
+   "preliminary_note": "October 2026 for Palay and 3rd Quarter 2026 for Corn are preliminary"
+  },
+  "2M4AFN03": {
+   "title": "Beans and Legumes: Farmgate Prices by Geolocation, Commodity, Year and Period",
+   "survey": "Crops Production Survey (CrPS), PSA",
+   "url": "https://openstat.psa.gov.ph/PXWeb/pxweb/en/DB/DB__2M__NFG/0032M4AFN03.px/",
+   "preliminary_note": "3rd Quarter 2026 is preliminary"
+  }
+ }
+}

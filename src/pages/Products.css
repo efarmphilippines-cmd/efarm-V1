@@ -912,7 +912,7 @@
 
 .pricing__panel {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 210px;
+  grid-template-columns: minmax(0, 1fr) 230px;
   gap: 20px;
   padding: 24px;
   background: var(--surface);
@@ -1033,6 +1033,72 @@
   grid-column: 1 / -1;
   justify-self: start;
   margin-top: 0;
+}
+
+.pricing__sub {
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  color: var(--text-soft);
+}
+
+.pricing__filters {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pricing__filters .pricing__select {
+  width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+
+.pricing__card-note {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--text-soft);
+}
+
+.pricing__card--estimate .pricing__card-value {
+  color: #8a4f00;
+}
+
+.forecast-chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--text-soft);
+}
+
+.forecast-chart__legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fc-key {
+  display: inline-block;
+  width: 22px;
+  height: 0;
+  border-top: 2px solid var(--green);
+}
+
+.fc-key--est {
+  border-top: 2px dashed #a15c00;
+}
+
+.fc-key--band {
+  height: 10px;
+  border: 0;
+  background: rgba(51, 135, 58, 0.18);
+  border-radius: 2px;
+}
+
+.pricing__source a {
+  color: var(--brand-700);
+  text-decoration: underline;
 }
 
 .pricing__source {

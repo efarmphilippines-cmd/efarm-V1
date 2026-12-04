@@ -1,0 +1,1814 @@
+{
+ "validation_window": {
+  "Palay": [
+   "2024-11-01",
+   "2025-10-01"
+  ],
+  "Mais": [
+   "2024-10-01",
+   "2025-09-01"
+  ],
+  "Monggo": [
+   "2024-10-01",
+   "2025-09-01"
+  ],
+  "Mani": [
+   "2024-10-01",
+   "2025-09-01"
+  ]
+ },
+ "test_window": {
+  "Palay": [
+   "2025-11-01",
+   "2026-10-01"
+  ],
+  "Mais": [
+   "2025-10-01",
+   "2026-09-01"
+  ],
+  "Monggo": [
+   "2025-10-01",
+   "2026-09-01"
+  ],
+  "Mani": [
+   "2025-10-01",
+   "2026-09-01"
+  ]
+ },
+ "by_commodity_horizon": {
+  "Palay h=1": {
+   "naive_last_price": {
+    "n": 1016,
+    "MAE": 1.728,
+    "RMSE": 2.341,
+    "MAPE": 8.15
+   },
+   "seasonal_naive": {
+    "n": 1016,
+    "MAE": 4.54,
+    "RMSE": 5.258,
+    "MAPE": 21.18
+   },
+   "mean_last_3_months": {
+    "n": 1016,
+    "MAE": 2.327,
+    "RMSE": 3.075,
+    "MAPE": 10.87
+   },
+   "historical_average": {
+    "n": 1016,
+    "MAE": 3.215,
+    "RMSE": 3.919,
+    "MAPE": 14.49
+   },
+   "ridge_regression": {
+    "n": 1016,
+    "MAE": 1.765,
+    "RMSE": 2.403,
+    "MAPE": 8.15
+   },
+   "gradient_boosting": {
+    "n": 1016,
+    "MAE": 1.708,
+    "RMSE": 2.343,
+    "MAPE": 7.89
+   },
+   "blend_naive_ridge": {
+    "n": 1016,
+    "MAE": 1.7,
+    "RMSE": 2.314,
+    "MAPE": 7.94
+   }
+  },
+  "Palay h=2": {
+   "naive_last_price": {
+    "n": 981,
+    "MAE": 2.741,
+    "RMSE": 3.541,
+    "MAPE": 12.86
+   },
+   "seasonal_naive": {
+    "n": 981,
+    "MAE": 4.527,
+    "RMSE": 5.244,
+    "MAPE": 21.12
+   },
+   "mean_last_3_months": {
+    "n": 981,
+    "MAE": 3.052,
+    "RMSE": 4.023,
+    "MAPE": 14.05
+   },
+   "historical_average": {
+    "n": 981,
+    "MAE": 3.235,
+    "RMSE": 3.955,
+    "MAPE": 14.57
+   },
+   "ridge_regression": {
+    "n": 981,
+    "MAE": 2.517,
+    "RMSE": 3.382,
+    "MAPE": 11.5
+   },
+   "gradient_boosting": {
+    "n": 981,
+    "MAE": 2.545,
+    "RMSE": 3.39,
+    "MAPE": 11.61
+   },
+   "blend_naive_ridge": {
+    "n": 981,
+    "MAE": 2.563,
+    "RMSE": 3.386,
+    "MAPE": 11.88
+   }
+  },
+  "Palay h=3": {
+   "naive_last_price": {
+    "n": 965,
+    "MAE": 3.352,
+    "RMSE": 4.37,
+    "MAPE": 15.4
+   },
+   "seasonal_naive": {
+    "n": 965,
+    "MAE": 4.523,
+    "RMSE": 5.242,
+    "MAPE": 21.0
+   },
+   "mean_last_3_months": {
+    "n": 965,
+    "MAE": 3.546,
+    "RMSE": 4.712,
+    "MAPE": 16.04
+   },
+   "historical_average": {
+    "n": 965,
+    "MAE": 3.286,
+    "RMSE": 4.009,
+    "MAPE": 14.72
+   },
+   "ridge_regression": {
+    "n": 965,
+    "MAE": 2.931,
+    "RMSE": 3.992,
+    "MAPE": 13.11
+   },
+   "gradient_boosting": {
+    "n": 965,
+    "MAE": 2.968,
+    "RMSE": 3.963,
+    "MAPE": 13.34
+   },
+   "blend_naive_ridge": {
+    "n": 965,
+    "MAE": 3.038,
+    "RMSE": 4.09,
+    "MAPE": 13.78
+   }
+  },
+  "Mais h=1": {
+   "naive_last_price": {
+    "n": 1496,
+    "MAE": 2.275,
+    "RMSE": 4.239,
+    "MAPE": 10.88
+   },
+   "seasonal_naive": {
+    "n": 1496,
+    "MAE": 4.449,
+    "RMSE": 6.801,
+    "MAPE": 20.49
+   },
+   "mean_last_3_months": {
+    "n": 1496,
+    "MAE": 2.514,
+    "RMSE": 4.153,
+    "MAPE": 12.01
+   },
+   "historical_average": {
+    "n": 1496,
+    "MAE": 4.517,
+    "RMSE": 6.224,
+    "MAPE": 20.56
+   },
+   "ridge_regression": {
+    "n": 1496,
+    "MAE": 2.338,
+    "RMSE": 4.033,
+    "MAPE": 10.99
+   },
+   "gradient_boosting": {
+    "n": 1496,
+    "MAE": 2.349,
+    "RMSE": 4.081,
+    "MAPE": 11.01
+   },
+   "blend_naive_ridge": {
+    "n": 1496,
+    "MAE": 2.269,
+    "RMSE": 4.075,
+    "MAPE": 10.77
+   }
+  },
+  "Mais h=2": {
+   "naive_last_price": {
+    "n": 1425,
+    "MAE": 2.843,
+    "RMSE": 4.657,
+    "MAPE": 13.61
+   },
+   "seasonal_naive": {
+    "n": 1425,
+    "MAE": 4.679,
+    "RMSE": 6.878,
+    "MAPE": 21.49
+   },
+   "mean_last_3_months": {
+    "n": 1425,
+    "MAE": 3.002,
+    "RMSE": 4.663,
+    "MAPE": 14.2
+   },
+   "historical_average": {
+    "n": 1425,
+    "MAE": 4.676,
+    "RMSE": 6.386,
+    "MAPE": 21.17
+   },
+   "ridge_regression": {
+    "n": 1425,
+    "MAE": 2.854,
+    "RMSE": 4.423,
+    "MAPE": 13.34
+   },
+   "gradient_boosting": {
+    "n": 1425,
+    "MAE": 2.903,
+    "RMSE": 4.525,
+    "MAPE": 13.52
+   },
+   "blend_naive_ridge": {
+    "n": 1425,
+    "MAE": 2.804,
+    "RMSE": 4.448,
+    "MAPE": 13.27
+   }
+  },
+  "Mais h=3": {
+   "naive_last_price": {
+    "n": 1381,
+    "MAE": 3.338,
+    "RMSE": 5.217,
+    "MAPE": 16.11
+   },
+   "seasonal_naive": {
+    "n": 1381,
+    "MAE": 4.878,
+    "RMSE": 7.027,
+    "MAPE": 22.57
+   },
+   "mean_last_3_months": {
+    "n": 1381,
+    "MAE": 3.442,
+    "RMSE": 5.273,
+    "MAPE": 16.43
+   },
+   "historical_average": {
+    "n": 1381,
+    "MAE": 4.804,
+    "RMSE": 6.529,
+    "MAPE": 21.82
+   },
+   "ridge_regression": {
+    "n": 1381,
+    "MAE": 3.327,
+    "RMSE": 5.046,
+    "MAPE": 15.52
+   },
+   "gradient_boosting": {
+    "n": 1381,
+    "MAE": 3.404,
+    "RMSE": 5.169,
+    "MAPE": 15.82
+   },
+   "blend_naive_ridge": {
+    "n": 1381,
+    "MAE": 3.273,
+    "RMSE": 5.024,
+    "MAPE": 15.54
+   }
+  },
+  "Monggo h=1": {
+   "naive_last_price": {
+    "n": 779,
+    "MAE": 5.811,
+    "RMSE": 11.523,
+    "MAPE": 8.48
+   },
+   "seasonal_naive": {
+    "n": 779,
+    "MAE": 10.131,
+    "RMSE": 18.611,
+    "MAPE": 14.37
+   },
+   "mean_last_3_months": {
+    "n": 779,
+    "MAE": 6.883,
+    "RMSE": 11.89,
+    "MAPE": 10.33
+   },
+   "historical_average": {
+    "n": 779,
+    "MAE": 9.685,
+    "RMSE": 13.935,
+    "MAPE": 14.05
+   },
+   "ridge_regression": {
+    "n": 779,
+    "MAE": 6.41,
+    "RMSE": 11.1,
+    "MAPE": 9.4
+   },
+   "gradient_boosting": {
+    "n": 779,
+    "MAE": 6.386,
+    "RMSE": 11.136,
+    "MAPE": 9.45
+   },
+   "blend_naive_ridge": {
+    "n": 779,
+    "MAE": 6.049,
+    "RMSE": 11.167,
+    "MAPE": 8.86
+   }
+  },
+  "Monggo h=2": {
+   "naive_last_price": {
+    "n": 711,
+    "MAE": 7.951,
+    "RMSE": 13.832,
+    "MAPE": 11.72
+   },
+   "seasonal_naive": {
+    "n": 711,
+    "MAE": 11.097,
+    "RMSE": 19.405,
+    "MAPE": 15.67
+   },
+   "mean_last_3_months": {
+    "n": 711,
+    "MAE": 8.69,
+    "RMSE": 13.546,
+    "MAPE": 12.95
+   },
+   "historical_average": {
+    "n": 711,
+    "MAE": 10.251,
+    "RMSE": 14.522,
+    "MAPE": 14.72
+   },
+   "ridge_regression": {
+    "n": 711,
+    "MAE": 8.411,
+    "RMSE": 12.998,
+    "MAPE": 12.48
+   },
+   "gradient_boosting": {
+    "n": 711,
+    "MAE": 8.442,
+    "RMSE": 12.953,
+    "MAPE": 12.34
+   },
+   "blend_naive_ridge": {
+    "n": 711,
+    "MAE": 8.075,
+    "RMSE": 13.206,
+    "MAPE": 11.97
+   }
+  },
+  "Monggo h=3": {
+   "naive_last_price": {
+    "n": 686,
+    "MAE": 10.545,
+    "RMSE": 16.554,
+    "MAPE": 16.39
+   },
+   "seasonal_naive": {
+    "n": 686,
+    "MAE": 12.016,
+    "RMSE": 18.086,
+    "MAPE": 17.76
+   },
+   "mean_last_3_months": {
+    "n": 686,
+    "MAE": 10.726,
+    "RMSE": 16.285,
+    "MAPE": 16.6
+   },
+   "historical_average": {
+    "n": 686,
+    "MAE": 11.137,
+    "RMSE": 15.64,
+    "MAPE": 16.68
+   },
+   "ridge_regression": {
+    "n": 686,
+    "MAE": 10.608,
+    "RMSE": 15.668,
+    "MAPE": 16.5
+   },
+   "gradient_boosting": {
+    "n": 686,
+    "MAE": 10.694,
+    "RMSE": 15.69,
+    "MAPE": 16.4
+   },
+   "blend_naive_ridge": {
+    "n": 686,
+    "MAE": 10.457,
+    "RMSE": 15.858,
+    "MAPE": 16.29
+   }
+  },
+  "Mani h=1": {
+   "naive_last_price": {
+    "n": 770,
+    "MAE": 9.608,
+    "RMSE": 18.33,
+    "MAPE": 14.76
+   },
+   "seasonal_naive": {
+    "n": 770,
+    "MAE": 13.686,
+    "RMSE": 21.808,
+    "MAPE": 21.22
+   },
+   "mean_last_3_months": {
+    "n": 770,
+    "MAE": 10.456,
+    "RMSE": 17.882,
+    "MAPE": 16.5
+   },
+   "historical_average": {
+    "n": 770,
+    "MAE": 12.531,
+    "RMSE": 18.069,
+    "MAPE": 19.59
+   },
+   "ridge_regression": {
+    "n": 770,
+    "MAE": 9.687,
+    "RMSE": 16.858,
+    "MAPE": 14.87
+   },
+   "gradient_boosting": {
+    "n": 770,
+    "MAE": 9.709,
+    "RMSE": 16.448,
+    "MAPE": 14.94
+   },
+   "blend_naive_ridge": {
+    "n": 770,
+    "MAE": 9.61,
+    "RMSE": 17.419,
+    "MAPE": 14.75
+   }
+  },
+  "Mani h=2": {
+   "naive_last_price": {
+    "n": 712,
+    "MAE": 12.533,
+    "RMSE": 21.111,
+    "MAPE": 19.73
+   },
+   "seasonal_naive": {
+    "n": 712,
+    "MAE": 15.089,
+    "RMSE": 22.935,
+    "MAPE": 23.53
+   },
+   "mean_last_3_months": {
+    "n": 712,
+    "MAE": 12.112,
+    "RMSE": 19.875,
+    "MAPE": 19.44
+   },
+   "historical_average": {
+    "n": 712,
+    "MAE": 13.174,
+    "RMSE": 19.091,
+    "MAPE": 20.71
+   },
+   "ridge_regression": {
+    "n": 712,
+    "MAE": 12.039,
+    "RMSE": 19.021,
+    "MAPE": 18.76
+   },
+   "gradient_boosting": {
+    "n": 712,
+    "MAE": 11.846,
+    "RMSE": 18.356,
+    "MAPE": 18.32
+   },
+   "blend_naive_ridge": {
+    "n": 712,
+    "MAE": 12.16,
+    "RMSE": 19.806,
+    "MAPE": 19.05
+   }
+  },
+  "Mani h=3": {
+   "naive_last_price": {
+    "n": 698,
+    "MAE": 14.781,
+    "RMSE": 23.145,
+    "MAPE": 24.23
+   },
+   "seasonal_naive": {
+    "n": 698,
+    "MAE": 16.019,
+    "RMSE": 23.501,
+    "MAPE": 24.93
+   },
+   "mean_last_3_months": {
+    "n": 698,
+    "MAE": 13.192,
+    "RMSE": 20.577,
+    "MAPE": 21.44
+   },
+   "historical_average": {
+    "n": 698,
+    "MAE": 13.593,
+    "RMSE": 19.37,
+    "MAPE": 21.53
+   },
+   "ridge_regression": {
+    "n": 698,
+    "MAE": 13.453,
+    "RMSE": 19.991,
+    "MAPE": 21.24
+   },
+   "gradient_boosting": {
+    "n": 698,
+    "MAE": 13.25,
+    "RMSE": 19.619,
+    "MAPE": 20.97
+   },
+   "blend_naive_ridge": {
+    "n": 698,
+    "MAE": 13.908,
+    "RMSE": 21.218,
+    "MAPE": 22.43
+   }
+  }
+ },
+ "pangasinan": {
+  "Palay h=1": {
+   "naive_last_price": {
+    "n": 12,
+    "MAE": 1.894,
+    "RMSE": 2.933,
+    "MAPE": 7.39
+   },
+   "seasonal_naive": {
+    "n": 12,
+    "MAE": 7.68,
+    "RMSE": 8.223,
+    "MAPE": 29.43
+   },
+   "mean_last_3_months": {
+    "n": 12,
+    "MAE": 3.494,
+    "RMSE": 4.321,
+    "MAPE": 13.52
+   },
+   "historical_average": {
+    "n": 12,
+    "MAE": 5.888,
+    "RMSE": 6.63,
+    "MAPE": 21.85
+   },
+   "ridge_regression": {
+    "n": 12,
+    "MAE": 2.445,
+    "RMSE": 3.349,
+    "MAPE": 9.16
+   },
+   "gradient_boosting": {
+    "n": 12,
+    "MAE": 2.759,
+    "RMSE": 3.824,
+    "MAPE": 10.11
+   },
+   "blend_naive_ridge": {
+    "n": 12,
+    "MAE": 2.161,
+    "RMSE": 3.05,
+    "MAPE": 8.24
+   }
+  },
+  "Palay h=2": {
+   "naive_last_price": {
+    "n": 12,
+    "MAE": 3.667,
+    "RMSE": 4.712,
+    "MAPE": 14.32
+   },
+   "seasonal_naive": {
+    "n": 12,
+    "MAE": 7.68,
+    "RMSE": 8.223,
+    "MAPE": 29.43
+   },
+   "mean_last_3_months": {
+    "n": 12,
+    "MAE": 5.039,
+    "RMSE": 5.998,
+    "MAPE": 19.15
+   },
+   "historical_average": {
+    "n": 12,
+    "MAE": 5.931,
+    "RMSE": 6.678,
+    "MAPE": 22.01
+   },
+   "ridge_regression": {
+    "n": 12,
+    "MAE": 3.653,
+    "RMSE": 4.917,
+    "MAPE": 13.74
+   },
+   "gradient_boosting": {
+    "n": 12,
+    "MAE": 3.95,
+    "RMSE": 5.413,
+    "MAPE": 14.7
+   },
+   "blend_naive_ridge": {
+    "n": 12,
+    "MAE": 3.631,
+    "RMSE": 4.698,
+    "MAPE": 13.92
+   }
+  },
+  "Palay h=3": {
+   "naive_last_price": {
+    "n": 12,
+    "MAE": 5.113,
+    "RMSE": 6.232,
+    "MAPE": 19.62
+   },
+   "seasonal_naive": {
+    "n": 12,
+    "MAE": 7.68,
+    "RMSE": 8.223,
+    "MAPE": 29.43
+   },
+   "mean_last_3_months": {
+    "n": 12,
+    "MAE": 5.908,
+    "RMSE": 7.335,
+    "MAPE": 22.02
+   },
+   "historical_average": {
+    "n": 12,
+    "MAE": 5.972,
+    "RMSE": 6.719,
+    "MAPE": 22.17
+   },
+   "ridge_regression": {
+    "n": 12,
+    "MAE": 4.269,
+    "RMSE": 6.078,
+    "MAPE": 15.73
+   },
+   "gradient_boosting": {
+    "n": 12,
+    "MAE": 4.553,
+    "RMSE": 6.278,
+    "MAPE": 16.8
+   },
+   "blend_naive_ridge": {
+    "n": 12,
+    "MAE": 4.494,
+    "RMSE": 6.004,
+    "MAPE": 16.9
+   }
+  },
+  "Mais h=1": {
+   "naive_last_price": {
+    "n": 12,
+    "MAE": 2.014,
+    "RMSE": 2.537,
+    "MAPE": 10.64
+   },
+   "seasonal_naive": {
+    "n": 12,
+    "MAE": 2.459,
+    "RMSE": 2.933,
+    "MAPE": 12.85
+   },
+   "mean_last_3_months": {
+    "n": 12,
+    "MAE": 2.836,
+    "RMSE": 3.294,
+    "MAPE": 17.42
+   },
+   "historical_average": {
+    "n": 12,
+    "MAE": 3.258,
+    "RMSE": 3.961,
+    "MAPE": 18.37
+   },
+   "ridge_regression": {
+    "n": 12,
+    "MAE": 2.003,
+    "RMSE": 2.536,
+    "MAPE": 11.06
+   },
+   "gradient_boosting": {
+    "n": 12,
+    "MAE": 2.032,
+    "RMSE": 2.587,
+    "MAPE": 11.49
+   },
+   "blend_naive_ridge": {
+    "n": 12,
+    "MAE": 2.003,
+    "RMSE": 2.512,
+    "MAPE": 10.81
+   }
+  },
+  "Mais h=2": {
+   "naive_last_price": {
+    "n": 11,
+    "MAE": 3.363,
+    "RMSE": 3.723,
+    "MAPE": 21.91
+   },
+   "seasonal_naive": {
+    "n": 11,
+    "MAE": 2.315,
+    "RMSE": 2.629,
+    "MAPE": 13.33
+   },
+   "mean_last_3_months": {
+    "n": 11,
+    "MAE": 3.785,
+    "RMSE": 4.059,
+    "MAPE": 24.58
+   },
+   "historical_average": {
+    "n": 11,
+    "MAE": 3.094,
+    "RMSE": 3.667,
+    "MAPE": 18.63
+   },
+   "ridge_regression": {
+    "n": 11,
+    "MAE": 2.941,
+    "RMSE": 3.243,
+    "MAPE": 18.97
+   },
+   "gradient_boosting": {
+    "n": 11,
+    "MAE": 2.927,
+    "RMSE": 3.256,
+    "MAPE": 18.95
+   },
+   "blend_naive_ridge": {
+    "n": 11,
+    "MAE": 3.152,
+    "RMSE": 3.453,
+    "MAPE": 20.44
+   }
+  },
+  "Mais h=3": {
+   "naive_last_price": {
+    "n": 10,
+    "MAE": 4.401,
+    "RMSE": 4.616,
+    "MAPE": 29.66
+   },
+   "seasonal_naive": {
+    "n": 10,
+    "MAE": 2.299,
+    "RMSE": 2.613,
+    "MAPE": 13.9
+   },
+   "mean_last_3_months": {
+    "n": 10,
+    "MAE": 4.144,
+    "RMSE": 4.711,
+    "MAPE": 27.56
+   },
+   "historical_average": {
+    "n": 10,
+    "MAE": 2.856,
+    "RMSE": 3.511,
+    "MAPE": 18.34
+   },
+   "ridge_regression": {
+    "n": 10,
+    "MAE": 3.3,
+    "RMSE": 3.668,
+    "MAPE": 21.7
+   },
+   "gradient_boosting": {
+    "n": 10,
+    "MAE": 3.539,
+    "RMSE": 3.863,
+    "MAPE": 23.72
+   },
+   "blend_naive_ridge": {
+    "n": 10,
+    "MAE": 3.803,
+    "RMSE": 4.1,
+    "MAPE": 25.41
+   }
+  },
+  "Monggo h=1": {
+   "naive_last_price": {
+    "n": 16,
+    "MAE": 5.704,
+    "RMSE": 10.998,
+    "MAPE": 8.1
+   },
+   "seasonal_naive": {
+    "n": 16,
+    "MAE": 28.279,
+    "RMSE": 33.885,
+    "MAPE": 40.6
+   },
+   "mean_last_3_months": {
+    "n": 16,
+    "MAE": 7.98,
+    "RMSE": 11.373,
+    "MAPE": 11.04
+   },
+   "historical_average": {
+    "n": 16,
+    "MAE": 15.999,
+    "RMSE": 17.353,
+    "MAPE": 23.85
+   },
+   "ridge_regression": {
+    "n": 16,
+    "MAE": 7.504,
+    "RMSE": 11.527,
+    "MAPE": 10.66
+   },
+   "gradient_boosting": {
+    "n": 16,
+    "MAE": 8.003,
+    "RMSE": 11.463,
+    "MAPE": 11.11
+   },
+   "blend_naive_ridge": {
+    "n": 16,
+    "MAE": 6.49,
+    "RMSE": 10.99,
+    "MAPE": 9.18
+   }
+  },
+  "Monggo h=2": {
+   "naive_last_price": {
+    "n": 17,
+    "MAE": 9.966,
+    "RMSE": 14.829,
+    "MAPE": 13.92
+   },
+   "seasonal_naive": {
+    "n": 17,
+    "MAE": 26.282,
+    "RMSE": 31.678,
+    "MAPE": 37.66
+   },
+   "mean_last_3_months": {
+    "n": 17,
+    "MAE": 12.329,
+    "RMSE": 15.628,
+    "MAPE": 17.28
+   },
+   "historical_average": {
+    "n": 17,
+    "MAE": 16.055,
+    "RMSE": 17.56,
+    "MAPE": 23.96
+   },
+   "ridge_regression": {
+    "n": 17,
+    "MAE": 11.314,
+    "RMSE": 14.751,
+    "MAPE": 16.13
+   },
+   "gradient_boosting": {
+    "n": 17,
+    "MAE": 12.747,
+    "RMSE": 15.538,
+    "MAPE": 17.63
+   },
+   "blend_naive_ridge": {
+    "n": 17,
+    "MAE": 10.093,
+    "RMSE": 14.368,
+    "MAPE": 14.36
+   }
+  },
+  "Monggo h=3": {
+   "naive_last_price": {
+    "n": 15,
+    "MAE": 12.489,
+    "RMSE": 17.773,
+    "MAPE": 16.79
+   },
+   "seasonal_naive": {
+    "n": 15,
+    "MAE": 28.465,
+    "RMSE": 33.552,
+    "MAPE": 39.28
+   },
+   "mean_last_3_months": {
+    "n": 15,
+    "MAE": 13.297,
+    "RMSE": 16.185,
+    "MAPE": 17.95
+   },
+   "historical_average": {
+    "n": 15,
+    "MAE": 17.229,
+    "RMSE": 18.848,
+    "MAPE": 25.4
+   },
+   "ridge_regression": {
+    "n": 15,
+    "MAE": 14.28,
+    "RMSE": 17.63,
+    "MAPE": 20.03
+   },
+   "gradient_boosting": {
+    "n": 15,
+    "MAE": 16.348,
+    "RMSE": 18.966,
+    "MAPE": 22.16
+   },
+   "blend_naive_ridge": {
+    "n": 15,
+    "MAE": 12.357,
+    "RMSE": 17.129,
+    "MAPE": 17.21
+   }
+  },
+  "Mani h=1": {
+   "naive_last_price": {
+    "n": 9,
+    "MAE": 6.804,
+    "RMSE": 11.871,
+    "MAPE": 10.54
+   },
+   "seasonal_naive": {
+    "n": 9,
+    "MAE": 8.746,
+    "RMSE": 10.524,
+    "MAPE": 15.75
+   },
+   "mean_last_3_months": {
+    "n": 9,
+    "MAE": 6.792,
+    "RMSE": 10.899,
+    "MAPE": 10.87
+   },
+   "historical_average": {
+    "n": 9,
+    "MAE": 9.144,
+    "RMSE": 10.571,
+    "MAPE": 16.86
+   },
+   "ridge_regression": {
+    "n": 9,
+    "MAE": 6.431,
+    "RMSE": 10.5,
+    "MAPE": 10.3
+   },
+   "gradient_boosting": {
+    "n": 9,
+    "MAE": 6.385,
+    "RMSE": 11.073,
+    "MAPE": 10.04
+   },
+   "blend_naive_ridge": {
+    "n": 9,
+    "MAE": 6.618,
+    "RMSE": 11.037,
+    "MAPE": 10.42
+   }
+  },
+  "Mani h=2": {
+   "naive_last_price": {
+    "n": 8,
+    "MAE": 11.31,
+    "RMSE": 14.846,
+    "MAPE": 18.27
+   },
+   "seasonal_naive": {
+    "n": 8,
+    "MAE": 10.104,
+    "RMSE": 11.257,
+    "MAPE": 18.12
+   },
+   "mean_last_3_months": {
+    "n": 8,
+    "MAE": 8.937,
+    "RMSE": 12.303,
+    "MAPE": 14.57
+   },
+   "historical_average": {
+    "n": 8,
+    "MAE": 9.402,
+    "RMSE": 10.906,
+    "MAPE": 17.23
+   },
+   "ridge_regression": {
+    "n": 8,
+    "MAE": 9.97,
+    "RMSE": 12.642,
+    "MAPE": 16.38
+   },
+   "gradient_boosting": {
+    "n": 8,
+    "MAE": 11.455,
+    "RMSE": 14.018,
+    "MAPE": 18.59
+   },
+   "blend_naive_ridge": {
+    "n": 8,
+    "MAE": 10.496,
+    "RMSE": 13.529,
+    "MAPE": 17.1
+   }
+  },
+  "Mani h=3": {
+   "naive_last_price": {
+    "n": 8,
+    "MAE": 11.5,
+    "RMSE": 14.103,
+    "MAPE": 18.59
+   },
+   "seasonal_naive": {
+    "n": 8,
+    "MAE": 10.082,
+    "RMSE": 11.437,
+    "MAPE": 17.56
+   },
+   "mean_last_3_months": {
+    "n": 8,
+    "MAE": 10.28,
+    "RMSE": 12.603,
+    "MAPE": 16.62
+   },
+   "historical_average": {
+    "n": 8,
+    "MAE": 8.919,
+    "RMSE": 10.233,
+    "MAPE": 15.95
+   },
+   "ridge_regression": {
+    "n": 8,
+    "MAE": 10.051,
+    "RMSE": 12.377,
+    "MAPE": 16.06
+   },
+   "gradient_boosting": {
+    "n": 8,
+    "MAE": 11.962,
+    "RMSE": 13.75,
+    "MAPE": 19.04
+   },
+   "blend_naive_ridge": {
+    "n": 8,
+    "MAE": 10.333,
+    "RMSE": 12.857,
+    "MAPE": 16.62
+   }
+  }
+ },
+ "province_only": {
+  "Palay h=1": {
+   "naive_last_price": {
+    "n": 765,
+    "MAE": 1.795,
+    "RMSE": 2.448,
+    "MAPE": 8.51
+   },
+   "seasonal_naive": {
+    "n": 765,
+    "MAE": 4.622,
+    "RMSE": 5.393,
+    "MAPE": 21.61
+   },
+   "mean_last_3_months": {
+    "n": 765,
+    "MAE": 2.398,
+    "RMSE": 3.166,
+    "MAPE": 11.26
+   },
+   "historical_average": {
+    "n": 765,
+    "MAE": 3.322,
+    "RMSE": 4.06,
+    "MAPE": 14.99
+   },
+   "ridge_regression": {
+    "n": 765,
+    "MAE": 1.836,
+    "RMSE": 2.492,
+    "MAPE": 8.51
+   },
+   "gradient_boosting": {
+    "n": 765,
+    "MAE": 1.792,
+    "RMSE": 2.45,
+    "MAPE": 8.31
+   },
+   "blend_naive_ridge": {
+    "n": 765,
+    "MAE": 1.77,
+    "RMSE": 2.409,
+    "MAPE": 8.31
+   }
+  },
+  "Palay h=2": {
+   "naive_last_price": {
+    "n": 731,
+    "MAE": 2.836,
+    "RMSE": 3.668,
+    "MAPE": 13.36
+   },
+   "seasonal_naive": {
+    "n": 731,
+    "MAE": 4.606,
+    "RMSE": 5.379,
+    "MAPE": 21.55
+   },
+   "mean_last_3_months": {
+    "n": 731,
+    "MAE": 3.154,
+    "RMSE": 4.144,
+    "MAPE": 14.58
+   },
+   "historical_average": {
+    "n": 731,
+    "MAE": 3.341,
+    "RMSE": 4.102,
+    "MAPE": 15.05
+   },
+   "ridge_regression": {
+    "n": 731,
+    "MAE": 2.604,
+    "RMSE": 3.49,
+    "MAPE": 11.93
+   },
+   "gradient_boosting": {
+    "n": 731,
+    "MAE": 2.641,
+    "RMSE": 3.516,
+    "MAPE": 12.07
+   },
+   "blend_naive_ridge": {
+    "n": 731,
+    "MAE": 2.653,
+    "RMSE": 3.501,
+    "MAPE": 12.35
+   }
+  },
+  "Palay h=3": {
+   "naive_last_price": {
+    "n": 716,
+    "MAE": 3.475,
+    "RMSE": 4.527,
+    "MAPE": 16.0
+   },
+   "seasonal_naive": {
+    "n": 716,
+    "MAE": 4.603,
+    "RMSE": 5.381,
+    "MAPE": 21.38
+   },
+   "mean_last_3_months": {
+    "n": 716,
+    "MAE": 3.662,
+    "RMSE": 4.857,
+    "MAPE": 16.6
+   },
+   "historical_average": {
+    "n": 716,
+    "MAE": 3.399,
+    "RMSE": 4.164,
+    "MAPE": 15.2
+   },
+   "ridge_regression": {
+    "n": 716,
+    "MAE": 3.047,
+    "RMSE": 4.134,
+    "MAPE": 13.64
+   },
+   "gradient_boosting": {
+    "n": 716,
+    "MAE": 3.096,
+    "RMSE": 4.128,
+    "MAPE": 13.9
+   },
+   "blend_naive_ridge": {
+    "n": 716,
+    "MAE": 3.164,
+    "RMSE": 4.237,
+    "MAPE": 14.39
+   }
+  },
+  "Mais h=1": {
+   "naive_last_price": {
+    "n": 1106,
+    "MAE": 2.038,
+    "RMSE": 3.866,
+    "MAPE": 10.03
+   },
+   "seasonal_naive": {
+    "n": 1106,
+    "MAE": 4.057,
+    "RMSE": 6.329,
+    "MAPE": 18.77
+   },
+   "mean_last_3_months": {
+    "n": 1106,
+    "MAE": 2.354,
+    "RMSE": 3.899,
+    "MAPE": 11.48
+   },
+   "historical_average": {
+    "n": 1106,
+    "MAE": 4.286,
+    "RMSE": 5.874,
+    "MAPE": 19.68
+   },
+   "ridge_regression": {
+    "n": 1106,
+    "MAE": 2.155,
+    "RMSE": 3.725,
+    "MAPE": 10.36
+   },
+   "gradient_boosting": {
+    "n": 1106,
+    "MAE": 2.164,
+    "RMSE": 3.773,
+    "MAPE": 10.34
+   },
+   "blend_naive_ridge": {
+    "n": 1106,
+    "MAE": 2.066,
+    "RMSE": 3.74,
+    "MAPE": 10.05
+   }
+  },
+  "Mais h=2": {
+   "naive_last_price": {
+    "n": 1040,
+    "MAE": 2.632,
+    "RMSE": 4.233,
+    "MAPE": 12.86
+   },
+   "seasonal_naive": {
+    "n": 1040,
+    "MAE": 4.299,
+    "RMSE": 6.343,
+    "MAPE": 19.84
+   },
+   "mean_last_3_months": {
+    "n": 1040,
+    "MAE": 2.841,
+    "RMSE": 4.352,
+    "MAPE": 13.63
+   },
+   "historical_average": {
+    "n": 1040,
+    "MAE": 4.476,
+    "RMSE": 6.118,
+    "MAPE": 20.31
+   },
+   "ridge_regression": {
+    "n": 1040,
+    "MAE": 2.703,
+    "RMSE": 4.126,
+    "MAPE": 12.81
+   },
+   "gradient_boosting": {
+    "n": 1040,
+    "MAE": 2.772,
+    "RMSE": 4.277,
+    "MAPE": 13.05
+   },
+   "blend_naive_ridge": {
+    "n": 1040,
+    "MAE": 2.626,
+    "RMSE": 4.094,
+    "MAPE": 12.63
+   }
+  },
+  "Mais h=3": {
+   "naive_last_price": {
+    "n": 998,
+    "MAE": 3.168,
+    "RMSE": 4.894,
+    "MAPE": 15.69
+   },
+   "seasonal_naive": {
+    "n": 998,
+    "MAE": 4.517,
+    "RMSE": 6.492,
+    "MAPE": 21.13
+   },
+   "mean_last_3_months": {
+    "n": 998,
+    "MAE": 3.295,
+    "RMSE": 4.996,
+    "MAPE": 16.03
+   },
+   "historical_average": {
+    "n": 998,
+    "MAE": 4.635,
+    "RMSE": 6.323,
+    "MAPE": 21.1
+   },
+   "ridge_regression": {
+    "n": 998,
+    "MAE": 3.218,
+    "RMSE": 4.839,
+    "MAPE": 15.26
+   },
+   "gradient_boosting": {
+    "n": 998,
+    "MAE": 3.315,
+    "RMSE": 4.993,
+    "MAPE": 15.63
+   },
+   "blend_naive_ridge": {
+    "n": 998,
+    "MAE": 3.133,
+    "RMSE": 4.766,
+    "MAPE": 15.18
+   }
+  },
+  "Monggo h=1": {
+   "naive_last_price": {
+    "n": 494,
+    "MAE": 5.003,
+    "RMSE": 10.822,
+    "MAPE": 7.09
+   },
+   "seasonal_naive": {
+    "n": 494,
+    "MAE": 9.659,
+    "RMSE": 19.605,
+    "MAPE": 13.13
+   },
+   "mean_last_3_months": {
+    "n": 494,
+    "MAE": 6.264,
+    "RMSE": 11.354,
+    "MAPE": 8.9
+   },
+   "historical_average": {
+    "n": 494,
+    "MAE": 9.893,
+    "RMSE": 14.547,
+    "MAPE": 13.7
+   },
+   "ridge_regression": {
+    "n": 494,
+    "MAE": 5.952,
+    "RMSE": 10.702,
+    "MAPE": 8.43
+   },
+   "gradient_boosting": {
+    "n": 494,
+    "MAE": 5.961,
+    "RMSE": 10.764,
+    "MAPE": 8.46
+   },
+   "blend_naive_ridge": {
+    "n": 494,
+    "MAE": 5.438,
+    "RMSE": 10.621,
+    "MAPE": 7.71
+   }
+  },
+  "Monggo h=2": {
+   "naive_last_price": {
+    "n": 441,
+    "MAE": 7.357,
+    "RMSE": 13.503,
+    "MAPE": 10.49
+   },
+   "seasonal_naive": {
+    "n": 441,
+    "MAE": 10.56,
+    "RMSE": 20.359,
+    "MAPE": 14.27
+   },
+   "mean_last_3_months": {
+    "n": 441,
+    "MAE": 8.218,
+    "RMSE": 13.29,
+    "MAPE": 11.76
+   },
+   "historical_average": {
+    "n": 441,
+    "MAE": 10.592,
+    "RMSE": 15.295,
+    "MAPE": 14.64
+   },
+   "ridge_regression": {
+    "n": 441,
+    "MAE": 8.184,
+    "RMSE": 12.931,
+    "MAPE": 11.71
+   },
+   "gradient_boosting": {
+    "n": 441,
+    "MAE": 8.22,
+    "RMSE": 12.946,
+    "MAPE": 11.6
+   },
+   "blend_naive_ridge": {
+    "n": 441,
+    "MAE": 7.689,
+    "RMSE": 13.015,
+    "MAPE": 11.01
+   }
+  },
+  "Monggo h=3": {
+   "naive_last_price": {
+    "n": 419,
+    "MAE": 9.821,
+    "RMSE": 16.196,
+    "MAPE": 14.42
+   },
+   "seasonal_naive": {
+    "n": 419,
+    "MAE": 11.527,
+    "RMSE": 18.358,
+    "MAPE": 16.12
+   },
+   "mean_last_3_months": {
+    "n": 419,
+    "MAE": 10.34,
+    "RMSE": 16.089,
+    "MAPE": 15.16
+   },
+   "historical_average": {
+    "n": 419,
+    "MAE": 11.46,
+    "RMSE": 16.295,
+    "MAPE": 16.27
+   },
+   "ridge_regression": {
+    "n": 419,
+    "MAE": 10.498,
+    "RMSE": 15.91,
+    "MAPE": 15.44
+   },
+   "gradient_boosting": {
+    "n": 419,
+    "MAE": 10.455,
+    "RMSE": 15.827,
+    "MAPE": 15.21
+   },
+   "blend_naive_ridge": {
+    "n": 419,
+    "MAE": 10.056,
+    "RMSE": 15.813,
+    "MAPE": 14.8
+   }
+  },
+  "Mani h=1": {
+   "naive_last_price": {
+    "n": 478,
+    "MAE": 7.877,
+    "RMSE": 16.325,
+    "MAPE": 12.55
+   },
+   "seasonal_naive": {
+    "n": 478,
+    "MAE": 12.205,
+    "RMSE": 21.021,
+    "MAPE": 18.97
+   },
+   "mean_last_3_months": {
+    "n": 478,
+    "MAE": 9.614,
+    "RMSE": 17.403,
+    "MAPE": 15.89
+   },
+   "historical_average": {
+    "n": 478,
+    "MAE": 11.695,
+    "RMSE": 17.117,
+    "MAPE": 18.64
+   },
+   "ridge_regression": {
+    "n": 478,
+    "MAE": 8.5,
+    "RMSE": 15.219,
+    "MAPE": 13.47
+   },
+   "gradient_boosting": {
+    "n": 478,
+    "MAE": 8.547,
+    "RMSE": 14.966,
+    "MAPE": 13.51
+   },
+   "blend_naive_ridge": {
+    "n": 478,
+    "MAE": 8.156,
+    "RMSE": 15.603,
+    "MAPE": 12.96
+   }
+  },
+  "Mani h=2": {
+   "naive_last_price": {
+    "n": 430,
+    "MAE": 11.412,
+    "RMSE": 20.187,
+    "MAPE": 18.73
+   },
+   "seasonal_naive": {
+    "n": 430,
+    "MAE": 14.019,
+    "RMSE": 22.518,
+    "MAPE": 22.06
+   },
+   "mean_last_3_months": {
+    "n": 430,
+    "MAE": 11.682,
+    "RMSE": 19.762,
+    "MAPE": 19.61
+   },
+   "historical_average": {
+    "n": 430,
+    "MAE": 12.568,
+    "RMSE": 18.647,
+    "MAPE": 20.18
+   },
+   "ridge_regression": {
+    "n": 430,
+    "MAE": 11.488,
+    "RMSE": 18.343,
+    "MAPE": 18.55
+   },
+   "gradient_boosting": {
+    "n": 430,
+    "MAE": 11.312,
+    "RMSE": 17.727,
+    "MAPE": 17.91
+   },
+   "blend_naive_ridge": {
+    "n": 430,
+    "MAE": 11.368,
+    "RMSE": 18.992,
+    "MAPE": 18.53
+   }
+  },
+  "Mani h=3": {
+   "naive_last_price": {
+    "n": 420,
+    "MAE": 14.346,
+    "RMSE": 23.136,
+    "MAPE": 24.59
+   },
+   "seasonal_naive": {
+    "n": 420,
+    "MAE": 15.376,
+    "RMSE": 23.72,
+    "MAPE": 23.89
+   },
+   "mean_last_3_months": {
+    "n": 420,
+    "MAE": 13.037,
+    "RMSE": 20.446,
+    "MAPE": 21.96
+   },
+   "historical_average": {
+    "n": 420,
+    "MAE": 13.115,
+    "RMSE": 18.939,
+    "MAPE": 21.11
+   },
+   "ridge_regression": {
+    "n": 420,
+    "MAE": 13.221,
+    "RMSE": 19.738,
+    "MAPE": 21.48
+   },
+   "gradient_boosting": {
+    "n": 420,
+    "MAE": 13.146,
+    "RMSE": 19.381,
+    "MAPE": 21.16
+   },
+   "blend_naive_ridge": {
+    "n": 420,
+    "MAE": 13.602,
+    "RMSE": 21.12,
+    "MAPE": 22.78
+   }
+  }
+ },
+ "validation_mae": {
+  "Palay": {
+   "ridge_regression": 2.354,
+   "gradient_boosting": 2.185,
+   "blend_naive_ridge": 1.976
+  },
+  "Mais": {
+   "ridge_regression": 2.47,
+   "gradient_boosting": 2.475,
+   "blend_naive_ridge": 2.46
+  },
+  "Monggo": {
+   "ridge_regression": 10.434,
+   "gradient_boosting": 10.614,
+   "blend_naive_ridge": 10.553
+  },
+  "Mani": {
+   "ridge_regression": 15.19,
+   "gradient_boosting": 15.067,
+   "blend_naive_ridge": 15.092
+  }
+ },
+ "average_mae": {
+  "Palay": {
+   "naive_last_price": 2.607,
+   "seasonal_naive": 4.53,
+   "mean_last_3_months": 2.975,
+   "historical_average": 3.245,
+   "ridge_regression": 2.404,
+   "gradient_boosting": 2.407,
+   "blend_naive_ridge": 2.434
+  },
+  "Mais": {
+   "naive_last_price": 2.819,
+   "seasonal_naive": 4.669,
+   "mean_last_3_months": 2.986,
+   "historical_average": 4.666,
+   "ridge_regression": 2.84,
+   "gradient_boosting": 2.885,
+   "blend_naive_ridge": 2.782
+  },
+  "Monggo": {
+   "naive_last_price": 8.102,
+   "seasonal_naive": 11.081,
+   "mean_last_3_months": 8.766,
+   "historical_average": 10.358,
+   "ridge_regression": 8.476,
+   "gradient_boosting": 8.507,
+   "blend_naive_ridge": 8.194
+  },
+  "Mani": {
+   "naive_last_price": 12.307,
+   "seasonal_naive": 14.931,
+   "mean_last_3_months": 11.92,
+   "historical_average": 13.099,
+   "ridge_regression": 11.726,
+   "gradient_boosting": 11.602,
+   "blend_naive_ridge": 11.893
+  }
+ },
+ "vs_naive": {
+  "Palay": {
+   "chosen": "blend_naive_ridge",
+   "mae_difference_php": -0.171,
+   "ci95": [
+    -0.281,
+    -0.052
+   ],
+   "improvement_pct": 6.6,
+   "months_better": 10,
+   "months": 12
+  },
+  "Mais": {
+   "chosen": "blend_naive_ridge",
+   "mae_difference_php": -0.036,
+   "ci95": [
+    -0.097,
+    0.025
+   ],
+   "improvement_pct": 1.3,
+   "months_better": 8,
+   "months": 12
+  },
+  "Monggo": {
+   "chosen": "ridge_regression",
+   "mae_difference_php": 0.385,
+   "ci95": [
+    -0.022,
+    0.782
+   ],
+   "improvement_pct": -4.7,
+   "months_better": 3,
+   "months": 12
+  },
+  "Mani": {
+   "chosen": "gradient_boosting",
+   "mae_difference_php": -0.679,
+   "ci95": [
+    -1.379,
+    -0.101
+   ],
+   "improvement_pct": 5.5,
+   "months_better": 7,
+   "months": 12
+  }
+ },
+ "chosen": {
+  "Palay": "blend_naive_ridge",
+  "Mais": "blend_naive_ridge",
+  "Monggo": "ridge_regression",
+  "Mani": "gradient_boosting"
+ },
+ "range": {
+  "Palay h=1": {
+   "nominal": "80%",
+   "coverage_on_later_half": 76.7,
+   "low_factor": 0.9143,
+   "high_factor": 1.1872
+  },
+  "Palay h=2": {
+   "nominal": "80%",
+   "coverage_on_later_half": 63.4,
+   "low_factor": 0.8879,
+   "high_factor": 1.3281
+  },
+  "Palay h=3": {
+   "nominal": "80%",
+   "coverage_on_later_half": 62.6,
+   "low_factor": 0.8888,
+   "high_factor": 1.4318
+  },
+  "Mais h=1": {
+   "nominal": "80%",
+   "coverage_on_later_half": 73.4,
+   "low_factor": 0.8799,
+   "high_factor": 1.2077
+  },
+  "Mais h=2": {
+   "nominal": "80%",
+   "coverage_on_later_half": 74.7,
+   "low_factor": 0.8609,
+   "high_factor": 1.2891
+  },
+  "Mais h=3": {
+   "nominal": "80%",
+   "coverage_on_later_half": 77.7,
+   "low_factor": 0.8464,
+   "high_factor": 1.3531
+  },
+  "Monggo h=1": {
+   "nominal": "80%",
+   "coverage_on_later_half": 77.2,
+   "low_factor": 0.8777,
+   "high_factor": 1.1618
+  },
+  "Monggo h=2": {
+   "nominal": "80%",
+   "coverage_on_later_half": 74.3,
+   "low_factor": 0.8476,
+   "high_factor": 1.2275
+  },
+  "Monggo h=3": {
+   "nominal": "80%",
+   "coverage_on_later_half": 68.4,
+   "low_factor": 0.8201,
+   "high_factor": 1.2999
+  },
+  "Mani h=1": {
+   "nominal": "80%",
+   "coverage_on_later_half": 84.2,
+   "low_factor": 0.792,
+   "high_factor": 1.2592
+  },
+  "Mani h=2": {
+   "nominal": "80%",
+   "coverage_on_later_half": 82.7,
+   "low_factor": 0.7575,
+   "high_factor": 1.3217
+  },
+  "Mani h=3": {
+   "nominal": "80%",
+   "coverage_on_later_half": 80.9,
+   "low_factor": 0.7106,
+   "high_factor": 1.36
+  }
+ }
+}

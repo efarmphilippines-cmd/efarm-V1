@@ -1,0 +1,101 @@
+{
+ "target": "log(price[t+h] / price[t])",
+ "chosen_per_crop": {
+  "Palay": "blend_naive_ridge",
+  "Mais": "blend_naive_ridge",
+  "Monggo": "ridge_regression",
+  "Mani": "gradient_boosting"
+ },
+ "ridge": {
+  "ridge h=1": {
+   "intercept": 0.003147,
+   "coefficients": {
+    "log(p_t/p_t-1)": -0.118951,
+    "has_t-1": -0.006927,
+    "log(p_t/p_t-3)": -0.016213,
+    "has_t-3": 0.005839,
+    "log(p_t/mean_12m)": -0.214463,
+    "log change same h months last year": 0.012814,
+    "has_last_year": 0.004057,
+    "target_month_1": 0.006301,
+    "target_month_2": 0.018265,
+    "target_month_3": 0.015959,
+    "target_month_4": 0.005355,
+    "target_month_5": 0.00334,
+    "target_month_6": 0.008471,
+    "target_month_7": -0.008884,
+    "target_month_8": -0.000476,
+    "target_month_9": -0.03006,
+    "target_month_10": -0.027371,
+    "target_month_11": 0.000692,
+    "target_month_12": 0.008408,
+    "crop_Palay": -0.003126,
+    "crop_Mais": 0.000248,
+    "crop_Monggo": 0.001653,
+    "crop_Mani": 0.001225
+   }
+  },
+  "ridge h=2": {
+   "intercept": 0.009673,
+   "coefficients": {
+    "log(p_t/p_t-1)": -0.123764,
+    "has_t-1": -0.009716,
+    "log(p_t/p_t-3)": -0.027256,
+    "has_t-3": 0.000647,
+    "log(p_t/mean_12m)": -0.290913,
+    "log change same h months last year": 0.031859,
+    "has_last_year": 0.009651,
+    "target_month_1": 0.013642,
+    "target_month_2": 0.028004,
+    "target_month_3": 0.027314,
+    "target_month_4": 0.016853,
+    "target_month_5": 0.005544,
+    "target_month_6": 0.011415,
+    "target_month_7": -0.002355,
+    "target_month_8": -0.007078,
+    "target_month_9": -0.031096,
+    "target_month_10": -0.051011,
+    "target_month_11": -0.021043,
+    "target_month_12": 0.00981,
+    "crop_Palay": -0.004995,
+    "crop_Mais": 0.001396,
+    "crop_Monggo": 0.009179,
+    "crop_Mani": -0.00558
+   }
+  },
+  "ridge h=3": {
+   "intercept": 0.003711,
+   "coefficients": {
+    "log(p_t/p_t-1)": -0.126916,
+    "has_t-1": 0.004279,
+    "log(p_t/p_t-3)": -0.009459,
+    "has_t-3": -0.018243,
+    "log(p_t/mean_12m)": -0.390632,
+    "log change same h months last year": 0.02551,
+    "has_last_year": 0.021963,
+    "target_month_1": 0.015001,
+    "target_month_2": 0.034657,
+    "target_month_3": 0.040124,
+    "target_month_4": 0.027045,
+    "target_month_5": 0.015489,
+    "target_month_6": 0.012834,
+    "target_month_7": -0.001667,
+    "target_month_8": -0.001675,
+    "target_month_9": -0.036686,
+    "target_month_10": -0.0586,
+    "target_month_11": -0.039295,
+    "target_month_12": -0.007227,
+    "crop_Palay": -0.002834,
+    "crop_Mais": 0.00598,
+    "crop_Monggo": 0.009302,
+    "crop_Mani": -0.012448
+   }
+  }
+ },
+ "gboost": "HistGradientBoostingRegressor(max_iter=200, learning_rate=0.05, max_leaf_nodes=15, min_samples_leaf=40, l2_regularization=1.0) \u2014 see efarm_price_models.pkl",
+ "training_examples": {
+  "h=1": 24714,
+  "h=2": 23235,
+  "h=3": 22374
+ }
+}

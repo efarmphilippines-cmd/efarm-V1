@@ -1,9 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { checkProductForm } from '../lib/validate'
 import { discountedPrice, peso } from '../lib/pricing'
-import { suggestionFrom } from '../lib/marketPrices'
-import { formatDate } from '../lib/orders'
+import PriceAdvisorHint from './PriceAdvisorHint'
 import { UNITS, uploadProductImage, removeProductImage } from '../lib/products'
 import { shrinkImage, PRODUCT_PHOTO } from '../lib/shrinkImage'
 import '../pages/Dashboard.css'
@@ -45,7 +44,7 @@ export function productToForm(row) {
   }
 }
 
-export default function ProductForm({ editing, ownerId, ownerError, categories, marketRows, onSaved, onCancel, title, children }) {
+export default function ProductForm({ editing, ownerId, ownerError, categories, onSaved, onCancel, title, children }) {
   const [form, setForm] = useState(editing === 'new' ? EMPTY_PRODUCT : productToForm(editing))
   const [imageFile, setImageFile] = useState(null)
   const [preparing, setPreparing] = useState(false) // true while a big photo is being made smaller
@@ -84,9 +83,10 @@ export default function ProductForm({ editing, ownerId, ownerError, categories, 
     }
   }
 
-  // Pricing Advisor for the chosen crop and unit (latest admin-recorded market price)
-  const sameCrop = marketRows.filter((r) => String(r.category_id) === String(form.category_id) && r.unit === form.unit)
-  const suggestion = suggestionFrom(sameCrop[sameCrop.length - 1] ?? null)
+  // Pricing Advisor (PSA farmgate prices + tested forecasts, see PriceAdvisorHint): what it suggested
+  const [advised, setAdvised] = useState(null)
+  const onAdvice = useCallback((value) => setAdvised(value), [])
+  const chosenCategory = categories.find((c) => String(c.category_id) === String(form.category_id))
 
   const isUgly = form.produce_condition === 'Ugly'
   const previewPrice = isUgly && Number(form.price) > 0 && Number(form.discount_percentage) > 0
@@ -122,7 +122,7 @@ export default function ProductForm({ editing, ownerId, ownerError, categories, 
         expected_harvest_end: form.expected_harvest_end || null,
         is_active: form.is_active,
         image_url: imageUrl,
-        suggested_price: suggestion ? suggestion.suggested : null, // what the Pricing Advisor suggested when saved
+        suggested_price: advised, // what the Pricing Advisor suggested when saved (PSA-based estimate, or latest PSA price)
       }
 
       const { data, error } =
@@ -196,22 +196,15 @@ export default function ProductForm({ editing, ownerId, ownerError, categories, 
             </Field>
           </div>
           {form.category_id && (
-            <div className="advisor-hint" role="status">
-              {suggestion ? (
-                <>
-                  <p>
-                    <strong>Pricing Advisor:</strong> suggested {peso(suggestion.suggested)} per {form.unit}
-                    <span className="dash-help"> (market average {peso(suggestion.record.market_average_price)} on {formatDate(suggestion.record.date_recorded)}, demand {suggestion.record.demand_level}, supply {suggestion.record.supply_level}{suggestion.record.is_demo ? ', demo data' : ''})</span>
-                  </p>
-                  <button type="button" className="btn btn--white btn--small"
-                    onClick={() => setForm((current) => ({ ...current, price: suggestion.suggested.toFixed(2) }))}>
-                    Use {peso(suggestion.suggested)}
-                  </button>
-                </>
-              ) : (
-                <p className="dash-help">No market price recorded yet for this crop per {form.unit}, so there is no suggested price. You can still set your own price.</p>
-              )}
-            </div>
+            <PriceAdvisorHint
+              key={form.category_id}
+              categoryId={Number(form.category_id)}
+              slug={chosenCategory?.slug}
+              unit={form.unit}
+              ownerId={ownerId}
+              onAdvice={onAdvice}
+              onUse={(value) => setForm((current) => ({ ...current, price: value.toFixed(2) }))}
+            />
           )}
           {isUgly && (
             <Field id="p-discount" label="Discount (%)" error={errors.discount_percentage}>

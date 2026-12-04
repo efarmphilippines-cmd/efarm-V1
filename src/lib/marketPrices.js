@@ -1,6 +1,8 @@
 import { supabase } from './supabase'
 import { suggestPrice } from './pricing'
 
+// LEGACY: market prices typed in by an admin (decision D6), kept for records on Admin › Market Prices.
+// Since v37 the Predictive Pricing Advisor uses PSA farmgate prices + tested forecasts (lib/priceForecasts.js).
 // Market prices entered by the Admin (decision D6), always with a source.
 // The Predictive Pricing Advisor is RULE-BASED, not AI (Delimitation 3):
 //   suggested price = latest market average x demand factor x supply factor

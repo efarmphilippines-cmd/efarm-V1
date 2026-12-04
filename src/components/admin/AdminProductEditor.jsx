@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import ProductForm from '../ProductForm'
-import { fetchMarketPrices } from '../../lib/marketPrices'
 import { fetchProductForEdit } from '../../lib/products'
 import { farmLabel } from '../../lib/adminReports'
 
@@ -9,7 +8,6 @@ import { farmLabel } from '../../lib/adminReports'
 // the database checks this too (06_admin_assisted_products.sql) and records which admin posted it.
 // target = 'new' or a product row from the admin list; farmerId = farmer chosen before opening (optional).
 export default function AdminProductEditor({ target, farmerId, data, onSaved, onCancel }) {
-  const [marketRows, setMarketRows] = useState([])
   const [full, setFull] = useState(target === 'new' ? 'new' : null)
   const [loadError, setLoadError] = useState('')
   const [owner, setOwner] = useState(target === 'new' ? farmerId ?? '' : target.user_id)
@@ -19,7 +17,6 @@ export default function AdminProductEditor({ target, farmerId, data, onSaved, on
     .sort((a, b) => farmLabel(a).localeCompare(farmLabel(b)))
 
   useEffect(() => {
-    fetchMarketPrices().then(setMarketRows).catch(() => setMarketRows([])) // the form works without them
     if (target !== 'new') {
       fetchProductForEdit(target.product_id).then(setFull).catch((error) => setLoadError(error.message))
     }
@@ -49,7 +46,6 @@ export default function AdminProductEditor({ target, farmerId, data, onSaved, on
         ownerId={owner}
         ownerError={ownerError}
         categories={data.categories}
-        marketRows={marketRows}
         title={target === 'new' ? 'Add a product for a farmer' : `Edit ${full.product_name}`}
         onSaved={(message) => onSaved(`${message} (${farmLabel(farmer)})`)}
         onCancel={onCancel}

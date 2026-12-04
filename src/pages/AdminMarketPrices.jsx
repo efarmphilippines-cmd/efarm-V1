@@ -147,7 +147,7 @@ export default function AdminMarketPrices() {
 
   return (
     <section className="admin-page dash">
-      <PageHead title="Market Prices" subtitle="These prices feed the Predictive Pricing Advisor. Always write where each price came from." />
+      <PageHead title="Market Prices" subtitle="Prices your team records by hand, with their source. They are kept for your records only: the Predictive Pricing Advisor now uses PSA farmgate prices and tested forecasts (supabase/21_price_forecasting.sql)." />
 
       {notice && <p className={`dash-notice dash-notice--${notice.type}`} role="status">{notice.text}</p>}
 
@@ -193,11 +193,11 @@ export default function AdminMarketPrices() {
         </Field>
         <label className="product-form__active">
           <input type="checkbox" checked={form.is_demo} onChange={update('is_demo')} />
-          This is demo / practice data (it will be labeled “Demo market data” on the website)
+          This is demo / practice data
         </label>
         {preview && (
           <p className="dash-help">
-            Suggested price buyers and farmers will see: {peso(form.market_average_price)} × {preview.demandFactor} (demand) × {preview.supplyFactor} (supply) = <strong>{peso(preview.suggested)}</strong> per {form.unit}
+            Old rule-based figure (for reference only, not shown on the website): {peso(form.market_average_price)} × {preview.demandFactor} (demand) × {preview.supplyFactor} (supply) = <strong>{peso(preview.suggested)}</strong> per {form.unit}
           </p>
         )}
         <div className="dash-form__actions">
